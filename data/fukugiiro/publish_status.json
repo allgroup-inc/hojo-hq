@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-11-29 10:46",
+ "checked_at": "2026-11-30 02:21",
  "publish": true,
  "reasons": [],
  "previous_count": 260,
@@ -13,8 +13,16 @@
    "since": "2026-11-29 02:16",
    "reason": "URL到達不可(HTTP 404)"
   },
+  "https://www.city.itoman.lg.jp/soshiki/16/1019.html": {
+   "since": "2026-11-30 02:21",
+   "reason": "URL到達不可(HTTP 404)"
+  },
   "https://www.city.nago.okinawa.jp/kurashi/2019030800120/": {
    "since": "2026-11-29 02:16",
+   "reason": "URL到達不可(HTTP 404)"
+  },
+  "https://www.city.naha.okinawa.jp/kurasitetuduki/nenkin/1001897/1001903.html": {
+   "since": "2026-11-30 02:21",
    "reason": "URL到達不可(HTTP 404)"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/kijungyosei/miharai/index.html": {
