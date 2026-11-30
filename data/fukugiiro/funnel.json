@@ -1,50 +1,50 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-11-30",
   "period": "7d",
   "source": "ga4-data-api",
   "stages": [
     {
       "key": "shindan_start",
       "label": "診断開始",
-      "count": 4,
+      "count": 3,
       "cvr_from_prev": null,
       "drop_rate": null
     },
     {
       "key": "shindan_step_q2",
       "label": "Q2到達",
-      "count": 2,
-      "cvr_from_prev": 0.5,
-      "drop_rate": 0.5
+      "count": 1,
+      "cvr_from_prev": 0.3333333333333333,
+      "drop_rate": 0.6666666666666667
     },
     {
       "key": "shindan_step_q3",
       "label": "Q3到達",
-      "count": 2,
+      "count": 1,
       "cvr_from_prev": 1.0,
       "drop_rate": 0.0
     },
     {
       "key": "shindan_step_q4",
       "label": "Q4到達",
-      "count": 2,
+      "count": 1,
       "cvr_from_prev": 1.0,
       "drop_rate": 0.0
     },
     {
       "key": "shindan_step_q5",
       "label": "Q5到達",
-      "count": 2,
+      "count": 1,
       "cvr_from_prev": 1.0,
       "drop_rate": 0.0
     },
     {
       "key": "shindan_complete",
       "label": "診断完了(1件以上)",
-      "count": 3,
-      "cvr_from_prev": 1.5,
-      "drop_rate": -0.5
+      "count": 2,
+      "cvr_from_prev": 2.0,
+      "drop_rate": -1.0
     },
     {
       "key": "line_add_click",
@@ -55,7 +55,7 @@
     }
   ],
   "engagement": {
-    "kit_click": 1,
+    "kit_click": 0,
     "seido_done_mark": 0,
     "jukyu_report_click": 0,
     "shindan_zero": 0,
@@ -64,11 +64,11 @@
     "jukyu_report_link_kit": 0,
     "jukyu_report_link_area": 0,
     "jukyu_report_link_life": 0,
-    "shindan_cta_click": 3,
+    "shindan_cta_click": 2,
     "shindan_redirect": 0
   },
   "key_rates": {
-    "finish_rate": 0.75,
+    "finish_rate": 0.6666666666666666,
     "line_cvr": 0.0,
     "zero_rate": 0.0
   },
