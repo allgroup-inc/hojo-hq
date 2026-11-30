@@ -1,6 +1,6 @@
 # フクギイロ robots.txt 自動監査結果
 
-最終実行: 2026-11-23 10:22 JST / 実行: GitHub Actions(fukugiiro-audit.yml)/ スクリプト: scripts/audit_sources_fukugiiro.py
+最終実行: 2026-11-30 11:24 JST / 実行: GitHub Actions(fukugiiro-audit.yml)/ スクリプト: scripts/audit_sources_fukugiiro.py
 
 > これは機械による事実確認。**収集可否の最終判定は、利用規約審査と合わせて守り部が docs/守り部審査記録.md で行う。**
 > ○=代表パス許可 / ×=不可(手動運用へ) / ?=手動確認要
@@ -48,14 +48,15 @@ Allow: /core/*.css$
 Allow: /core/*.css?
 Allow: /core/*.js$
 Allow: /core/*.js?
+Allow: /core/*.avif
 Allow: /core/*.gif
 Allow: /core/*.jpg
 Allow: /core/*.jpeg
 Allow: /core/*.png
 Allow: /core/*.svg
+Allow: /core/*.webp
 Allow: /profiles/*.css$
-Allow: /profiles/*.css?
-Allow: /profiles/*.
+All
 ```
 
 ### 厚生労働省 (www.mhlw.go.jp)
