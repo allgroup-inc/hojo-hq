@@ -6727,5 +6727,103 @@
     "issues": []
    }
   ]
+ },
+ {
+  "date": "2026-12-03",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 2,
+   "joined": 2
+  },
+  "items": [
+   {
+    "name": "いわき市診療所開設・承継支援補助金",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXK4MAP",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "【令和９年度・第１回】INPIT外国出願補助金",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003xRGzUAM",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "［第十二回］事業再構築補助金（交付申請等）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ2000000qhOQMAY",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和７年度補正）【中部監督部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY8DMAX",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "沖縄ものづくり製品開発・技術導入支援事業",
+    "url": "https://okinawa-ric.jp/service/post-18.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "amount_in_source": "1,200万円以内(初年度) 1,200万円以内(翌年度) ※予定 ※継続審査有"
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
  }
 ]
