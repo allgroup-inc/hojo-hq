@@ -82,7 +82,91 @@
     return { total: results.length, high: high, mid: mid };
   }
 
-  var api = { matchSeido: matchSeido, summarize: summarize };
+  /* ── 金額の目安(参考値) 2026-12-02 小柳さん指示・議事_20261202_診断結果の金額目安 ──
+   * 方針(正確性最優先・絶対ルール1):
+   *   - 金額が「国の公式資料で一律に決まっている」制度だけを数える。所得や保険で変わる制度は数えず、件数だけ正直に出す
+   *   - 回答だけでは子どもの人数と年齢の組み合わせが確定しないため、必ず「下限〜上限」の幅で出す(1つの数字で断定しない)
+   *   - 「もらえる額」とは書かない。表示は「金額の目安(参考値)」
+   *   - 金額を変えるときは、下の source と checked を必ず一緒に更新する
+   */
+  var AMOUNT_RULES = {
+    // 児童手当(令和6年10月分〜): 3歳未満 月1.5万 / 3歳〜高校生年代 月1万 / 第3子以降 月3万。所得制限なし
+    "fk-kuni-jidoteate": {
+      label: "児童手当", kind: "yearly",
+      source: "https://www.cfa.go.jp/policies/kokoseido/jidouteate", checked: "2026-12-02"
+    },
+    // 高等学校等就学支援金(令和8年度〜所得制限撤廃): 公立全日制 年11.88万 / 私立全日制 上限 年45.72万。学校が授業料として受け取る
+    "fk-kuni-shugakushienkin-koko": {
+      label: "高等学校等就学支援金(授業料の支援)", kind: "yearly",
+      source: "https://www.gov-online.go.jp/tokusyu/mushouka_r8/index_html.html", checked: "2026-12-02"
+    },
+    // 妊婦のための支援給付: 妊娠時5万円+出生後5万円(子1人あたり計10万円)
+    "fk-kuni-shussan-ouen": {
+      label: "妊婦のための支援給付", kind: "once",
+      source: "https://www.cfa.go.jp/policies/shussan-kosodate", checked: "2026-12-02"
+    }
+  };
+
+  function childCounts(answers) {
+    var a = answers || {};
+    var children = Math.min(a.children || 0, 3); // 「3人以上」は3人として数える(上限側を盛らない)
+    var ages = a.childAges || [];
+    var buckets = ["未就学", "小学生", "中学生", "高校生", "大学・専門"].filter(function (b) { return ages.indexOf(b) >= 0; });
+    var hasUni = buckets.indexOf("大学・専門") >= 0;
+    var under18Buckets = buckets.filter(function (b) { return b !== "大学・専門"; }).length;
+    // 年齢を答えていないときは、全員が高校生年代までとみなさず下限を1人にとどめる
+    // 大学・専門を選んでいなければ全員が高校生年代まで。選んでいれば、少なくとも選んだ年齢帯の数だけ
+    var eligLo = !ages.length ? Math.min(1, children) : (hasUni ? Math.min(under18Buckets, children) : children);
+    var eligHi = Math.max(eligLo, children - (hasUni ? 1 : 0));
+    var otherBuckets = buckets.length - (buckets.indexOf("高校生") >= 0 ? 1 : 0);
+    var hsHi = buckets.indexOf("高校生") >= 0 ? Math.max(1, children - otherBuckets) : 0;
+    return { children: children, eligLo: eligLo, eligHi: eligHi, preschool: buckets.indexOf("未就学") >= 0, hsLo: hsHi ? 1 : 0, hsHi: hsHi };
+  }
+
+  /**
+   * 診断結果(matchSeido の戻り値)から金額の目安を出す。
+   * @returns {yearlyLo, yearlyHi, onceLo, onceHi, lines:[{label, lo, hi, kind, source}], counted, uncounted}
+   *   uncounted = 金額が世帯の条件で決まるため数えていない制度の件数
+   */
+  function estimateAmounts(results, answers) {
+    var c = childCounts(answers);
+    var out = { yearlyLo: 0, yearlyHi: 0, onceLo: 0, onceHi: 0, lines: [], counted: 0, uncounted: 0 };
+    for (var i = 0; i < results.length; i++) {
+      var it = results[i].item;
+      var rule = AMOUNT_RULES[it.id];
+      var lo = 0, hi = 0;
+      if (rule && it.id === "fk-kuni-jidoteate" && c.eligHi > 0) {
+        lo = c.eligLo * 10000 * 12;
+        hi = c.eligHi * 10000 * 12 + (c.preschool ? 5000 * 12 : 0) + (c.children >= 3 ? 20000 * 12 : 0);
+      } else if (rule && it.id === "fk-kuni-shugakushienkin-koko" && c.hsHi > 0) {
+        lo = c.hsLo * 118800;
+        hi = c.hsHi * 457200;
+      } else if (rule && it.id === "fk-kuni-shussan-ouen") {
+        lo = 100000; hi = 100000;
+      }
+      if (lo > 0 || hi > 0) {
+        out.lines.push({ label: rule.label, lo: lo, hi: hi, kind: rule.kind, source: rule.source });
+        if (rule.kind === "yearly") { out.yearlyLo += lo; out.yearlyHi += hi; }
+        else { out.onceLo += lo; out.onceHi += hi; }
+        out.counted++;
+      } else {
+        out.uncounted++;
+      }
+    }
+    return out;
+  }
+
+  // 円 → 「約12万円」(0.1万円単位。下限は切り捨て・上限は切り上げで、実際より多く見せない)
+  function manYen(yen, roundUp) {
+    var m = yen / 10000;
+    m = roundUp ? Math.ceil(m * 10) / 10 : Math.floor(m * 10) / 10;
+    return (m % 1 === 0 ? m.toFixed(0) : m.toFixed(1)) + "万円";
+  }
+  function rangeText(lo, hi) {
+    return lo === hi ? "約" + manYen(lo, false) : "約" + manYen(lo, false) + "〜" + manYen(hi, true);
+  }
+
+  var api = { matchSeido: matchSeido, summarize: summarize, estimateAmounts: estimateAmounts, rangeText: rangeText, AMOUNT_RULES: AMOUNT_RULES };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   } else {

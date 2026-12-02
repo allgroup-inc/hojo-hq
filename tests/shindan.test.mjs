@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { matchSeido, summarize } = require("../site/fukugiiro/shindan/logic.js");
+const { matchSeido, summarize, estimateAmounts, rangeText } = require("../site/fukugiiro/shindan/logic.js");
 
 const db = JSON.parse(readFileSync(new URL("../data/fukugiiro/seido.json", import.meta.url), "utf-8"));
 const items = db.items;
@@ -83,4 +83,67 @@ test("summarize: matchSeido の実結果と整合(合計=件数)", () => {
   const s = summarize(rs);
   assert.equal(s.total, rs.length);
   assert.equal(s.high + s.mid, rs.length);
+});
+
+// ── 金額の目安(参考値) 議事_20261202_診断結果の金額目安 ──
+const est = (a) => estimateAmounts(matchSeido(items, a), a);
+
+test("金額: 子1人(小学生)の児童手当は年12万円ちょうど", () => {
+  const e = est({ municipality: "那覇市", children: 1, childAges: ["小学生"], lifeEvents: [] });
+  const l = e.lines.find((x) => x.label === "児童手当");
+  assert.equal(l.lo, 120000); assert.equal(l.hi, 120000);
+});
+
+test("金額: 子2人(未就学・小学生)は下限24万・上限30万(3歳未満の可能性ぶん)", () => {
+  const e = est({ municipality: "那覇市", children: 2, childAges: ["未就学", "小学生"], lifeEvents: [] });
+  const l = e.lines.find((x) => x.label === "児童手当");
+  assert.equal(l.lo, 240000); assert.equal(l.hi, 300000);
+});
+
+test("金額: 子3人以上は第3子加算を上限側だけに入れる", () => {
+  const e = est({ municipality: "沖縄市", children: 3, childAges: ["小学生", "中学生", "高校生"], lifeEvents: [] });
+  const l = e.lines.find((x) => x.label === "児童手当");
+  assert.equal(l.lo, 360000); assert.equal(l.hi, 600000);
+});
+
+test("金額: 大学生だけの世帯に児童手当の金額は出ない", () => {
+  const e = est({ municipality: "那覇市", children: 1, childAges: ["大学・専門"], lifeEvents: ["入園・入学"] });
+  assert.ok(!e.lines.some((x) => x.label === "児童手当"));
+});
+
+test("金額: 子0人・妊娠中は1回だけ10万円、毎年の金額は0", () => {
+  const e = est({ municipality: "浦添市", children: 0, childAges: [], lifeEvents: ["妊娠・出産"] });
+  assert.equal(e.onceLo, 100000); assert.equal(e.yearlyHi, 0);
+});
+
+test("金額: 高校生がいると就学支援金を公立〜私立の幅で出す", () => {
+  const e = est({ municipality: "うるま市", children: 1, childAges: ["高校生"], lifeEvents: [] });
+  const l = e.lines.find((x) => x.label.startsWith("高等学校等就学支援金"));
+  assert.equal(l.lo, 118800); assert.equal(l.hi, 457200);
+});
+
+test("金額: 子0人・イベントなしなら目安は出さない(0件)", () => {
+  const e = est({ municipality: "那覇市", children: 0, childAges: [], lifeEvents: [] });
+  assert.equal(e.counted, 0);
+});
+
+test("金額: 下限が上限を超えることはない(全組み合わせ)", () => {
+  const AG = ["未就学", "小学生", "中学生", "高校生", "大学・専門"];
+  for (let n = 0; n <= 3; n++) for (let m = 0; m < 32; m++) {
+    const ages = AG.filter((_, i) => m & (1 << i));
+    const e = est({ municipality: "那覇市", children: n, childAges: ages, lifeEvents: ["妊娠・出産", "入園・入学"] });
+    for (const l of e.lines) assert.ok(l.lo <= l.hi && l.lo >= 0, JSON.stringify({ n, ages, l }));
+  }
+});
+
+test("金額: 表示は幅つき・断定語なし", () => {
+  assert.equal(rangeText(120000, 120000), "約12万円");
+  assert.equal(rangeText(240000, 300000), "約24万円〜30万円");
+  assert.equal(rangeText(118800, 457200), "約11.8万円〜45.8万円");
+});
+
+test("金額: 子2人がどちらも小学生なら児童手当は年24万円", () => {
+  const e = est({ municipality: "那覇市", children: 2, childAges: ["小学生"], lifeEvents: [] });
+  const l = e.lines.find((x) => x.label === "児童手当");
+  assert.equal(l.lo, 240000); assert.equal(l.hi, 240000);
 });

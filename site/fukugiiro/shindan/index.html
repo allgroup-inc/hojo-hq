@@ -40,6 +40,14 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
 .summary-card .breakdown{font-size:.95rem;margin-top:4px}
 .summary-card .breakdown .hi{color:#0f5138;font-weight:700}
 .summary-card .breakdown .mi{color:#7a5b00;font-weight:700}
+.money-est{margin-top:14px;padding-top:14px;border-top:1px dashed var(--fg-line);text-align:left}
+.money-est .me-title{font-weight:700;text-align:center;font-size:.95rem}
+.money-est .me-big{text-align:center;font-size:1.05rem;color:var(--fg-primary);font-weight:700;margin-top:4px}
+.money-est .me-big b{font-size:1.5rem;margin:0 2px}
+.money-est .me-sub b{font-size:1.2rem}
+.money-est .me-lines{list-style:none;padding:0;margin:10px 0 6px;font-size:.9rem}
+.money-est .me-lines li{padding:4px 0;border-bottom:1px solid var(--fg-line)}
+.money-est .me-lines a{margin-left:4px}
 .result-card h3{font-size:1.1rem;line-height:1.35;margin:2px 0 6px}
 .lk{display:inline-block;font-size:.82rem;border-radius:4px;padding:2px 12px;font-weight:700;margin-bottom:6px}
 .lk-high{background:#dff2e9;color:#0f5138}
@@ -312,6 +320,8 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
         var lines = ["【わたしの診断結果】対象の可能性 " + rs.length + "件(もらいわすれ堂)"];
         rs.slice(0, 8).forEach(function(r){ lines.push("・" + r.item.name + "(可能性" + r.likelihood + ")"); });
         if (rs.length > 8) lines.push("…ほか" + (rs.length - 8) + "件");
+        var e2 = window.FGShindan.estimateAmounts ? window.FGShindan.estimateAmounts(rs, answers) : null;
+        if (e2 && e2.yearlyHi > 0) lines.push("金額の目安(参考値): 1年あたり" + window.FGShindan.rangeText(e2.yearlyLo, e2.yearlyHi));
         lines.push("くわしく見る: https://allgroup-inc.github.io/hojo-hq/fukugiiro/shindan/");
         return lines.join("\n");
       }
@@ -341,6 +351,36 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
         bd.innerHTML = sum.mid > 0 ? "可能性 <span class='hi'>高 " + sum.high + "件</span> ・ <span class='mi'>中 " + sum.mid + "件</span>" : "可能性が高いもの <span class='hi'>" + sum.high + "件</span>";
         summary.appendChild(bd);
         summary.appendChild(h("p", {class:"note", text:"「対象の可能性」のご案内です。受給の可否は各窓口の判断となります。"}));
+        // 金額の目安(参考値)。金額が国の資料で一律に決まる制度だけを数え、幅で出す(議事_20261202_診断結果の金額目安)
+        var est = window.FGShindan.estimateAmounts ? window.FGShindan.estimateAmounts(rs, answers) : null;
+        if (est && est.counted > 0) {
+          var mbox = h("div", {class:"money-est"});
+          mbox.appendChild(h("p", {class:"me-title", text:"金額の目安(参考値)"}));
+          if (est.yearlyHi > 0) {
+            var y = h("p", {class:"me-big"});
+            y.innerHTML = "1年あたり <b>" + window.FGShindan.rangeText(est.yearlyLo, est.yearlyHi) + "</b>";
+            mbox.appendChild(y);
+          }
+          if (est.onceHi > 0) {
+            var o = h("p", {class:"me-big me-sub"});
+            o.innerHTML = "1回だけ <b>" + window.FGShindan.rangeText(est.onceLo, est.onceHi) + "</b>";
+            mbox.appendChild(o);
+          }
+          var ul = h("ul", {class:"me-lines"});
+          est.lines.forEach(function(l){
+            var li = h("li");
+            li.appendChild(document.createTextNode(l.label + ": " + window.FGShindan.rangeText(l.lo, l.hi) + (l.kind === "yearly" ? "/年 " : " ")));
+            li.appendChild(h("a", {href: l.source, rel:"noopener", target:"_blank", text:"根拠"}));
+            ul.appendChild(li);
+          });
+          mbox.appendChild(ul);
+          if (est.uncounted > 0) {
+            mbox.appendChild(h("p", {class:"note", text:"ほかに" + est.uncounted + "件は、金額が収入や加入している保険などで決まるため、この目安には入れていません。"}));
+          }
+          mbox.appendChild(h("p", {class:"note", text:"国の公式資料の金額をもとにした参考値です。お子さんの人数や年齢の組み合わせで変わるため幅で出しています。実際に受け取れるか・いくらになるかは窓口で決まります。"}));
+          summary.appendChild(mbox);
+          if (window.fgTrack) window.fgTrack("shindan_amount_shown", {lines: est.counted});
+        }
         app.appendChild(summary);
         // 結果が出た直後(最も関与が高い瞬間)にLINEを差し出す。制度一覧は登録なしでも全部見られる。
         // 主訴求=「見逃し防止」・副訴求=「結果の保存」(2026-08-11 小柳さん決裁で主役交代)。
