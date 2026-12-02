@@ -28,6 +28,13 @@ OUT = os.path.join(BASE, "docs", "フクギイロ_突合レポート.md")
 SUMMARY = os.path.join(BASE, "data", "fukugiiro", "kensho_summary.json")
 
 
+def page_gone(e):
+    """404/410 はページが消えた印。bot遮断(403など)と違い、手動確認済みの特例で隠してはいけない。
+    2026-12-02: assume_reachable の11件が404なのに「bot遮断が既知・手動確認済み」と表示され、
+    リンク切れが放置されていた(うち8件は公式サイトに移転先があった)。"""
+    return getattr(e, "code", None) in (404, 410)
+
+
 def describe_error(e):
     """403(遮断)と404(消滅)は意味が全く違うので、必ずコードまで残す。"""
     code = getattr(e, "code", None)
@@ -148,6 +155,10 @@ def self_test():
         code = 403
     expect("403" in describe_error(_E()), "HTTPステータスをエラー表記に残す")
     expect(describe_error(ValueError()) == "ValueError", "ステータスが無い例外は種類名のみ")
+    # 404/410 は「消えた」。403 は「遮断」。特例(assume_reachable)で隠してよいのは遮断だけ
+    class _G(Exception):
+        code = 404
+    expect(page_gone(_G()) and not page_gone(_E()), "404はページ消滅、403は遮断として読み分ける")
 
     # 照合トークン: match_tokens があればそちらを使う
     expect("高額介護合算" in "高額介護合算｜限度額適用認定証｜協会けんぽ",
@@ -208,7 +219,7 @@ def main():
             # 取得できないことは「掲載内容が誤り」の証拠にならない(UAブロック・一時障害・
             # レート制限で起きる)。× と混ぜると健全な掲載まで誤って要対応に見えるため分ける。
             # 2026-09-20: 13件が×として要対応に出たが、11件は検索で現行URLと一致し健在だった。
-            if it.get("assume_reachable"):
+            if it.get("assume_reachable") and not page_gone(e):
                 # bot遮断(403)が既知で、収集側が assume_reachable を立てている先。
                 # 根拠は verified_by に記録された手動確認(WebSearch照合)。要対応には数えない。
                 # 取得自体は毎回試す: 213件中の大多数は実際には応答するため、
