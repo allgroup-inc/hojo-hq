@@ -1,0 +1,6 @@
+{"ts": "2026-12-03T03:19:40Z", "session_id": "d7bcc254-339b-5fe3-87ae-985c1d6d5e14", "event": "tool", "repo": "allgroup-inc/hojo-hq", "visibility": "public", "branch": "claude/cool-bell-ugyalg", "tool": "Bash", "program": "git"}
+{"ts": "2026-12-03T03:21:58Z", "session_id": "d7bcc254-339b-5fe3-87ae-985c1d6d5e14", "event": "tool", "repo": "allgroup-inc/hojo-hq", "visibility": "public", "branch": "claude/cool-bell-ugyalg", "tool": "Bash", "program": "env"}
+{"ts": "2026-12-03T03:22:01Z", "session_id": "d7bcc254-339b-5fe3-87ae-985c1d6d5e14", "event": "tool", "repo": "allgroup-inc/hojo-hq", "visibility": "public", "branch": "claude/cool-bell-ugyalg", "tool": "Bash", "program": "cd"}
+{"ts": "2026-12-03T03:22:10Z", "session_id": "d7bcc254-339b-5fe3-87ae-985c1d6d5e14", "event": "tool", "repo": "allgroup-inc/hojo-hq", "visibility": "public", "branch": "claude/cool-bell-ugyalg", "tool": "Bash", "program": "cd"}
+{"ts": "2026-12-03T03:22:39Z", "session_id": "d7bcc254-339b-5fe3-87ae-985c1d6d5e14", "event": "tool", "repo": "allgroup-inc/hojo-hq", "visibility": "public", "branch": "claude/cool-bell-ugyalg", "tool": "Write", "path": "<external>"}
+{"ts": "2026-12-03T03:22:45Z", "session_id": "d7bcc254-339b-5fe3-87ae-985c1d6d5e14", "event": "tool", "repo": "allgroup-inc/hojo-hq", "visibility": "public", "branch": "claude/cool-bell-ugyalg", "tool": "Bash", "program": "cd"}
