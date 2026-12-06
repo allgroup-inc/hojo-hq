@@ -7022,5 +7022,93 @@
     "rechecked": true
    }
   ]
+ },
+ {
+  "date": "2026-12-06",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 0,
+  "ng": 1,
+  "ng_recheck": 0,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 2,
+   "joined": 2
+  },
+  "items": [
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページは専門サポーターによる伴走支援・相談窓口事業（サービス）の案内であり、補助金・助成金制度についての言及がありません。"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "human_verdict": null
+   },
+   {
+    "name": "令和８年度都市ガス分野の災害対応・レジリエンス強化に係る支援事業費補助金",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDc0YMAT",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "令和８年度SDGsファイナンス支援事業補助金(ブルーボンド/ブルーローン)",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd9wMAD",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "沖縄県産業振興基金伴走支援事業",
+    "url": "https://okinawa-ric.jp/service/post-48.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "amount_in_source": "30百万円／件"
+   },
+   {
+    "name": "地上基幹放送ネットワーク整備等事業（令和７年度補正予算及び令和８年度当初予算）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXORMA5",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   }
+  ]
  }
 ]
