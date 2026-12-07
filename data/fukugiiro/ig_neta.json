@@ -1,17 +1,17 @@
 {
- "updated_at": "2026-11-30",
- "week": "2026-W49",
+ "updated_at": "2026-12-07",
+ "week": "2026-W50",
  "note": "照合済み(verified=True)かつ締切の無い制度だけから scripts/generate_ig_neta.py が生成。日付・金額は本文に書かない。",
  "items": [
   {
    "no": 1,
-   "seido_id": "fk-ie-kodomo-iryo",
-   "title": "「伊江村 こども医療費助成」、手続きをしないと始まりません",
-   "caption": "子育て中のご家庭に、知らないままの方が多い制度です。「伊江村 こども医療費助成」。伊江村にお住まいで健康保険に加入しているお子さんを育てるご家庭が対象になることがあります。申し込みの窓口は伊江村役場(担当課)窓口。金額や細かい条件は年度で変わることがあるので、公式ページでご確認ください。「うちは対象かな?」と思ったら、まず公式ページを見てみてください。",
-   "hashtags": "#もらいわすれ堂 #伊江村 #子育て #医療費 #伊江村こども医療費助成",
-   "caution": "金額・期限・対象条件は本文に書かない(照合日 2026-08-06 時点の記録に基づく案のため)。「対象になることがあります」の言い方を崩さない。制度ID fk-ie-kodomo-iryo",
-   "source_url": "https://www.iejima.org/document/2015021800155/",
-   "image_hint": "子育てのやさしいイラスト+「伊江村 こども医療費助成」"
+   "seido_id": "fk-ishigaki-kodomo-iryo",
+   "title": "「石垣市 こども医療費助成制度」、申し込みを忘れていませんか",
+   "caption": "子育て中のご家庭に、知らないままの方が多い制度です。「石垣市 こども医療費助成制度」。石垣市に住み健康保険に加入している18歳(年度末)までのお子さんがいる世帯が対象となる可能性があります(令和5年4月〜拡大)。申し込みの窓口は石垣市 こども家庭課窓口(県内医療機関で現物給付)。金額や細かい条件は年度で変わることがあるので、公式ページでご確認ください。「うちは対象かな?」と思ったら、まず公式ページを見てみてください。",
+   "hashtags": "#もらいわすれ堂 #石垣市 #子育て #医療費 #石垣市こども医療費助成制度",
+   "caution": "金額・期限・対象条件は本文に書かない(照合日 2026-08-06 時点の記録に基づく案のため)。「対象になることがあります」の言い方を崩さない。制度ID fk-ishigaki-kodomo-iryo",
+   "source_url": "https://www.city.ishigaki.okinawa.jp/kurashi_gyosei/kosodate_kyoiku/kosodate/3363.html",
+   "image_hint": "子育てのやさしいイラスト+「石垣市 こども医療費助成」"
   }
  ],
  "used_ids": [
@@ -21,6 +21,7 @@
   "fk-ginoza-kyushoku",
   "fk-haebaru-kodomo-iryo",
   "fk-ie-kodomo-iryo",
+  "fk-ishigaki-kodomo-iryo",
   "fk-ken-boshi-fushi-iryohi",
   "fk-ken-boshi-fushi-kafu-shikin",
   "fk-ken-fuiku-kensa",

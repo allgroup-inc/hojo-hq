@@ -1,7 +1,7 @@
 {
   "note": "サイトのアクセス総量(Plausible集計・Cookieなし)。KGI❶=もらいわすれ堂 月1万人。domain=ドメイン全体(企業のミカタ+もらいわすれ堂)、moradou=もらいわすれ堂ページのみ。",
   "kgi_target_monthly_users": 10000,
-  "last_checked": "2026-11-30 10:27",
+  "last_checked": "2026-12-07 10:17",
   "last_status": "ok(ga4)",
   "history": [
     {
@@ -585,6 +585,23 @@
         "bounce_rate": 78,
         "visit_duration": 128
       }
+    },
+    {
+      "date": "2026-12-07",
+      "period": "7d",
+      "source": "ga4",
+      "domain": {
+        "visitors": 16,
+        "pageviews": 16,
+        "bounce_rate": 76,
+        "visit_duration": 12
+      },
+      "moradou": {
+        "visitors": 11,
+        "pageviews": 11,
+        "bounce_rate": 83,
+        "visit_duration": 11
+      }
     }
   ],
   "all_time": {
@@ -596,10 +613,10 @@
   },
   "all_time_ga4": {
     "since_measured": "GA4計測開始日以降のみ",
-    "as_of": "2026-11-30",
-    "domain_visitors": 611,
-    "moradou_visitors": 483,
-    "moradou_pageviews": 667
+    "as_of": "2026-12-07",
+    "domain_visitors": 625,
+    "moradou_visitors": 492,
+    "moradou_pageviews": 678
   },
   "monthly": {
     "2026-09": {
@@ -673,6 +690,24 @@
         "visit_duration": 29
       },
       "quality_note": "直帰率が高い(直帰86% / 滞在29秒)。実訪問は表示より少ない可能性"
+    },
+    "2026-12": {
+      "period": "2026-12-01..2026-12-07",
+      "confirmed": false,
+      "as_of": "2026-12-07",
+      "domain": {
+        "visitors": 14,
+        "pageviews": 14,
+        "bounce_rate": 73,
+        "visit_duration": 13
+      },
+      "moradou": {
+        "visitors": 9,
+        "pageviews": 9,
+        "bounce_rate": 80,
+        "visit_duration": 13
+      },
+      "quality_note": "直帰率が高い(直帰80% / 滞在13秒)。実訪問は表示より少ない可能性"
     }
   }
 }
