@@ -7110,5 +7110,112 @@
     "issues": []
    }
   ]
+ },
+ {
+  "date": "2026-12-07",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 4,
+   "joined": 4
+  },
+  "items": [
+   {
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和７年度補正）【近畿支部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY89MAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "プッシュ型相談支援事業",
+    "url": "https://okinawa-ric.jp/service/post-53.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    }
+   },
+   {
+    "name": "「Boost Up OKINAWA 2026」参加企業の募集",
+    "url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1034726.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "amount_in_source": "null"
+   },
+   {
+    "name": "稼ぐ海外展開モデル支援事業補助金",
+    "url": "https://okinawa-ric.jp/service/post-32-1.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    }
+   },
+   {
+    "name": "「太陽光発電導入拡大等技術開発事業」の第3回公募",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDe82MAD",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページは専門家による伴走支援（相談窓口・支援サービス）に関する事業案内であり、補助金・助成金制度についての記載がありません。"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
  }
 ]
