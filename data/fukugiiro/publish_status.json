@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-08 07:20",
+ "checked_at": "2026-12-09 06:01",
  "publish": true,
  "reasons": [],
  "previous_count": 260,
@@ -59,6 +59,10 @@
   },
   "https://www.vill.iheya.okinawa.jp/soshiki/5/1616.html": {
    "since": "2026-11-27 12:23",
+   "reason": "URL到達不可(HTTP 404)"
+  },
+  "https://www.vill.nakagusuku.okinawa.jp/detail.jsp?id=52594&menuid=11411&funcid=2": {
+   "since": "2026-12-09 06:01",
    "reason": "URL到達不可(HTTP 404)"
   },
   "https://www.vill.ogimi.okinawa.jp/docs/2023032200017/": {
