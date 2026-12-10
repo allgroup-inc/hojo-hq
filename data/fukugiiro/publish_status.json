@@ -1,11 +1,22 @@
 {
- "checked_at": "2026-12-09 06:01",
- "publish": true,
- "reasons": [],
+ "checked_at": "2026-12-10 08:48",
+ "publish": false,
+ "reasons": [
+  "前回の公開データに載っている制度の取得に失敗しました(1件)",
+  "必須制度(国の制度)が理由なく消えました(1件)"
+ ],
  "previous_count": 260,
- "new_count": 260,
- "failed": [],
- "unexplained_lost": [],
+ "new_count": 259,
+ "failed": [
+  {
+   "id": "fk-kuni-iryohi-kojo",
+   "reason": "URL到達不可(HTTP 503)",
+   "in_previous_public": true
+  }
+ ],
+ "unexplained_lost": [
+  "fk-kuni-iryohi-kojo"
+ ],
  "legit_removed": [],
  "required_missing": [],
  "assumed_dead": {
@@ -47,6 +58,10 @@
   },
   "https://www.town.nishihara.okinawa.jp/soshiki/9/1776.html": {
    "since": "2026-11-29 02:16",
+   "reason": "URL到達不可(HTTP 404)"
+  },
+  "https://www.town.yonabaru.okinawa.jp/soshiki/11/1535.html": {
+   "since": "2026-12-10 08:48",
    "reason": "URL到達不可(HTTP 404)"
   },
   "https://www.vill.higashi.okinawa.jp/soshikikarasagasu/kyoikuiinkai/gyomuannai/2/1277.html": {
