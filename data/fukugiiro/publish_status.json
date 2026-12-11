@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10 08:48",
+ "checked_at": "2026-12-11 11:12",
  "publish": false,
  "reasons": [
   "前回の公開データに載っている制度の取得に失敗しました(1件)",
@@ -10,7 +10,7 @@
  "failed": [
   {
    "id": "fk-kuni-iryohi-kojo",
-   "reason": "URL到達不可(HTTP 503)",
+   "reason": "URL到達不可(HTTP 403)",
    "in_previous_public": true
   }
  ],
