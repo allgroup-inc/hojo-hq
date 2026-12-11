@@ -7510,5 +7510,103 @@
     "rechecked": true
    }
   ]
+ },
+ {
+  "date": "2026-12-12",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 2,
+   "joined": 2
+  },
+  "items": [
+   {
+    "name": "［第十回］事業再構築補助金（交付申請等）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0W5h00000GMgXBEA1",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "令和８年度 脱炭素成長型経済構造移行推進対策費補助金 （業務用建築物の脱炭素改修加速化事業）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDa1bMAD",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "令和８年度SDGsファイナンス支援事業補助金(トランジションボンド/トランジションローン)",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd9xMAD",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和７年度補正）【近畿支部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY89MAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "産業人材育成・確保関係",
+    "url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1010151/index.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    }
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページの内容は専門サポーターによる現場訪問や伴走支援（相談・支援サービス）の案内であり、補助金・助成金制度ではありません。"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
  }
 ]
