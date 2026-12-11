@@ -5,12 +5,12 @@
 　締切 2027-01-15・残り35日 / 上限 175億円
 2. 令和７年度（補正）　商用車等の電動化促進事業（建設機械）
 　締切 2027-01-29・残り49日 / 上限 14.3億円
-3. 令和8年度_受動喫煙防止対策助成金
+3. 令和8年度「GX戦略地域制度におけるコンビナート等再生に向けた 事業化促進事業」に係る間接補助事業者の公募（二次公募 コンビナート等再生Pre-FEED補助金）
+　締切 2027-01-29・残り49日 / 上限 27.7億円
+4. 令和8年度_受動喫煙防止対策助成金
 　締切 2027-01-31・残り51日 / 上限 100万円
-4. 令和８年度都市ガス分野の災害対応・レジリエンス強化に係る支援事業費補助金
+5. 令和８年度都市ガス分野の災害対応・レジリエンス強化に係る支援事業費補助金
 　締切 2027-02-26・残り77日 / 上限 1.3億円
-5. 令和６年度補正予算　商用車等の電動化促進事業
-　締切 2027-02-28・残り79日 / 上限 295億円
 
 🔖 保存しておくと、締切前に見返せます。
 経理担当や顧問の先生に送っておくと、相談が早く進みます。
@@ -26,9 +26,9 @@ https://allgroup-inc.github.io/hojo-hq/?utm_source=instagram&utm_medium=social&u
 ## 出典
 - 令和７年度補正予算　商用車等の電動化促進事業: https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDWZ9MAP
 - 令和７年度（補正）　商用車等の電動化促進事業（建設機械）: https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXRpMAP
+- 令和8年度「GX戦略地域制度におけるコンビナート等再生に向けた 事業化促進事業」に係る間接補助事業者の公募（二次公募 コンビナート等再生Pre-FEED補助金）: https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MnxRUAS
 - 令和8年度_受動喫煙防止対策助成金: https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDeRiMAL
 - 令和８年度都市ガス分野の災害対応・レジリエンス強化に係る支援事業費補助金: https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDc0YMAT
-- 令和６年度補正予算　商用車等の電動化促進事業: https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDL8JMAX
 
 ## 出荷ゲート
 - gates: accuracy-check, deadline-alert, humanizer
