@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-11 11:22",
-  "total": 259,
+  "updated_at": "2026-12-12 11:10",
+  "total": 258,
   "ng": 0,
   "unreachable": 17,
-  "skipped_known_block": 1,
+  "skipped_known_block": 0,
   "skipped_robots": 0,
   "verified_but_unconfirmed": 5,
   "verified_but_unreachable": 13,
