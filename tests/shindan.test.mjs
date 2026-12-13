@@ -147,3 +147,50 @@ test("金額: 子2人がどちらも小学生なら児童手当は年24万円", 
   const l = e.lines.find((x) => x.label === "児童手当");
   assert.equal(l.lo, 240000); assert.equal(l.hi, 240000);
 });
+
+// ── 並び順と絞り込み(2026-12 おもてなし総点検の指摘) ──
+// 診断は世帯の形(ひとり親かどうか)を聞かない。聞いていないのに、ふたり親の世帯の
+// 「まずはこの1件から」にひとり親向け制度が出ると「自分向けではない」と感じさせてしまう。
+const SPECIFIC = /ひとり親|母子|父子|寡婦|児童扶養手当/;
+
+test("並び順: 子2人・回答なしの世帯で、最初の1件はひとり親向けではない", () => {
+  const rs = matchSeido(items, { municipality: "南風原町", children: 2, childAges: [], lifeEvents: [] });
+  assert.ok(rs.length > 0);
+  assert.ok(!SPECIFIC.test(rs[0].item.name), `最初の1件: ${rs[0].item.name}`);
+});
+
+test("並び順: 同じ可能性なら、誰でも対象の制度(児童手当)がひとり親向けより先", () => {
+  const rs = matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["小学生"], lifeEvents: [] });
+  const ns = names(rs);
+  const jido = ns.findIndex((n) => n === "児童手当");
+  const firstSpecific = ns.findIndex((n) => SPECIFIC.test(n));
+  assert.ok(jido >= 0, "児童手当が出るべき");
+  if (firstSpecific >= 0) assert.ok(jido < firstSpecific, "児童手当がひとり親向けより後ろにある");
+});
+
+test("絞り込み: 妊娠・出産だけが対象の制度は、妊娠・出産を選んでいないと出ない", () => {
+  const rs = matchSeido(items, { municipality: "那覇市", children: 2, childAges: ["小学生"], lifeEvents: [] });
+  const leaked = rs.filter((r) => {
+    const ev = r.item.life_events || [];
+    return ev.length === 1 && ev[0] === "妊娠・出産";
+  }).map((r) => r.item.name);
+  assert.deepEqual(leaked, [], `出てはいけない: ${leaked.join(" / ")}`);
+});
+
+test("絞り込み: 妊娠・出産を選べば、出産育児一時金は「高」で出る", () => {
+  const rs = matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["未就学"], lifeEvents: ["妊娠・出産"] });
+  const r = rs.find((x) => x.item.name === "出産育児一時金");
+  assert.ok(r, "出産育児一時金が出るべき");
+  assert.equal(r.likelihood, "高");
+});
+
+test("絞り込み: 子どもがいない世帯に、ひとり親向けの制度は出ない", () => {
+  const rs = matchSeido(items, { municipality: "那覇市", children: 0, childAges: [], lifeEvents: ["失業", "就職・転職"] });
+  const leaked = names(rs).filter((n) => /ひとり親|母子家庭|母子父子/.test(n));
+  assert.deepEqual(leaked, [], `出てはいけない: ${leaked.join(" / ")}`);
+});
+
+test("絞り込み: 子どもがいて失業を選んだ世帯には、ひとり親就労の支援も残る(入口を消さない)", () => {
+  const rs = matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["小学生"], lifeEvents: ["失業"] });
+  assert.ok(names(rs).some((n) => n.includes("ひとり親就労チャレンジ")));
+});
