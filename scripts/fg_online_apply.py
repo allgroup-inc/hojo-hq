@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """もらいわすれ堂: スマホ・パソコンから申請できる制度の案内を、窓口の案内より先に出す(2026-12-14 小柳さん採用)。
 
-新しい事実は足さない。判定に使うのは、seido.json の how_to_apply(申請方法)にすでに書かれている
+新しい事実は足さない。公式ページと照合済みの制度だけを対象にし、判定に使うのは、seido.json の how_to_apply(申請方法)にすでに書かれている
 「オンライン申請」「電子申請」「マイナポータル」などの記載だけ。how_to_apply は公式ページから取った文で、
 画面にもそのまま出している。ここでは、その記載があることを見つけて目立つ位置に出すだけで、
 申請先のURLや手順を推測で作らない(案内先は、いつもの公式ページへのリンク)。
@@ -20,10 +20,17 @@ _DIRECT = re.compile(r"(オンライン申請|電子申請|マイナポータル
 _ONLINE_NEAR = re.compile(r"オンライン.{0,6}(申請|請求|手続)|(申請|請求|手続).{0,6}オンライン")
 
 
-def online_apply(it):
-    """申請方法の記載に、スマホ・パソコンからの申請の案内があるか"""
-    text = it.get("how_to_apply") or ""
+def mentions_online(text):
+    """申請方法の文に、スマホ・パソコンからの申請の案内があるか"""
+    text = text or ""
     return bool(_DIRECT.search(text) or _ONLINE_NEAR.search(text))
+
+
+def online_apply(it):
+    """案内を出してよいか。公式ページと照合済み(verified)の制度で、申請方法に記載があるときだけ。
+    要確認の制度は、オンライン申請の記載自体を人が確かめていないため出さない
+    (2026-12-14 ChatGPT独立レビューの条件「公式に確認できる場合に限定」を採用)。"""
+    return it.get("verified") is True and mentions_online(it.get("how_to_apply"))
 
 
 LABEL = "スマホ・パソコンからも申請できる場合があります"
@@ -45,9 +52,11 @@ def _self_test():
         "お住まいの市町村の国民年金窓口",
     ]
     for t in pos:
-        assert online_apply({"how_to_apply": t}), t
+        assert mentions_online(t), t
+        assert online_apply({"how_to_apply": t, "verified": True}), t
+        assert not online_apply({"how_to_apply": t, "status": "要確認"}), t  # 照合前は出さない
     for t in neg:
-        assert not online_apply({"how_to_apply": t}), t
+        assert not mentions_online(t), t
     assert not online_apply({})
     print("fg_online_apply self-test OK")
 

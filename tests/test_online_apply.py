@@ -1,6 +1,6 @@
 """スマホ・パソコンからの申請の案内(2026-12-14 小柳さん採用)を確かめる。
 
-- 申請方法(how_to_apply)にオンライン申請の記載がある制度だけに、申請準備シートと市町村ページで案内を出す
+- 公式ページと照合済みで、申請方法(how_to_apply)にオンライン申請の記載がある制度だけに、申請準備シートと市町村ページで案内を出す
 - 記載がない制度には出さない(推測で足さない・絶対ルール1)
 - 案内は窓口の案内(dl.sum)より先に出す
 - 計測は専用イベント kit_online_apply(既存の kit_official を流用しない)
@@ -43,6 +43,10 @@ class OnlineApply(unittest.TestCase):
         self.assertNotIn("online-apply", out)
         self.assertNotIn("kit_online_apply", out)
 
+    def test_unverified_item_has_no_notice(self):
+        out = kit.kit_page(_item("窓口・オンライン申請", status="要確認", verified=False), "2026-12-14")
+        self.assertNotIn("online-apply", out)
+
     def test_kit_unavailable_source_has_no_link(self):
         it = _item("窓口・オンライン申請", source_unavailable=True)
         out = kit.kit_page(it, "2026-12-14")
@@ -54,6 +58,7 @@ class OnlineApply(unittest.TestCase):
             items = json.load(f)["items"]
         for it in items:
             if fgonline.online_apply(it):
+                self.assertIs(it.get("verified"), True)
                 h = it["how_to_apply"]
                 self.assertTrue(any(k in h for k in ("オンライン", "電子申請", "マイナポータル", "ぴったり", "e-Shien")), h)
 
