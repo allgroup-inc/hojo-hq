@@ -123,11 +123,22 @@ jobs:
         if: failure() && (env.AIRECIPE_LINE_TOKEN == '' || env.AIRECIPE_LINE_TO == '')
         env:
           GH_TOKEN: ${{ github.token }}
+        # 2026-12-14: 失敗のたびに新しいIssueを立てていたため、同じ失敗のIssueが57件たまり、
+        # 公開保留(#684)など本当に急ぐ知らせが埋もれた。開いている1件に追記し、無いときだけ新しく立てる。
         run: |
-          gh issue create --repo "${{ github.repository }}" \
-            --title "🚨 airecipe-draft 失敗(run ${{ github.run_id }})" \
-            --body "うごくAIレシピの自動生成・検証が失敗しました(お題は持ち越し・捏造なし)。専用LINEが未設定のためIssueで通知しています。設定手順: docs/うごくAIレシピ_LINE開設キット.md
-          ログ: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          title="🚨 airecipe-draft 失敗(継続中)"
+          log="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          num=$(gh issue list --repo "${{ github.repository }}" --state open --search "\"airecipe-draft 失敗\" in:title" \
+                  --json number,title --jq '[.[]|select(.title|startswith("🚨 airecipe-draft 失敗"))][0].number // empty')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --repo "${{ github.repository }}" \
+              --body "また失敗しました($(date -u '+%Y-%m-%d %H:%M') UTC)。お題は持ち越し・捏造なし。ログ: $log"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$title" \
+              --body "うごくAIレシピの自動生成・検証が失敗しました(お題は持ち越し・捏造なし)。専用LINEが未設定のためIssueで通知しています。設定手順: docs/うごくAIレシピ_LINE開設キット.md
+          同じ失敗が続く間は、このIssueに追記します(新しいIssueは立てません)。
+          ログ: $log"
+          fi
 
       - name: LINE通知(失敗時)
         if: failure() && env.AIRECIPE_LINE_TOKEN != '' && env.AIRECIPE_LINE_TO != ''
