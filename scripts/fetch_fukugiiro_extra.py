@@ -1542,6 +1542,9 @@ EXTRA_SEEDS += [
   'target_household': '介護保険サービスの月々の利用者負担額の合計が、所得に応じた上限額を超えた世帯の方が対象となる可能性があります',
   'how_to_apply': 'お住まいの市区町村の介護保険窓口へ申請(該当者には案内が届く場合があります)',
   'source_url': 'https://www.kaigokensaku.mhlw.go.jp/commentary/fee.html',
+  # 2026-12-13〜14 収集で HTTP 503 を2日続けて返し、公開用データの更新が止まった(医療費控除の 403 と同型・#697)。
+  # ページは 2026-12-14 に検索で実在と内容を確認済み。到達確認を省く(404/410 は rotation_batch の巡回で見分ける)。
+  'assume_reachable': True,
   'deadline_type': '常時',
   'amount_note': '所得区分ごとの負担限度額を超えた分が支給される場合があります(要確認)',
   'combine': {'type': 'stackable', 'note': '医療と介護の両方の負担が重い場合は「高額医療・高額介護合算療養費制度」の対象にもなる場合があります(要確認)'}},
