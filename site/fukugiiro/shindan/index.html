@@ -423,6 +423,17 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
       var areaLink = h("a", {href: areaHref, style:"font-weight:700", text: areaLabel + " ›"});
       areaLink.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("result_area_link"); });
       medBanner.appendChild(areaLink);
+      // 障がい・介護の制度も診断では判定しない。誰にも何も聞かずに探せる場面別ページへ案内する
+      // (議事_20261214_診断の聞き方_知りたい支援の分野 段階2・2026-12-14 小柳さん承認)。計測は専用名 result_life_link
+      var lifeP = h("p", {class:"note", style:"margin-top:10px;margin-bottom:0"});
+      lifeP.appendChild(document.createTextNode("障がい・介護の制度は、こちらからまとめて見られます: "));
+      [["shogai", "障がいのある方・ご家族"], ["kaigo", "介護"]].forEach(function(pair, i){
+        if (i) lifeP.appendChild(document.createTextNode(" / "));
+        var a = h("a", {href: "../life/" + pair[0] + "/", style:"font-weight:700", text: pair[1] + " ›"});
+        a.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("result_life_link", {life: pair[0]}); });
+        lifeP.appendChild(a);
+      });
+      medBanner.appendChild(lifeP);
       app.appendChild(medBanner);
       var marks = getMarks();
       rs.forEach(function(r, idx){
