@@ -69,7 +69,7 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
 .combine-stackable{background:#E7F4EC;border:1px solid #B7E0CF}
 .combine-stackable .cl{background:#0F5138;color:#fff}
 .next-step{background:#FDF5E6;border-left:5px solid var(--fg-primary);border-radius:8px;padding:12px 14px;margin:10px 0}
-.next-step .ns-label{display:inline-block;font-size:.75rem;font-weight:800;color:#fff;background:var(--fg-primary);border-radius:4px;padding:2px 8px;margin-right:6px}
+.next-step .ns-label{display:table;margin-bottom:6px;font-size:.75rem;font-weight:800;color:#fff;background:var(--fg-primary);border-radius:4px;padding:2px 8px;margin-right:6px}
 .next-step .ns-body{font-weight:700}
 .card-sub{font-size:.82rem;color:var(--fg-muted);margin-top:2px}
 .markbtn{display:block;width:100%;margin-top:8px;padding:9px 12px;min-height:44px;border-radius:8px;border:1.5px dashed var(--fg-muted);background:#fff;color:var(--fg-muted);font-size:.85rem;cursor:pointer}
@@ -409,7 +409,7 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
         topLine.appendChild(saveTip);
         app.appendChild(topLine);
         var kindMsg = h("p", {class:"kind-msg"});
-        kindMsg.innerHTML = "もらい忘れは、知らなかっただけ。<br>あなたは悪くありません。<br>ぜんぶ一度にやらなくて大丈夫。ひとつずつ、いっしょに進めましょう。";
+        kindMsg.innerHTML = "もらい忘れは、知らなかっただけ。<br>あなたは悪くありません。<br>ぜんぶ一度にやらなくて大丈夫。<br>ひとつずつ、いっしょに進めましょう。";
         app.appendChild(kindMsg);
       }
       // 医療・健康の制度は診断では判定しない設計(症状を尋ねない方針)のため、
@@ -418,8 +418,8 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
       var areaHref = areaSlug ? ("../area/" + areaSlug + "/") : "../area/";
       var areaLabel = areaSlug ? (state.municipality + "の給付金・手当を見る") : "お住まいの市町村のページを見る";
       var medBanner = h("div", {style:"margin:14px 0;padding:14px 16px;background:#FFF8E6;border:1px solid #EAD59A;border-radius:12px"});
-      medBanner.appendChild(h("p", {style:"font-weight:700;margin-bottom:4px", text:"こども医療費助成などの「医療・健康」の制度は、この診断では判定していません"}));
-      medBanner.appendChild(h("p", {class:"note", style:"margin-bottom:8px", text:"症状などをおたずねしない方針のためです。お住まいの市町村のページで、医療費助成を含む全制度をまとめて確認できます。"}));
+      medBanner.appendChild(h("p", {style:"font-weight:700;margin-bottom:4px", text:"医療費の助成などをお探しの方へ"}));
+      medBanner.appendChild(h("p", {class:"note", style:"margin-bottom:8px", text:"医療・健康に関する制度は、症状などをおたずねしない方針のため、この3分診断では判定していません。お住まいの市町村のページで、医療費助成を含む全制度をまとめて確認できます。"}));
       var areaLink = h("a", {href: areaHref, style:"font-weight:700", text: areaLabel + " ›"});
       areaLink.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("result_area_link"); });
       medBanner.appendChild(areaLink);
