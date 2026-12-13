@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from fg_seo import HIDDEN_MUNIS, MUNI_SLUG, breadcrumb_jsonld, canonical_tag, faq_jsonld, ogp_tags
 import fg_madoguchi  # 窓口情報(役場住所・電話・開庁時間)2026-09-02
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
+import fg_online_apply as fgonline  # スマホ・パソコンからの申請の案内を先に出す(2026-12-14)
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
 DATA = os.path.join(BASE, "data", "fukugiiro", "seido.json")
@@ -315,6 +316,17 @@ def kit_page(it, updated):
         warn += ('<div class="caution" style="border-color:#E0B54A;background:#FFF8E6">'
                  f'<strong>{fgsrc.LABEL}</strong>: {fgsrc.NOTE}</div>')
 
+    # スマホ・パソコンからの申請(申請方法の記載にある場合だけ。窓口の案内より先に出す・2026-12-14)
+    online_html = ""
+    if fgonline.online_apply(it):
+        online_btn = fgsrc.link(it, "公式ページで申請方法を見る",
+                                attrs="rel=\"noopener\" onclick=\"if(window.fgTrack)fgTrack('kit_online_apply')\"")
+        online_html = ('<div class="caution online-apply" style="border-color:#2E7D5B;background:#EEF8F2">'
+                       f'<strong>📱 {fgonline.LABEL}</strong><br>'
+                       '窓口へ行かなくても、スマホやパソコンから申請できる案内があります。'
+                       '使える人や手続きの種類は限られることがあるので、公式ページでご確認ください。'
+                       f'<br>{online_btn}</div>')
+
     # 聞きに行く場所と時間(市町村・県の制度のみ。2026-09-02 小柳さん発案)
     # 役場(本庁)単位の情報。担当課が別庁舎の場合があるため非断定の注意文を必ず添える。
     madoguchi_html = ""
@@ -385,7 +397,7 @@ def kit_page(it, updated):
     body = f"""
 <p class="note no-print"><a href="../../index.html">もらいわすれ堂</a> › 申請準備シート</p>
 {kicker}<h1>{name}</h1>
-{warn}
+{warn}{online_html}
 <dl class="sum">
   <div><dt>対象</dt><dd>{esc(it['target_household'])}</dd></div>
   <div><dt>金額</dt><dd>{esc(it['amount_note'])}</dd></div>
