@@ -49,6 +49,8 @@ on:
       - "tests/test_source_status.py"
       - "tests/test_kit_readability.py"
       - "tests/test_site_refine.py"
+      - "tests/test_online_apply.py"
+      - "scripts/fg_online_apply.py"
       - "site/fukugiiro/assets/fg-refine.css"
       - "tests/source_unavailable.test.mjs"
   pull_request:
@@ -99,6 +101,8 @@ on:
       - "tests/test_source_status.py"
       - "tests/test_kit_readability.py"
       - "tests/test_site_refine.py"
+      - "tests/test_online_apply.py"
+      - "scripts/fg_online_apply.py"
       - "site/fukugiiro/assets/fg-refine.css"
       - "tests/source_unavailable.test.mjs"
   workflow_dispatch: {}
@@ -209,6 +213,11 @@ jobs:
       # サイトデザイン洗練(第1弾・2026-11-21)。上の帯のリンクと計測・カードのリンク先・41市町村・絞り込みの端末内動作
       - name: サイトデザインの仕上げ(リンクと計測は変えない・新しい色は足さない)
         run: python -m unittest tests/test_site_refine.py
+      # スマホ・パソコンからの申請の案内(2026-12-14)。申請方法の記載にある制度だけ・窓口より先・専用の計測名
+      - name: スマホ申請の案内(記載がある制度だけに出す)
+        run: |
+          python scripts/fg_online_apply.py
+          python -m unittest tests/test_online_apply.py
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
