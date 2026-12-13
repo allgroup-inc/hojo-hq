@@ -5,7 +5,11 @@
    色・字体の変更はこの1ファイルで全ページに波及する。 */
 
 :root{
-  --fg-primary:#D2694A;      /* くすみ珊瑚(主役) */
+  /* 2026-12-14 文字と色の読みやすさ(議事_20261214_もらいわすれ堂_文字と色の読みやすさ.md):
+     リンク・白文字のボタンは背景との色の差 4.5:1 以上が要る。くすみ珊瑚 #D2694A は 3.3:1 のため、
+     主役の色を琉球赤瓦(ブランドガイドv1の朱)へ。珊瑚はロゴ(SVG)とトップページに残る。 */
+  --fg-primary:#B9502F;      /* 琉球赤瓦(主役・文字とボタン) */
+  --fg-coral:#D2694A;        /* くすみ珊瑚(ロゴの虹・飾り用。文字には使わない) */
   --fg-primary-deep:#B9502F; /* 琉球赤瓦(押下時) */
   --fg-accent:#F2C14E;       /* 沖縄の日差し */
   --fg-deep:#1F5C45;         /* 深い葉 */
@@ -23,12 +27,17 @@ body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,s
 h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:600;
   word-break:auto-phrase;overflow-wrap:anywhere}
 a{color:var(--fg-primary)}
+/* 注意書きの灰色の箱(#f4f1e8)の上では赤瓦でも 4.4:1 のため、一段濃くする */
+.disclaimer a{color:#A8452A}
+/* 押したときの手ごたえ(主役の色と押下時の色が同じになったため、明るさで出す) */
+button:active,.btn:active{filter:brightness(.9)}
 .note{font-size:.85rem;color:var(--fg-muted)}
 .note--long{text-align:left!important}
 .status{display:inline-block;font-size:.78rem;background:#FBEED0;border-radius:999px;padding:2px 10px;color:#7a5b00}
 .status.ok{background:#E7F3EC;color:#0F5138}
 .disclaimer{background:#f4f1e8;border-radius:10px;padding:14px;font-size:.85rem;color:var(--fg-muted);margin-top:24px}
-.footlinks a{display:inline-block;padding:6px 2px;white-space:nowrap}
+/* 折り返し禁止(nowrap)だと200%拡大で横にはみ出すため外す。inline-block なので、収まる幅ではリンクの途中で折れない */
+.footlinks a{display:inline-block;padding:6px 2px;max-width:100%}
 /* PCでの本文行長(2026-08-17 組版総仕上げ・議事参照)。
    背景のない「裸の段落」だけを全角約41字に抑える(箱・カードの中は対象外)。
    max-widthのみで文節分割系CSSではない(性能規律に非該当)。 */
