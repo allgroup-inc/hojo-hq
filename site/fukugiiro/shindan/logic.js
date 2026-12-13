@@ -11,6 +11,24 @@
   var EXCLUDED_CATEGORIES = ["医療・健康", "介護"];
   var EXCLUDED_EVENTS = ["障がい"];
   var SCHOOL_AGES = ["高校生", "大学・専門"];
+  // 診断は世帯の形(ひとり親かどうか)・所得を聞かない。そのため、特定の状況向けの制度は
+  // 同じ可能性の中で後ろに回す(2026-12 おもてなし総点検: ふたり親の世帯の最初の1件が
+  // ひとり親向けになり「自分向けではない」と感じさせていた)。出さないのではなく、順番だけ変える。
+  var SPECIFIC_NAME = /ひとり親|母子|父子|寡婦|児童扶養手当/;
+  var SPECIFIC_EVENTS = ["低所得・生活苦", "障がい"];
+  // ひとり親向けは子どもがいる世帯だけ(寡婦向けは対象が違うので含めない)
+  var SINGLE_PARENT_NAME = /ひとり親|母子家庭|母子父子/;
+
+  function isSpecific(it) {
+    if (SPECIFIC_NAME.test(it.name || "")) return true;
+    return (it.life_events || []).some(function (ev) { return SPECIFIC_EVENTS.indexOf(ev) >= 0; });
+  }
+
+  // 妊娠・出産だけが対象の制度(出産育児一時金・不妊治療助成など)。子どもがいるだけでは推定しない
+  function isPregnancyOnly(it) {
+    var ev = it.life_events || [];
+    return ev.length === 1 && ev[0] === "妊娠・出産";
+  }
 
   /**
    * @param items  seido.json の items
@@ -40,6 +58,9 @@
         (a.municipality !== "県外" && (area === "沖縄県" || area === a.municipality));
       if (!areaOk) continue;
 
+      // ひとり親向けは子どもがいる世帯のみ(失業などの一致だけで子どものいない人に出さない)
+      if (!(children > 0) && SINGLE_PARENT_NAME.test(it.name || "")) continue;
+
       // 子育て・教育カテゴリは子どもがいる世帯のみ
       var needsChild = it.category === "子育て" || it.category === "教育";
       if (needsChild && !(children > 0)) {
@@ -59,15 +80,16 @@
       var direct = (it.life_events || []).some(function (ev) {
         return lifeEvents.indexOf(ev) >= 0;
       });
-      var inferred = needsChild && children > 0;
+      var inferred = needsChild && children > 0 && !isPregnancyOnly(it);
       if (!direct && !inferred) continue;
 
-      results.push({ item: it, likelihood: direct ? "高" : "中" });
+      results.push({ item: it, likelihood: direct ? "高" : "中", specific: isSpecific(it) });
     }
 
-    // 高を先に、同順位は名前順(安定表示)
+    // 高を先に → 同じ可能性なら誰でも対象の制度を先に → 名前順(安定表示)
     results.sort(function (x, y) {
       if (x.likelihood !== y.likelihood) return x.likelihood === "高" ? -1 : 1;
+      if (x.specific !== y.specific) return x.specific ? 1 : -1;
       return x.item.name < y.item.name ? -1 : 1;
     });
     return results;
