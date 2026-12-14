@@ -84,25 +84,26 @@ CVはLINE登録の1点のみ(締切アラートが登録特典)。
 - 正本は GitHub。**Decision** = 議事 + frontmatter(テンプレート: docs/wikiskill/議事frontmatterテンプレート.md。見直し期限は未指定なら180日。ウタガイ空欄は `python3 scripts/decision_memory.py --check <議事>` で止まる)
 - **Experience** = `.claude/experience/`(機械記録・低信頼・公開可能な範囲のみ。`python3 scripts/experience_log.py note "…"` で所感を残せる)
 - 新セッションは Memory Bootstrap が関連する Decision・失敗台帳・再発防止・Skill **だけ**を注入(段1: ブランチ/commit、段2: 最初の指示。6,000字上限。信頼順 Decision > 失敗台帳 > 再発防止 > Experience)
-- 止め方: `.claude/memory.off`(または `HOJO_MEMORY_OFF=1`)。Rollback: docs/wikiskill/Rollback手順.md
+- **2026-12-14 から自動起動を停止中**(`.claude/settings.json` から WikiSkill のフック登録4つを外した。下の「WikiSkill停止中の手動引き継ぎ」を参照)。スクリプト・試験・停止スイッチは残している
+- 止め方: フック登録の解除(リポジトリ共通・現在の主な停止)/ `.claude/memory.off`(作業コピー限定)/ `HOJO_MEMORY_OFF=1`(環境側)。**どれか1つで止まる**。Rollback: docs/wikiskill/Rollback手順.md
 - 承認済みの知識(`docs/wiki/*.md`)は `[Wiki]` として注入。候補(`docs/wiki/_candidates/`)は読まない。部分停止は `.claude/wiki.off`
 - Skill の自動更新はしない(Skill の検証・Gate は Phase 3 以降・別承認)
 - Baseline Debt: `python3 scripts/baseline_debt.py --compare` が SAME/IMPROVED であること(新しい赤を増やさない)。詳細は docs/wikiskill/README.md
 
-## WikiSkill停止中の手動引き継ぎ(2026-11-05 追加・2026-12-14 実態確認のうえ訂正)
-**方針(2026-11-05決定)**: `HOJO_MEMORY_OFF=1` または `.claude/memory.off` で WikiSkill を止める。止めている間は、新しいチャットに過去の決定・失敗が**自動では届かない**。
+## WikiSkill停止中の手動引き継ぎ(2026-11-05 追加・2026-12-14 停止の永続化)
+**現在の状態(2026-12-14 小柳さん正式承認・議事: docs/議事/議事_20261214_WikiSkill停止の永続化.md)**: `.claude/settings.json` から WikiSkill の自動起動の登録4つ(SessionStart・UserPromptSubmit・PostToolUse・SessionEnd)を外した。**この変更を含むブランチで始めたセッションでは、記録(Experience)と自動読み込み(Bootstrap)が自動では動かない**。作業環境の入れ替えにも左右されない。
+- 新しいチャットに過去の決定・失敗は**自動では届かない**。下の手順で自分で確認する
+- 停止の仕組みは3つ: ①フック登録の解除(リポジトリ共通・主)②`.claude/memory.off`(作業コピー限定)③`HOJO_MEMORY_OFF=1`(環境側)。**どれか1つで止まる**
+- **この変更より前に作ったブランチ・古い作業コピーには登録が残っており、止まらない**。main を取り込むまでは ②か③で止める
+- **正式な再開の決裁までは、手動で記録を書く操作(`experience_log.py` の書き込み等)や Bootstrap の注入で停止方針を迂回しない**。読み取り専用の検索(下の3)は使ってよい
+- 再開は、別の議事で小柳さんが決裁したうえで、登録を戻す PR を取り込むことでのみ行う。登録が勝手に戻っていないことは `tests/scripts/test_wikiskill_stopped.py` が CI で確かめる。`.github/CODEOWNERS` に settings.json は登録済みだが、2026-12-14 時点で main のブランチ保護・ルールセットは無く、**技術的な強制ではなく運用上の制限**(settings.json の変更は小柳さん承認の PR のみ)
 
-**実際の稼働状態(2026-12-14 確認・この項目だけは「完了」ではなく経過として読む)**:
-- `.claude/memory.off` は**作業コピー限定のローカルファイルで、クラウドセッションの作業コピーが入れ替わるたびに消える**。全セッションに確実に効かせるには、環境変数 `HOJO_MEMORY_OFF` を**セッションが動く環境(Claude Code Remoteの「環境」設定)側**に設定する必要がある
-- 2026-12-14 時点、hojo-hq用の専用環境 `hojo-hq-memory-off` に `HOJO_MEMORY_OFF` は設定済みだが、**hojo-hqのセッションがこの環境を使う状態にはまだなっていない**(実行中のセッションを環境ごと切り替えることはできない。新しいセッションを開始するときにこの環境を選ぶ、またはhojo-hqリポジトリをこの環境に割り当てる、という代表者側の操作が必要)
-- そのため、11/5以降も複数のセッションでExperience記録(機械記録)が実際に生成され続けていたことを確認済み(11/1・11/2・11/13〈JST〉等)。**「停止中」は方針であって、全セッションで確認済みの事実ではない**
-
-作業前に次を自分で確認する(方針が有効かどうかに関わらず、過去の決定・失敗を取りこぼさないため):
+作業前に次を自分で確認する(過去の決定・失敗を取りこぼさないため):
 1. `docs/全体マップ.md` — どのチャット・文書・場所に何があるか(入口)
 2. `docs/失敗台帳.md` — 同じ失敗を繰り返さないため
 3. 必要に応じて `python3 scripts/memory_bootstrap.py query "<作業の語>"` — 関連する議事・失敗台帳・再発防止メモを読み取り専用で検索(記録は書かない)
 
-`docs/引き継ぎ台帳.md` は2026-07-29で更新停止。最新は上の現行文書と本書(CLAUDE.md)で確認する。WikiSkill の正式な再開・または環境変数による正式な停止の確定は、小柳さんの承認を得てから行う。
+`docs/引き継ぎ台帳.md` は2026-07-29で更新停止。最新は上の現行文書と本書(CLAUDE.md)で確認する。
 
 ## マルチAI連携(2026-08-06 小柳さん決裁)
 - 原文照合(verify-sources)は Claude に加え **Gemini でも独立照合するダブルチェック方式**。どちらか一方が矛盾を検知したら NG(要確認)扱い(Secrets: GEMINI_API_KEY。未設定時は従来のClaude単独照合)
