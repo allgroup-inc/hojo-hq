@@ -371,7 +371,7 @@ def kit_page(it, updated):
   <p><strong>印刷できなくても、大丈夫です。</strong><br>
   このページをスマホで開いたまま、あなたのメモ代わりに窓口で使えます。チェックとメモはこの端末に残ります。</p>
   <p style="margin-top:10px"><button class="copybtn" id="copy-sheet" onclick="fkCopySheet(this)">このシートをコピーして手元に残す</button></p>
-  <p class="note" style="color:#0F5138;margin-top:8px">コピーしたら、LINEのメモやトークに貼りつけておくと、電波の弱い窓口でもすぐ開けます。
+  <p class="note" style="color:#0F5138;margin-top:8px">コピーしたら、スマホのメモ帳など、ご自分だけが見られる場所に貼りつけておくと、電波の弱い窓口でもすぐ開けます。
   <a href="https://allgroup-inc.github.io/hojo-hq/go/ymn-kit/" target="_blank" rel="noopener" onclick="if(window.fgTrack)fgTrack('ymn_line_add_click')" style="color:#0F5138;font-weight:700">もらいわすれ堂のLINE</a>に貼っていただければ、そのまま締切のお知らせも受け取れます(無料・配信は順次はじめていきます)。</p>
 </div>
 

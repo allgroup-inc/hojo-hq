@@ -315,7 +315,8 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
       }
       // 共有・印刷は結果一覧の下へ降格(主CTA=LINEの1つに絞る。2026-08-10 三名体制裁定・第2着手)
       var actions = null;
-      // 結果の持ち出しテキスト(LINEのトークに貼れば端末が変わっても消えない=嘘のない「保存」)
+      // 結果の持ち出しテキスト。貼り先はスクリーンショット・メモ帳など本人だけが見られる場所(2026-12-14 議事・文字と色の読みやすさ 段階3)。
+      // 公式LINEのトークに貼ると当社に届き、個人情報保護方針「当社は回答を受信しません」と食い違うため、LINEへは案内しない
       function resultText(){
         var lines = ["【わたしの診断結果】対象の可能性 " + rs.length + "件(もらいわすれ堂)"];
         rs.slice(0, 8).forEach(function(r){ lines.push("・" + r.item.name + "(可能性" + r.likelihood + ")"); });
@@ -397,7 +398,7 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
         topLine.appendChild(topLineBtn);
         topLine.appendChild(h("p", {class:"note", style:"margin-top:8px", text:"無料 ・ 匿名 ・ いつでも解除"}));
         var saveTip = h("p", {class:"note", style:"margin-top:12px;padding-top:12px;border-top:1px solid #B7E4C7"});
-        saveTip.textContent = "📌 結果を保存したい: LINEに登録後、このページから結果をコピーして、トークに貼り付けてください。";
+        saveTip.textContent = "📌 あとから見返したい方へ: 診断結果は、スクリーンショットやスマホのメモ帳に残しておくと便利です。「この結果をコピーする」を押すと、メモ帳などに貼り付けることもできます。保存のために、もらいわすれ堂のLINEへ診断結果を送る必要はありません。";
         var copySaveBtn = h("button", {text:"この結果をコピーする", style:"display:block;width:100%;max-width:280px;margin:8px auto 0;padding:9px;border-radius:8px;border:1.5px solid #B7E4C7;background:#fff;color:#0f5138;font-size:.85rem;font-weight:700;cursor:pointer"});
         var copyMsg = h("p", {class:"note", style:"margin-top:4px;display:none"});
         copySaveBtn.addEventListener("click", function(){
@@ -503,9 +504,9 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
       var lineUrl = window.FG_LINE_URL || "https://allgroup-inc.github.io/hojo-hq/go/fg-shindan/";
       var lineBox = h("div", {style:"margin:22px 0;padding:18px;background:#EAF7EE;border:1px solid #B7E4C7;border-radius:12px;text-align:center"});
       lineBox.appendChild(h("p", {style:"font-weight:700;margin-bottom:4px;font-size:1.05rem", text:"この結果、もらい忘れないために"}));
-      lineBox.appendChild(h("p", {class:"note", style:"margin-bottom:10px", text:"LINEに登録すると、次の3つができます(制度の一覧は登録なしでもぜんぶ見られます)。"}));
+      lineBox.appendChild(h("p", {class:"note", style:"margin-bottom:10px", text:"LINEに登録すると、次の2つができます(制度の一覧は登録なしでもぜんぶ見られます)。"}));
       var rewards = h("ul", {style:"list-style:none;text-align:left;max-width:420px;margin:0 auto 12px;padding:0"});
-      ["新しい制度が増えたら、すぐお知らせ(見逃しゼロ)","締切がある制度は、締切の約1か月前からお知らせ","診断結果の保存(結果をトークに貼っておけば、機種変更しても消えません)"].forEach(function(t){
+      ["新しい制度が増えたら、すぐお知らせ(見逃しゼロ)","締切がある制度は、締切の約1か月前からお知らせ"].forEach(function(t){
         rewards.appendChild(h("li", {style:"padding:6px 0;border-bottom:1px solid #cfe9d8", text:t}));
       });
       lineBox.appendChild(rewards);

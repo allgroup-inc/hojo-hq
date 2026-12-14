@@ -484,7 +484,7 @@ def kit_page(it, updated):
     <p class="note">くわしい手順・料金は各サービスの公式ページでご確認ください:
     <a href="https://www.printing.ne.jp/" rel="noopener" target="_blank">netprint(セブンイレブン)</a> ・
     <a href="https://networkprint.ne.jp/" rel="noopener" target="_blank">ネットワークプリント(ファミマ・ローソン)</a></p>
-    <p class="note">コピーした内容は、LINEのメモやトークに貼りつけておくと、電波の弱い窓口でもすぐ開けます。</p>
+    <p class="note">コピーした内容は、スマホのメモ帳など、ご自分だけが見られる場所に貼りつけておくと、電波の弱い窓口でもすぐ開けます。</p>
   </div>
 </details>
 </section>
