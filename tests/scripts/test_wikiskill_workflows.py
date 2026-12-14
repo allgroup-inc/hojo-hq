@@ -233,3 +233,84 @@ def test_repo_scope_triggers_unchanged():
     t = read(RS)
     assert "on:\n  push:\n  pull_request:\n  workflow_dispatch: {}" in t
     assert "concurrency:\n  group: repo-scope-${{ github.ref }}" in t
+
+
+# ---- R8: WikiSkill のテストの実行一覧への登録漏れ(2026-12-14 WikiSkill停止の永続化) ----
+import shlex
+
+WT = ".github/workflows/wikiskill-tests.yml"
+
+
+SHELL_OPERATORS = {";", "&&", "||", "|", "&", ">", ">>", "<", "<<", "2>", "2>&1"}
+
+
+def ci_test_command(text=None, step="WikiSkill のテスト"):
+    """wikiskill-tests.yml の指定ステップの run を、bash と同じく注釈(#以降)を除いて分解した語の列を返す。"""
+    text = read(WT) if text is None else text
+    m = re.search(r"- name: " + re.escape(step) + r"\n(.*?)(?=\n      - name:|\Z)", text, re.S)
+    assert m, f"{step} のステップが見つからない"
+    lines = m.group(1).splitlines()
+    i = next(k for k, l in enumerate(lines) if l.strip().startswith("run:"))
+    head = lines[i].split("run:", 1)[1].strip()
+    if head.startswith(">") or head.startswith("|"):
+        body = [l.strip() for l in lines[i + 1:] if l.startswith(" " * 10)]
+        cmd = " ".join(body) if head.startswith(">") else "\n".join(body)
+    else:
+        cmd = head
+    return shlex.split(cmd, comments=True)
+
+
+def pytest_targets_in_ci(text=None):
+    """実際に pytest へ渡るファイルの一覧。命令そのものが pytest の実行でなければ空を返す
+    (echo 等に書き換えられたら「登録なし」と同じ扱いにする)。注釈にしただけの行は数えない。"""
+    args = ci_test_command(text)
+    if args[:3] != ["python3", "-m", "pytest"] or any(a in SHELL_OPERATORS or "$(" in a or "`" in a for a in args):
+        return []
+    return [a for a in args if a.startswith("tests/")]
+
+
+def test_r8_ci_step_really_runs_pytest():
+    args = ci_test_command()
+    assert args[:3] == ["python3", "-m", "pytest"], f"WikiSkill のテストの命令が pytest の実行ではない: {args[:3]}"
+    bad = [a for a in args if a in SHELL_OPERATORS or "$(" in a or "`" in a]
+    assert bad == [], f"pytest 以外の命令がつながっている: {bad}"
+    assert "--co" not in args and "--collect-only" not in args, "収集だけで実行していない"
+
+
+def test_r8_wikiskill_test_files_are_really_run_in_ci():
+    targets = pytest_targets_in_ci()
+    for rel in ("tests/scripts/test_wikiskill_stopped.py",
+                "tests/scripts/test_wikiskill_hook_sh.py",
+                "tests/scripts/test_wikiskill_common.py",
+                "tests/scripts/test_wikiskill_workflows.py"):
+        assert rel in targets, f"{rel} が CI の実行一覧に無い"
+    for p in sorted((ROOT / "tests" / "scripts").glob("test_wikiskill*.py")):
+        rel = p.relative_to(ROOT).as_posix()
+        assert rel in targets, f"{rel} が CI の実行一覧に無い(登録漏れ)"
+    for rel in targets:
+        assert (ROOT / rel).is_file(), f"CI の実行一覧にあるが存在しない: {rel}"
+
+
+def test_r8_comment_only_entry_is_not_counted():
+    text = read(WT)
+    commented = text.replace("          tests/scripts/test_wikiskill_stopped.py\n",
+                             "          # tests/scripts/test_wikiskill_stopped.py\n", 1)
+    assert commented != text, "試験の前提(一覧に test_wikiskill_stopped.py がある)が崩れている"
+    assert "tests/scripts/test_wikiskill_stopped.py" not in pytest_targets_in_ci(commented)
+
+
+def test_r8_echo_or_chained_command_is_not_counted():
+    text = read(WT)
+    echo = text.replace("          python3 -m pytest\n", "          echo\n", 1)
+    assert echo != text
+    assert pytest_targets_in_ci(echo) == []
+    chained = text.replace("          -q\n", "          -q ; true\n", 1)
+    assert chained != text
+    assert pytest_targets_in_ci(chained) == []
+
+
+def test_r8_individual_result_step_shows_stop_tests():
+    """CI のログで R1〜R4・R8 の個別結果が見えるように、別ステップで -v 実行している。"""
+    args = ci_test_command(step="WikiSkill停止の再発防止試験(個別結果)")
+    assert args[:3] == ["python3", "-m", "pytest"] and "-v" in args
+    assert "tests/scripts/test_wikiskill_stopped.py" in args and "tests/scripts/test_wikiskill_workflows.py" in args
