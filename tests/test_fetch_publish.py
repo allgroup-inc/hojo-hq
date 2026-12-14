@@ -80,7 +80,14 @@ class Pipeline(unittest.TestCase):
         sys.path.insert(0, os.path.join(w, "scripts"))
         # 前回の公開データ: 全シードが取れた状態に、テスト用の追加分を足したもの
         seeds = [s["id"] for s in ff.SEEDS if s.get("area") not in ff.HIDDEN_AREAS and s["id"] not in prev_exclude]
-        prev = {"updated_at": "2026-11-03 04:00", "count": 0, "items": [{"id": i} for i in seeds] + [{"id": i} for i in prev_extra]}
+        # 一時的な取得失敗の猶予で持ち越す制度は、前回の公開内容(全項目)が要る。リポジトリの公開用データにあればそれを使う
+        try:
+            with open(os.path.join(ROOT, "site", "fukugiiro", "seido.json"), encoding="utf-8") as fh:
+                real = {i["id"]: i for i in json.load(fh)["items"]}
+        except Exception:
+            real = {}
+        prev = {"updated_at": "2026-11-03 04:00", "count": 0,
+                "items": [dict(real.get(i, {"id": i})) for i in seeds] + [{"id": i} for i in prev_extra]}
         down_urls = [s["source_url"] for s in ff.SEEDS if s["id"] in unreachable_ids]
         gone_urls = [s["source_url"] for s in ff.SEEDS if s["id"] in gone_ids]          # 404 を返す出典
         batch_urls = None if batch_ids is None else [s["source_url"] for s in ff.SEEDS if s["id"] in batch_ids]
@@ -155,10 +162,13 @@ f.main()
         self.assertIn("::warning::必須制度が公開データにありません: fk-kuni-jidofuyoteate", r.stdout)
         self.assertEqual(status["failed"], [{"id": "fk-kuni-jidofuyoteate", "reason": "URL到達不可(HTTP 503)", "in_previous_public": False}])
         self.assertIn("::warning::前回の公開データに無い制度の取得に失敗しました(公開用の更新は続けます): fk-kuni-jidofuyoteate(URL到達不可(HTTP 503))", r.stdout)
-        # 同じ制度が前回の公開データに載っていたら、取得失敗で保留する(件数は1件でも)
+        # 同じ制度が前回の公開データに載っていて、失敗が一時的(503)なら、前回の公開内容のまま掲載を続けて公開する
+        # (2026-12-14 改定・猶予7日。議事_20261214_もらいわすれ堂_公開の安全装置_一時的な取得失敗の猶予.md)
         r, prev, pub, status, _ = self.run_fetch(unreachable_ids=["fk-kuni-jidofuyoteate"])
-        self.assertFalse(status["publish"])
-        self.assertKept(prev, pub)
+        self.assertTrue(status["publish"], status["reasons"])
+        self.assertIn("fk-kuni-jidofuyoteate", {i["id"] for i in pub["items"]})
+        self.assertEqual(status["transient_carried"]["fk-kuni-jidofuyoteate"]["reason"], "HTTP 503")
+        self.assertIn("::warning::出典が一時的に開けないため", r.stdout)
 
     def test_one_or_two_unexplained_missing_publishes(self):
         r, prev, pub, status, _ = self.run_fetch(prev_extra=["fk-naha-test-1", "fk-naha-test-2"])
@@ -186,6 +196,63 @@ f.main()
         r, prev, pub, status, _ = self.run_fetch(retire_id=target)
         self.assertTrue(status["publish"], status)
         self.assertIn("廃止記録(2026-11-01: 制度終了 / https://example.go.jp/notice)", [x["evidence"] for x in status["legit_removed"]])
+
+
+    def test_expired_grace_holds(self):
+        r, prev, pub, status, _ = self.run_fetch(
+            unreachable_ids=["fk-kuni-jidofuyoteate"],
+            prev_status={"transient_carried": {"fk-kuni-jidofuyoteate": {"since": "2026-01-01 00:00", "reason": "HTTP 503"}}})
+        self.assertFalse(status["publish"])
+        self.assertKept(prev, pub)
+        self.assertIn("猶予を超えた", r.stdout)
+
+    def test_gone_404_still_holds(self):
+        target = next(s["id"] for s in ff.SEEDS if s["id"].startswith("fk-kuni-") and not s.get("assume_reachable")
+                      and s.get("area") not in ff.HIDDEN_AREAS and not s.get("deadline"))
+        r, prev, pub, status, _ = self.run_fetch(gone_ids=[target])
+        self.assertFalse(status["publish"], status)
+        self.assertEqual(status["transient_carried"], {})
+
+    def test_recovered_item_drops_out_of_carry(self):
+        r, prev, pub, status, _ = self.run_fetch(
+            prev_status={"transient_carried": {"fk-kuni-jidofuyoteate": {"since": "2026-12-10 00:00", "reason": "HTTP 503"}}})
+        self.assertTrue(status["publish"])
+        self.assertEqual(status["transient_carried"], {})
+
+
+class TransientGrace(unittest.TestCase):
+    """一時的な取得失敗(5xx・タイムアウト等)の猶予。4xx・猶予切れ・多数同時は従来どおり保留へ回す。"""
+    NOW = "2026-12-14 10:00"
+    PREV = {"a": {"id": "a", "name": "A"}, "b": {"id": "b"}, "c": {"id": "c"}, "d": {"id": "d"}}
+
+    def c(self, detail, prev_carry=None):
+        return ff.carry_transient(detail, self.PREV, prev_carry, self.NOW)
+
+    def test_transient_failure_of_published_item_is_carried(self):
+        carried, st, exp = self.c({"a": "HTTP 503"})
+        self.assertEqual(carried, [{"id": "a", "name": "A"}])
+        self.assertEqual(st, {"a": {"since": self.NOW, "reason": "HTTP 503"}})
+        self.assertEqual(exp, {})
+        for d in ("HTTP 500", "URLError(timeout)", "TimeoutError", "RemoteDisconnected"):
+            self.assertTrue(self.c({"a": d})[0], d)
+
+    def test_4xx_is_not_transient(self):
+        for d in ("HTTP 403", "HTTP 404", "HTTP 410"):
+            self.assertEqual(self.c({"a": d}), ([], {}, {}), d)
+
+    def test_item_not_in_previous_public_is_not_carried(self):
+        self.assertEqual(self.c({"zz": "HTTP 503"}), ([], {}, {}))
+
+    def test_since_is_kept_and_expires_after_grace(self):
+        carried, st, exp = self.c({"a": "HTTP 503"}, {"a": {"since": "2026-12-08 10:00"}})
+        self.assertEqual(st["a"]["since"], "2026-12-08 10:00")  # 6日目: まだ猶予内
+        carried, st, exp = self.c({"a": "HTTP 503"}, {"a": {"since": "2026-12-07 09:00"}})
+        self.assertEqual((carried, st), ([], {}))                  # 7日を超えた: 持ち越さない
+        self.assertIn("7日を超えました", exp["a"])
+
+    def test_many_at_once_is_not_carried(self):
+        self.assertEqual(self.c({k: "HTTP 503" for k in "abcd"}), ([], {}, {}))
+        self.assertEqual(len(self.c({k: "HTTP 503" for k in "abc"})[0]), 3)
 
 
 class Reachable(unittest.TestCase):
