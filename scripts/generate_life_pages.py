@@ -53,7 +53,7 @@ h1{font-size:1.4rem;margin-bottom:8px;line-height:1.5}
 .wcard p{margin:0;font-size:.88rem;line-height:1.7;color:var(--fg-ink,#3B322B)}
 .linebtn{display:block;max-width:460px;margin:18px auto;padding:16px 22px;min-height:44px;background:var(--fg-cta);color:#fff;text-align:center;text-decoration:none;border-radius:999px;font-weight:700;box-shadow:var(--fg-shadow)}
 .linebtn span{display:block;font-size:.8rem;font-weight:600;opacity:.95;margin-top:2px}
-.disclaimer{background:#F6EADB;border-radius:12px;padding:14px;font-size:.85rem;color:var(--fg-muted);margin-top:24px}
+.disclaimer{background:#F6EADB;border-radius:12px;padding:14px;font-size:.85rem;color:#6B5D50;margin-top:24px}
 ul.seidolist{list-style:none}
 ul.seidolist li{margin:0;border-bottom:1px dashed var(--fg-line);break-inside:avoid}
 ul.seidolist a{display:block;padding:8px 0}
