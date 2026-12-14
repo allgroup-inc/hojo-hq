@@ -6,7 +6,7 @@
 自動で埋まる部分を生成し、Plausible/LINE 由来の指標は「確認先」を案内する。
 
 設計の芯:
-- 北極星は「実受給額カウンター」。登録数・PVが伸びても受給が動かなければ「進んでいない」と書く
+- 北極星は「受給報告カウンター」(検証済みの世帯数。金額は聞かない・2026-12-14)。登録数・PVが伸びても受給が動かなければ「進んでいない」と書く
 - 機械が断定できない数字(ファネル転換率・受給報告)は勝手に埋めない。確認先を示し、記入欄を残す
 - 生成はL4(自動)。数字の解釈と方針変更は月次のみ(週次で右往左往しない=yui.md判断原則)
 出力: reports/fukugiiro/<週>_weekly.md と reports/fukugiiro/latest.md
@@ -37,17 +37,17 @@ def load_seido():
 
 def load_jukyu():
     """受給報告台帳(data/fukugiiro/jukyu_reports.json)を読み、週次レポ用に正規化する。
-    北極星の数字(実受給額累計・支援世帯数)は台帳の summary(検証部が計上したぶんのみ)から取る。
+    北極星の数字(支援世帯数・制度数)は台帳の summary(検証部が計上したぶんのみ)から取る。
     台帳が無い/読めない場合は 0。"""
     try:
         with open(JUKYU, encoding="utf-8") as f:
             data = json.load(f)
     except Exception:
-        return {"reports": [], "total_amount": 0, "households": 0}
+        return {"reports": [], "seido_count": 0, "households": 0}
     summary = data.get("summary", {}) if isinstance(data, dict) else {}
     return {
         "reports": data.get("reports", []) if isinstance(data, dict) else [],
-        "total_amount": summary.get("total_amount_yen", 0),
+        "seido_count": summary.get("seido_count", 0),
         "households": summary.get("household_count", 0),
     }
 
@@ -309,7 +309,7 @@ def pick_bottleneck(db, jukyu, keisai, funnel=None):
     # 受給完了に一番近い順のゲートで、最初に詰まっている段を返す
     if not line_ready:
         return (
-            "受給報告の受け皿(LINE)が未開設で、北極星『実受給額』が構造的に計測できない。"
+            "受給報告の受け皿(LINE)が未開設で、北極星『受給できた世帯数』が構造的に計測できない。"
             "サイトで『受け取れた』が起きても、それを数える場所がまだ無い。",
             "LINE公式アカウントを開設する(手順は docs/フクギイロ_LINE開設パッケージ.md に完備)。"
             "開設後、機械側が友だち追加ボタン実装と受給報告フローを即日稼働できる。",
@@ -374,7 +374,7 @@ def main():
     n_area = count_dirs(AREA_DIR)
     n_kit = count_dirs(KIT_DIR)
     daicho = daicho_summary()
-    total_amount = jukyu.get("total_amount", 0)
+    seido_count = jukyu.get("seido_count", 0)
     households = jukyu.get("households", 0)
     funnel = load_funnel()
     funnel_section = render_funnel_section(funnel)
@@ -389,7 +389,7 @@ def main():
     md = f"""# もらいわすれ堂 週次レポート {week_tag}
 
 生成: {now.strftime('%Y-%m-%d %H:%M')} JST(統括ユイさん・自動生成 / 達成くんフォーマット準拠)
-北極星: **実受給額カウンター**。登録・PVが伸びても、この数字が動かなければ「進んでいない」。
+北極星: **受給報告カウンター(検証済みの世帯数)**。登録・PVが伸びても、この数字が動かなければ「進んでいない」。
 
 ---
 
@@ -401,13 +401,13 @@ def main():
 
 *yui.md原則: 施策は1ヶ月に1つしか変えない / 迷ったら「受給完了に近づくか」で判断。*
 
-## 1. 北極星 — 4目標の現在地と実受給額
+## 1. 北極星 — 4目標の現在地と受給報告
 
 {ns_section}
 
 | 指標 | 今週 | 状態 |
 |---|---|---|
-| 実受給額(累計) | {total_amount:,} 円 | {'計測中' if total_amount else '受付開始前(LINE開設待ち)'} |
+| 受給報告のあった制度数 | {seido_count} 制度 | {'計測中' if seido_count else '受付開始前(LINE開設待ち)'} |
 | 支援世帯数(受給報告) | {households} 世帯 | {'計測中' if households else '受付開始前(LINE開設待ち)'} |
 
 受給報告が入り始めると、この表が自動で埋まります(data/fukugiiro/jukyu_reports.json / 検証済みのみ計上)。
