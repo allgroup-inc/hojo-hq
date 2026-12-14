@@ -28,6 +28,34 @@ KIT_DIR = os.path.join(BASE, "site", "fukugiiro", "kit")
 OUT_DIR = os.path.join(BASE, "reports", "fukugiiro")
 
 KPI_KEISAI = 150  # CLAUDE.md 支持KPI: 掲載制度数 常時150件以上
+PUBLISH_STATUS = os.path.join(BASE, "data", "fukugiiro", "publish_status.json")
+
+
+def publish_guard(now=None):
+    """公開の安全装置の状態を (値, 判定) で返す。一時的な取得失敗で持ち越している制度は、何日目かを出す
+    (長く続く障害が週次で人の目に届くように。議事_20261214_もらいわすれ堂_公開の安全装置_一時的な取得失敗の猶予.md)。"""
+    try:
+        with open(PUBLISH_STATUS, encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:
+        return "記録なし", "publish_status.json を読めない"
+    now = now or datetime.now(JST).replace(tzinfo=None)
+    carried = st.get("transient_carried") or {}
+    parts = []
+    for i, v in sorted(carried.items()):
+        try:
+            days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d %H:%M")).days
+            parts.append(f"{i}({v.get('reason', '')}・{days}日目)")
+        except ValueError:
+            parts.append(f"{i}({v.get('reason', '')})")
+    val = ("公開中" if st.get("publish") else "保留中") + f"({st.get('checked_at', '?')})"
+    if not st.get("publish"):
+        judge = "⚠ 保留: " + " / ".join(st.get("reasons") or [])
+    elif parts:
+        judge = "🟡 出典が一時的に開けず前回の内容で掲載中(7日で保留へ): " + ", ".join(parts)
+    else:
+        judge = "✅"
+    return val, judge
 
 
 def load_seido():
@@ -371,6 +399,7 @@ def main():
     cat_line = " / ".join(f"{k} {v}" for k, v in sorted(cats.items(), key=lambda x: -x[1]))
 
     fresh_label, _ = freshness(db.get("updated_at", ""))
+    guard_val, guard_judge = publish_guard()
     n_area = count_dirs(AREA_DIR)
     n_kit = count_dirs(KIT_DIR)
     daicho = daicho_summary()
@@ -422,6 +451,7 @@ def main():
 | 検証済み | {verified} 件({verified_rate:.0f}%) | 誤情報ゼロ | {'✅ 全件検証済み' if youkakunin == 0 else f'要確認 {youkakunin}件'} |
 | 原文の裏取り | {_unconf_val} | 検証済み表示は全件が原文確認済み | {_unconf_judge} |
 | データ鮮度 | {db.get('updated_at','?')} | 24時間以内 | {fresh_label} |
+| 公開の安全装置 | {guard_val} | 公開中・持ち越しなし | {guard_judge} |
 | 自己点検 | {_sc_val} | 新規の違反ゼロ | {_sc_judge} |
 | 市町村ページ | {n_area} ページ | 41市町村 | {'✅' if n_area >= 41 else '🟡'} |
 | 申請準備シート | {n_kit} ページ | 全制度 | {'✅' if n_kit >= keisai else '🟡'} |

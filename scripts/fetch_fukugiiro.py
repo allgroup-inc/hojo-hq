@@ -41,6 +41,13 @@ PUBLISH_STATUS = os.path.join(BASE, "data", "fukugiiro", "publish_status.json")
 REQUIRED_PREFIX = "fk-kuni-"
 # 理由なく消えてよい件数の上限(これを超えたら保留)。議事_20261103_診断ページ15分監視.md
 MAX_UNEXPLAINED_LOSS = 2
+# 一時的な取得失敗(5xx・タイムアウト・接続エラー)の猶予。議事_20261214_もらいわすれ堂_公開の安全装置_一時的な取得失敗の猶予.md
+# 前回の公開データに載っている制度の出典が一時的に開けないときは、前回の公開内容のまま掲載を続け、
+# ほかの制度の更新を止めない。猶予は失敗し始めてから TRANSIENT_GRACE_DAYS 日まで。超えたら従来どおり保留する。
+# 一度に MAX_TRANSIENT_CARRY 件を超えて開けないときは、省庁ごとの障害・回線断の疑いとして猶予せず保留する。
+# 4xx(403=遮断・404/410=消滅)は一時的とみなさない。
+TRANSIENT_GRACE_DAYS = 7
+MAX_TRANSIENT_CARRY = 3
 
 # シード: 承認済みドメインの主要制度(URLは2026-07-22に検索で特定。到達性は毎回実行時に再確認)
 SEEDS = [
@@ -567,6 +574,38 @@ def carry_assumed_dead(prev, found, checked_ok, seed_urls, now):
     return dict(sorted(out.items()))
 
 
+def is_transient(detail):
+    """reachable() の理由が一時的な失敗か。4xx は一時的でない(遮断・消滅・誤り)。"""
+    return not str(detail).startswith("HTTP 4")
+
+
+def _days_between(since, now):
+    fmt = "%Y-%m-%d %H:%M"
+    try:
+        return (datetime.strptime(now, fmt) - datetime.strptime(since, fmt)).total_seconds() / 86400
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def carry_transient(fail_detail, prev_public_by_id, prev_carry, now,
+                    grace_days=TRANSIENT_GRACE_DAYS, max_carry=MAX_TRANSIENT_CARRY):
+    """一時的に開けない出典の制度を、前回の公開内容のまま持ち越す。
+    戻り値: (持ち越す制度の一覧, {id: {since, reason}}, {id: 猶予切れの理由})。
+    持ち越さなかった制度(猶予切れ・件数超過・前回の公開データに無い)は、呼び出し側で従来どおり取得失敗として扱う。"""
+    cands = {i: d for i, d in fail_detail.items() if is_transient(d) and i in prev_public_by_id}
+    if not cands or len(cands) > max_carry:
+        return [], {}, {}
+    carried, status, expired = [], {}, {}
+    for i, d in sorted(cands.items()):
+        since = (prev_carry or {}).get(i, {}).get("since") or now
+        if _days_between(since, now) > grace_days:
+            expired[i] = f"一時的な取得失敗が{grace_days}日を超えました({since}から・{d})"
+            continue
+        carried.append(dict(prev_public_by_id[i]))
+        status[i] = {"since": since, "reason": d}
+    return carried, status, expired
+
+
 def decide_publish(prev_items, new_items, failed, legit, required_ids, checked_at):
     """公開用 seido.json(moradou.jp の診断ページが読む)を更新してよいかを決め、その記録を返す。
     前回の公開データと制度IDで比べ、欠けたデータで正常な公開データを上書きしない。
@@ -606,6 +645,7 @@ def main():
     now = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
     items, skipped = [], []
     checked_ok = set()  # この回の収集で実際に開けた(HTTP 200)出典URL
+    fail_detail = {}  # 取得失敗の生の理由(HTTP ステータス等)。一時的な失敗の猶予の判定に使う
     failed, legit = {}, {k: f"廃止記録({v.get('date', '日付なし')}: {v.get('reason', '')} / {v.get('source', '')})" for k, v in RETIRED.items()}
     for seed in SEEDS:
         if seed.get("area") in HIDDEN_AREAS:
@@ -633,6 +673,7 @@ def main():
         if not ok:
             skipped.append((seed["name"], f"URL到達不可({detail})"))
             failed[seed["id"]] = f"URL到達不可({detail})"
+            fail_detail[seed["id"]] = detail
             print(f"SKIP(unreachable): {seed['name']} {url} {detail}")
             continue
         if not seed.get("assume_reachable"):
@@ -671,16 +712,49 @@ def main():
             item["verified_by"] = old.get("verified_by")
             item["status"] = old.get("status", "検証済み")
 
+    fetched_count = len(items)  # 実際に取れた件数(持ち越した制度は数えない)
+
+    # 前回の公開データと前回の判定記録(一時的な取得失敗の猶予・消えた出典の持ち越しに使う)
+    try:
+        with open(PUBLISH_OUT, encoding="utf-8") as f:
+            prev_public = json.load(f).get("items")
+        if not isinstance(prev_public, list):
+            prev_public = None
+    except Exception:
+        prev_public = None
+    try:
+        with open(PUBLISH_STATUS, encoding="utf-8") as f:
+            prev_status = json.load(f)
+        if not isinstance(prev_status, dict):
+            prev_status = {}
+    except Exception:
+        prev_status = {}
+
+    # 一時的に開けない出典(5xx・タイムアウト等)は、前回の公開内容のまま掲載を続ける(猶予つき)
+    carried, transient_carried, transient_expired = carry_transient(
+        fail_detail, {i["id"]: i for i in (prev_public or []) if isinstance(i, dict) and i.get("id")},
+        prev_status.get("transient_carried"), now)
+    for c in carried:
+        # 前回の公開内容でも、今の検証に通らないものは持ち越さない(従来どおり取得失敗として扱う)
+        if validate({"updated_at": now, "count": 1, "items": [c]})[0]:
+            transient_carried.pop(c["id"], None)
+            continue
+        failed.pop(c["id"], None)
+        items.append(c)
+    for i, why in transient_expired.items():
+        failed[i] = why
+    if transient_carried:
+        print("::warning::出典が一時的に開けないため、前回の公開内容のまま掲載を続けている制度: "
+              + ", ".join(f"{i}({v['reason']}・{v['since']}から)" for i, v in transient_carried.items()))
+    if transient_expired:
+        print("::warning::一時的な取得失敗の猶予を超えたため、公開用の更新を保留します: " + ", ".join(sorted(transient_expired)))
+
     # 確認を省いている出典も、順番に開いて消えたページ(404/410)だけを見分ける(掲載は止めず、リンクだけ止める)
     assumed = [s["source_url"] for s in SEEDS if s.get("assume_reachable") and robots_ok(s["source_url"])]
     batch = rotation_batch(assumed, datetime.now(JST))
     assumed_ok, assumed_found = check_assumed(batch)
     checked_ok |= assumed_ok
-    try:
-        with open(PUBLISH_STATUS, encoding="utf-8") as f:
-            prev_assumed = json.load(f).get("assumed_dead") or {}
-    except Exception:
-        prev_assumed = {}
+    prev_assumed = prev_status.get("assumed_dead") or {}
     assumed_dead = carry_assumed_dead(prev_assumed, assumed_found, checked_ok,
                                       {s["source_url"] for s in SEEDS}, now)
     dead_by_id = {s["id"]: assumed_dead[s["source_url"]]["reason"] for s in SEEDS if s["source_url"] in assumed_dead}
@@ -704,16 +778,10 @@ def main():
         print("検証エラーのため書き込みを中止")
         sys.exit(1)
 
-    try:
-        with open(PUBLISH_OUT, encoding="utf-8") as f:
-            prev_public = json.load(f).get("items")
-        if not isinstance(prev_public, list):
-            prev_public = None
-    except Exception:
-        prev_public = None
     required_ids = {s["id"] for s in SEEDS if s["id"].startswith(REQUIRED_PREFIX)}
     status = decide_publish(prev_public, items, failed, legit, required_ids, now)
     status["assumed_dead"] = assumed_dead   # 次の回へ持ち越す(publish_status.json はワークフローが commit する)
+    status["transient_carried"] = transient_carried  # 一時的な取得失敗で持ち越した制度と、失敗し始めた日時
 
     # data/ は従来どおり毎回書く(市町村別ページ等が読む)。公開用は保留条件に当たらないときだけ書く
     for path in [OUT] + ([PUBLISH_OUT] if status["publish"] else []):
@@ -733,7 +801,7 @@ def main():
         # 前回の公開データに無い制度の取得失敗は、公開用の更新を止めない(他の正常な制度の更新を妨げない)。警告として残す
         print(f"::warning::前回の公開データに無い制度の取得に失敗しました(公開用の更新は続けます): {', '.join(new_failed[:20])}")
     # シードの半数以上が到達不可なら異常(サイト構造変化・ネットワーク断の疑い)
-    if len(items) < len(SEEDS) / 2:
+    if fetched_count < len(SEEDS) / 2:
         print("[ERROR] シードの過半が取得不可 — 要調査")
         sys.exit(1)
 
