@@ -233,3 +233,49 @@ def test_repo_scope_triggers_unchanged():
     t = read(RS)
     assert "on:\n  push:\n  pull_request:\n  workflow_dispatch: {}" in t
     assert "concurrency:\n  group: repo-scope-${{ github.ref }}" in t
+
+
+# ---- R8: WikiSkill のテストの実行一覧への登録漏れ(2026-12-14 WikiSkill停止の永続化) ----
+import shlex
+
+WT = ".github/workflows/wikiskill-tests.yml"
+
+
+def pytest_targets_in_ci(text=None):
+    """wikiskill-tests.yml の「WikiSkill のテスト」の run を、bash と同じく注釈(#以降)を除いて分解し、
+    実際に pytest へ渡るファイルの一覧を返す。注釈にしただけの行は数えない。"""
+    text = read(WT) if text is None else text
+    m = re.search(r"- name: WikiSkill のテスト\n(.*?)(?=\n      - name:|\Z)", text, re.S)
+    assert m, "WikiSkill のテストのステップが見つからない"
+    lines = m.group(1).splitlines()
+    i = next(k for k, l in enumerate(lines) if l.strip().startswith("run:"))
+    head = lines[i].split("run:", 1)[1].strip()
+    if head.startswith(">") or head.startswith("|"):
+        body = [l.strip() for l in lines[i + 1:] if l.startswith(" " * 10)]
+        cmd = " ".join(body) if head.startswith(">") else "\n".join(body)
+    else:
+        cmd = head
+    args = shlex.split(cmd, comments=True)
+    return [a for a in args if a.startswith("tests/")]
+
+
+def test_r8_wikiskill_test_files_are_really_run_in_ci():
+    targets = pytest_targets_in_ci()
+    for rel in ("tests/scripts/test_wikiskill_stopped.py",
+                "tests/scripts/test_wikiskill_hook_sh.py",
+                "tests/scripts/test_wikiskill_common.py",
+                "tests/scripts/test_wikiskill_workflows.py"):
+        assert rel in targets, f"{rel} が CI の実行一覧に無い"
+    for p in sorted((ROOT / "tests" / "scripts").glob("test_wikiskill*.py")):
+        rel = p.relative_to(ROOT).as_posix()
+        assert rel in targets, f"{rel} が CI の実行一覧に無い(登録漏れ)"
+    for rel in targets:
+        assert (ROOT / rel).is_file(), f"CI の実行一覧にあるが存在しない: {rel}"
+
+
+def test_r8_comment_only_entry_is_not_counted():
+    text = read(WT)
+    commented = text.replace("          tests/scripts/test_wikiskill_stopped.py\n",
+                             "          # tests/scripts/test_wikiskill_stopped.py\n", 1)
+    assert commented != text, "試験の前提(一覧に test_wikiskill_stopped.py がある)が崩れている"
+    assert "tests/scripts/test_wikiskill_stopped.py" not in pytest_targets_in_ci(commented)

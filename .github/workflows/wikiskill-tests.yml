@@ -127,6 +127,7 @@ jobs:
         run: >-
           python3 -m pytest
           tests/scripts/test_wikiskill_common.py
+          tests/scripts/test_wikiskill_stopped.py
           tests/scripts/test_experience_log.py
           tests/scripts/test_wikiskill_hook_sh.py
           tests/scripts/test_decision_memory.py
