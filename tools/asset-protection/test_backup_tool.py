@@ -1,4 +1,4 @@
-"""独立バックアップ試作 第7版の合成復元試験(第6版の40件+第7版 B-09〜B-12)。手元の一時リポジトリだけを使い、通信しない。
+"""独立バックアップ試作 第7.1版の合成復元試験(第6版の40件+第7版 B-09〜B-12+第7.1版 識別の照合状態)。手元の一時リポジトリだけを使い、通信しない。
 「正式保存先」= 一時フォルダの bare リポジトリ、「バックアップ専用の複製」= その --mirror。"""
 import json
 import os
@@ -593,3 +593,61 @@ def test_b12_no_hardlink_location_still_never_overwrites(world, monkeypatch):
 
 def test_b12_partial_fetch_is_disabled():
     assert bt.ENV_EXTRA["GIT_NO_LAZY_FETCH"] == "1"
+
+
+# ---------- 第024号 第7.1版: 識別の照合状態 ----------
+def _ids_world(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    return tmp, exp, MF(mirror, tmp / "bk", "full", exp)
+
+
+@pytest.mark.parametrize("given,state", [
+    (None, "照合未実施"),
+    ((None, None), "照合未実施"),
+    (("合成会社A", "合成システム1"), "会社・システムとも照合済み"),
+    (("合成会社A", None), "会社のみ照合済み"),
+    ((None, "合成システム1"), "システムのみ照合済み"),
+])
+def test_v71_id_check_state_is_always_recorded(world, given, state):
+    tmp, exp, f = _ids_world(world)
+    res = bt.restore(tmp / "r", f, expected=exp, expected_ids=given)
+    assert res["識別の照合"] == state and res["識別の照合"] in bt.ID_STATES
+    assert res["levels"]["4_独立の期待一覧と一致"] is True                 # 段階4とは別の欄
+
+
+def test_v71_formal_move_is_recorded_as_exception(world):
+    tmp, exp, f = _ids_world(world)
+    res = bt.restore(tmp / "r", f, expected=exp, expected_ids=("合成会社A", "新システム"),
+                     allow_moved_from=("合成会社A", "合成システム1"))
+    assert res["識別の照合"] == "正式移転の例外"
+
+
+@pytest.mark.parametrize("given", [("合成会社B", "合成システム1"), ("合成会社B", None), (None, "別システム")])
+def test_v71_mismatch_stops_restore(world, given):
+    tmp, exp, f = _ids_world(world)
+    with pytest.raises(bt.BackupError, match="不一致"):
+        bt.restore(tmp / "r", f, expected=exp, expected_ids=given)
+    assert not (tmp / "r").exists()
+
+
+@pytest.mark.parametrize("given", [None, ("合成会社A", None)])
+def test_v71_require_ids_refuses_unchecked_or_partial(world, given):
+    tmp, exp, f = _ids_world(world)
+    with pytest.raises(bt.BackupError, match="この設定では許さない"):
+        bt.restore(tmp / "r", f, expected=exp, expected_ids=given, require_ids=True)
+    res = bt.restore(tmp / "r2", f, expected=exp, expected_ids=("合成会社A", "合成システム1"), require_ids=True)
+    assert res["識別の照合"] == "会社・システムとも照合済み"
+
+
+@pytest.mark.parametrize("given", [("", "x"), ("a",), (1, "x")])
+def test_v71_bad_expected_ids_are_rejected(world, given):
+    tmp, exp, f = _ids_world(world)
+    with pytest.raises(bt.BackupError, match="不正"):
+        bt.restore(tmp / "r", f, expected=exp, expected_ids=given)
+
+
+def test_v71_moved_from_without_expected_ids_is_still_unchecked(world):
+    tmp, exp, f = _ids_world(world)
+    res = bt.restore(tmp / "r", f, expected=exp, allow_moved_from=("合成会社A", "合成システム1"))
+    assert res["識別の照合"] == "照合未実施"

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""独立バックアップの試作 第7版(合成試験用・2026-12-14)。暗号化・保管先への書き込みはしない。
+"""独立バックアップの試作 第7.1版(合成試験用・2026-12-14)。暗号化・保管先への書き込みはしない。
+
+第7.1版(第024号・基準版の固定に伴う唯一の追加): 復元結果に「識別の照合」欄を必ず入れる。
+  会社・システムとも照合済み / 会社のみ照合済み / システムのみ照合済み / 照合未実施 / 正式移転の例外。
+  不一致は復元を止める(従来どおり)。「独立の期待一覧と一致」(段階4)とは別の欄で、混ぜない。
+  require_ids=True なら「照合未実施」「片方のみ」を許さない(複数社への提供・テナント分離を想定)。
 
 第7版(同 第023号 B-09〜B-12。ChatGPT 版第6版の改善点の一部を取り込み):
 - 識別: 会社の識別(company_id)とシステムの識別(system_id)を必須にし、目録に記録。作成時(累積差分と完全版)と
@@ -324,17 +329,39 @@ def read_manifest(path: Path, kind: str | None = None) -> dict:
     return m
 
 
+ID_STATES = ("会社・システムとも照合済み", "会社のみ照合済み", "システムのみ照合済み", "照合未実施", "正式移転の例外")
+
+
+def _check_expected_ids(ids: tuple[str, str], expected_ids, allow_moved_from, require_ids: bool) -> str:
+    """識別の照合状態を1つ返す。不一致は BackupError。expected_ids の片方を None にすると、その片方は照合しない。"""
+    if expected_ids is None or all(v is None for v in expected_ids):
+        if require_ids:
+            raise BackupError("識別の照合が未実施(この設定では許さない)")
+        return "照合未実施"
+    exp = tuple(expected_ids)
+    if len(exp) != 2 or any(v is not None and (not isinstance(v, str) or not v) for v in exp):
+        raise BackupError("期待する識別の指定が不正")
+    if all(e is None or e == i for e, i in zip(exp, ids)):
+        if None in exp:
+            if require_ids:
+                raise BackupError("識別の照合が片方だけ(この設定では許さない)")
+            return "会社のみ照合済み" if exp[1] is None else "システムのみ照合済み"
+        return "会社・システムとも照合済み"
+    if allow_moved_from is not None and ids == tuple(allow_moved_from) and None not in exp:
+        return "正式移転の例外"
+    raise BackupError("復元しようとしている会社・システムと、目録の識別が違う(不一致)")
+
+
 def restore(dest: Path, full_manifest: Path, cum_manifest: Path | None = None, expected: dict | None = None,
             allow_equivalent_full: bool = False, expected_ids: tuple[str, str] | None = None,
-            allow_moved_from: tuple[str, str] | None = None) -> dict:
+            allow_moved_from: tuple[str, str] | None = None, require_ids: bool = False) -> dict:
     if dest.exists() and any(dest.iterdir()):
         raise BackupError("復元先が空ではない(既存リポジトリを上書きしない)")
     fm = read_manifest(full_manifest, kind="full")
     ids = (fm["company_id"], fm["system_id"])
     if not all(ids):
         raise BackupError("目録に会社・システムの識別が無い(一致と扱わない)")
-    if expected_ids is not None and ids != tuple(expected_ids) and ids != (tuple(allow_moved_from) if allow_moved_from else None):
-        raise BackupError("復元しようとしている会社・システムと、目録の識別が違う")
+    id_check = _check_expected_ids(ids, expected_ids, allow_moved_from, require_ids)
     target = fm
     files = [(full_manifest.parent / fm["bundle"], fm["bundle_sha256"])]
     combination = "完全版のみ"
@@ -383,7 +410,7 @@ def restore(dest: Path, full_manifest: Path, cum_manifest: Path | None = None, e
     levels = {"1_bundle破損なし": True, "2_オブジェクト完全性": objects_ok, "3_目録と一致": manifest_ok,
               "4_独立の期待一覧と一致": independent_ok, "5_業務システムとしての復旧確認": "未実施"}
     fully_verified = objects_ok and manifest_ok and independent_ok is True
-    return {"content_ok": objects_ok, "state_ok": manifest_ok and independent_ok is not False, "missing": missing,
+    return {"識別の照合": id_check, "content_ok": objects_ok, "state_ok": manifest_ok and independent_ok is not False, "missing": missing,
             "levels": levels, "combination": combination,
             "checked_against": "独立の期待一覧" if expected is not None else "目録のみ(独立照合なし)",
             "表示": "独立の期待一覧まで一致(業務の復旧確認は未実施)" if fully_verified else
