@@ -140,5 +140,31 @@ class SiteRefine(unittest.TestCase):
         self.assertEqual(ymn.swap_header(raw).count(url), raw.count(url) - in_header)
 
 
+class KindMessageFont(unittest.TestCase):
+    """段階2(診断ページだけの書体の試験): 手書き風は励ましの一文の文字だけを読み込む(text=)。
+    文を変えて文字の一覧を作り直し忘れると、一部の文字だけ別の書体になる。正例・負例で確かめる。"""
+
+    @staticmethod
+    def parts(html):
+        import urllib.parse
+        msg = re.search(r'kindMsg\.innerHTML = "([^"]+)"', html).group(1).replace("<br>", "")
+        m = re.search(r'family=Klee\+One:wght@600&text=([^&"]+)', html)
+        return msg, (set(urllib.parse.unquote(m.group(1))) if m else None)
+
+    def test_subset_covers_the_message(self):
+        with open(os.path.join(BASE, "site", "fukugiiro", "shindan", "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        msg, subset = self.parts(html)
+        if subset is None:  # 書体の試験を戻した(Klee One を読み込まない)場合は確かめることがない
+            self.assertNotIn("Klee One", html)
+            return
+        self.assertEqual(set(msg) - subset, set(), "励ましの一文の文字が Klee One の text= に足りない")
+
+    def test_negative_missing_character_is_detected(self):
+        html = 'kindMsg.innerHTML = "あいう<br>え"; family=Klee+One:wght@600&text=%E3%81%82%E3%81%84%E3%81%86&display'
+        msg, subset = self.parts(html)
+        self.assertEqual(set(msg) - subset, {"え"})
+
+
 if __name__ == "__main__":
     unittest.main()

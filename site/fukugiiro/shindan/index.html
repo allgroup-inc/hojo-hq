@@ -10,10 +10,13 @@
 <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<!-- 手書き風(Klee One)は励ましの一文の文字だけを読み込む(text=)。文を変えたら、この文字の一覧も作り直す -->
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&text=%E3%80%81%E3%80%82%E3%81%82%E3%81%84%E3%81%86%E3%81%8B%E3%81%8F%E3%81%91%E3%81%97%E3%81%9A%E3%81%9B%E3%81%9C%E3%81%9F%E3%81%A0%E3%81%A3%E3%81%A4%E3%81%A6%E3%81%A8%E3%81%AA%E3%81%AB%E3%81%AF%E3%81%B2%E3%81%B6%E3%81%BE%E3%82%81%E3%82%82%E3%82%84%E3%82%87%E3%82%89%E3%82%8A%E3%82%8C%E3%82%93%E4%B8%80%E4%B8%88%E5%A4%A7%E5%A4%AB%E5%BA%A6%E5%BF%98%E6%82%AA%E7%9F%A5%E9%80%B2&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../assets/fg-base.css">
 <style>
-h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+/* 段階2の試験(診断ページだけ): 見出しは丸ゴシック、励ましの一文だけ手書き風。議事_20261214_もらいわすれ堂_文字と色の読みやすさ */
+h1,h2,h3{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
   font-size:18px;line-height:1.8;color:var(--fg-ink);background:var(--fg-bg)}
 .wrap{max-width:640px;margin:0 auto;padding:24px 20px 64px}
@@ -59,7 +62,7 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
 @media(max-width:480px){.actions{flex-direction:column}}
 .actions button{flex:1;padding:13px;min-height:44px;border-radius:10px;border:2px solid var(--fg-primary);background:#fff;color:var(--fg-primary);font-size:.95rem;font-weight:700;cursor:pointer}
 .madoguchi{font-size:.85rem;background:#eaf5f0;border-radius:6px;padding:6px 10px;margin-top:6px;color:#0f5138}
-.kind-msg{background:#EAF5F0;border:1px solid #B7E0CF;border-radius:12px;padding:14px 16px;margin:6px 0 16px;color:#0f5138;line-height:1.7;font-size:.95rem}
+.kind-msg{font-family:"Klee One","Noto Sans JP",sans-serif;font-weight:600;font-feature-settings:"palt";background:#EAF5F0;border:1px solid #B7E0CF;border-radius:12px;padding:14px 16px;margin:6px 0 16px;color:#0f5138;line-height:1.7;font-size:1.05rem}
 .combine-note{margin-top:8px;padding:10px 12px;border-radius:8px;font-size:.85rem;line-height:1.65}
 .combine-note .cl{display:inline-block;font-weight:800;border-radius:4px;padding:1px 8px;margin-right:6px;font-size:.8rem}
 .combine-exclusive{background:#FBEEE6;border:1px solid #E8C4AE}
