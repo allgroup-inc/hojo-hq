@@ -9,9 +9,12 @@
 test_wikiskill_hook_sh.py と test_wikiskill_common.py が確かめる。
 CI の実行一覧への登録漏れ(R8)は test_wikiskill_workflows.py が確かめる
 (このファイル自身が一覧から漏れても R8 は動くように、一覧に既にあるファイルに置いている)。
+逆に R8 のファイルが一覧から外された場合は、このファイルの R8b が見つける(相互に見張る)。
+両方を同時に外す変更は、CODEOWNERS(wikiskill-tests.yml は登録済み)の確認で止める。
 """
 import json
 import re
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -50,3 +53,17 @@ def test_r4_stop_switch_files_are_kept_and_memory_off_is_really_ignored():
     assert (ROOT / ".claude" / "hooks" / "wikiskill-hook.sh").is_file()
     r = subprocess.run(["git", "check-ignore", "-q", ".claude/memory.off"], cwd=ROOT)
     assert r.returncode == 0, ".claude/memory.off が Git の除外対象になっていない"
+
+
+def test_r8b_workflow_test_file_is_still_run_in_ci():
+    """R8 を持つ test_wikiskill_workflows.py が CI の実行一覧から外されていないこと(相互の見張り)。"""
+    text = (ROOT / ".github" / "workflows" / "wikiskill-tests.yml").read_text(encoding="utf-8")
+    m = re.search(r"- name: WikiSkill のテスト\n(.*?)(?=\n      - name:|\Z)", text, re.S)
+    assert m, "WikiSkill のテストのステップが見つからない"
+    lines = m.group(1).splitlines()
+    i = next(k for k, l in enumerate(lines) if l.strip().startswith("run:"))
+    body = [l.strip() for l in lines[i + 1:] if l.startswith(" " * 10)]
+    args = shlex.split(" ".join(body), comments=True)
+    assert args[:3] == ["python3", "-m", "pytest"], "WikiSkill のテストの命令が pytest の実行ではない"
+    for rel in ("tests/scripts/test_wikiskill_workflows.py", "tests/scripts/test_wikiskill_stopped.py"):
+        assert rel in args, f"{rel} が CI の実行一覧に無い"

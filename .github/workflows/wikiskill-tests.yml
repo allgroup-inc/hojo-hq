@@ -154,3 +154,13 @@ jobs:
           tests/integration/test_wikiskill_memory_e2e.py
           tests/integration/test_wikiskill_wiki_e2e.py
           -q
+
+      - name: WikiSkill停止の再発防止試験(個別結果)
+        if: steps.scope.outputs.skip != 'true'
+        # R1〜R4・R8 の1件ずつの合否をログに出す(上のステップは -q のため個別名が出ない)
+        run: >-
+          python3 -m pytest
+          tests/scripts/test_wikiskill_stopped.py
+          tests/scripts/test_wikiskill_workflows.py
+          -k "test_r1_ or test_r2_ or test_r3_ or test_r4_ or test_r8"
+          -v -p no:cacheprovider

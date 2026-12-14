@@ -81,12 +81,12 @@ CVはLINE登録の1点のみ(締切アラートが登録特典)。
 - 監査・横断レビューは必ず`git fetch origin main`した最新版を対象にする。ローカル作業ブランチがmainから乖離した状態で判定すると、既に解決済みの問題を「未解決」と誤報告し、逆に新たな問題を見落とす(組織総点検2026-08-17で、526コミット遅れたブランチ上での点検が前提を何度も覆した実例あり)
 
 ## 記憶の仕組み(WikiSkill Phase 1・2 導入済み: Phase 1 2026-10-06 / Phase 2 Knowledge Wiki 2026-10-08 Release `wikiskill-phase2-v1`)
-- 正本は GitHub。**Decision** = 議事 + frontmatter(テンプレート: docs/wikiskill/議事frontmatterテンプレート.md。見直し期限は未指定なら180日。ウタガイ空欄は `python3 scripts/decision_memory.py --check <議事>` で止まる)
-- **Experience** = `.claude/experience/`(機械記録・低信頼・公開可能な範囲のみ。`python3 scripts/experience_log.py note "…"` で所感を残せる)
-- 新セッションは Memory Bootstrap が関連する Decision・失敗台帳・再発防止・Skill **だけ**を注入(段1: ブランチ/commit、段2: 最初の指示。6,000字上限。信頼順 Decision > 失敗台帳 > 再発防止 > Experience)
-- **2026-12-14 から自動起動を停止中**(`.claude/settings.json` から WikiSkill のフック登録4つを外した。下の「WikiSkill停止中の手動引き継ぎ」を参照)。スクリプト・試験・停止スイッチは残している
-- 止め方: フック登録の解除(リポジトリ共通・現在の主な停止)/ `.claude/memory.off`(作業コピー限定)/ `HOJO_MEMORY_OFF=1`(環境側)。**どれか1つで止まる**。Rollback: docs/wikiskill/Rollback手順.md
-- 承認済みの知識(`docs/wiki/*.md`)は `[Wiki]` として注入。候補(`docs/wiki/_candidates/`)は読まない。部分停止は `.claude/wiki.off`
+**現在(2026-12-14〜)は自動起動を停止中**。下の「自動で注入する」「記録する」の説明は、**正式に再開したときの仕組み**であり、今は動かない(手動での引き継ぎは次の節)。
+- 正本は GitHub。**Decision** = 議事 + frontmatter(テンプレート: docs/wikiskill/議事frontmatterテンプレート.md。見直し期限は未指定なら180日。ウタガイ空欄は `python3 scripts/decision_memory.py --check <議事>` で止まる)。**議事の書き方と検査は停止中も従来どおり使う**
+- **Experience** = `.claude/experience/`(機械記録・低信頼・公開可能な範囲のみ)。**停止中は記録されず、手動の書き込み(`python3 scripts/experience_log.py note "…"` 等)もしない**
+- (再開時)新セッションは Memory Bootstrap が関連する Decision・失敗台帳・再発防止・Skill **だけ**を注入(段1: ブランチ/commit、段2: 最初の指示。6,000字上限。信頼順 Decision > 失敗台帳 > 再発防止 > Experience)。**停止中は注入されない**。読み取り専用の検索 `memory_bootstrap.py query` だけは使ってよい
+- 停止の仕組み: `.claude/settings.json` から WikiSkill のフック登録4つを外した(リポジトリ共通・主)/ `.claude/memory.off`(作業コピー限定)/ `HOJO_MEMORY_OFF=1`(環境側)。**どれか1つで止まる**。スクリプト・試験・停止スイッチは残している。Rollback: docs/wikiskill/Rollback手順.md
+- (再開時)承認済みの知識(`docs/wiki/*.md`)は `[Wiki]` として注入。候補(`docs/wiki/_candidates/`)は読まない。部分停止は `.claude/wiki.off`
 - Skill の自動更新はしない(Skill の検証・Gate は Phase 3 以降・別承認)
 - Baseline Debt: `python3 scripts/baseline_debt.py --compare` が SAME/IMPROVED であること(新しい赤を増やさない)。詳細は docs/wikiskill/README.md
 
@@ -94,7 +94,11 @@ CVはLINE登録の1点のみ(締切アラートが登録特典)。
 **現在の状態(2026-12-14 小柳さん正式承認・議事: docs/議事/議事_20261214_WikiSkill停止の永続化.md)**: `.claude/settings.json` から WikiSkill の自動起動の登録4つ(SessionStart・UserPromptSubmit・PostToolUse・SessionEnd)を外した。**この変更を含むブランチで始めたセッションでは、記録(Experience)と自動読み込み(Bootstrap)が自動では動かない**。作業環境の入れ替えにも左右されない。
 - 新しいチャットに過去の決定・失敗は**自動では届かない**。下の手順で自分で確認する
 - 停止の仕組みは3つ: ①フック登録の解除(リポジトリ共通・主)②`.claude/memory.off`(作業コピー限定)③`HOJO_MEMORY_OFF=1`(環境側)。**どれか1つで止まる**
-- **この変更より前に作ったブランチ・古い作業コピーには登録が残っており、止まらない**。main を取り込むまでは ②か③で止める
+- **この変更より前に作ったブランチ・古い作業コピーには登録が残っており、止まらない**。移行手順:
+  1. 確かめる: `git grep -c wikiskill-hook <ブランチ> -- .claude/settings.json`(1以上なら登録が残っている=止まらない)
+  2. 作業を始める前に、作業コピーに `.claude/memory.off` を置く(空ファイルでよい。Git には入らない)
+  3. そのブランチに main を取り込む(`git merge origin/main`)。取り込めば登録が消え、①で止まる
+  4. 既に動いているセッションは、フックの登録を起動時に読むため、①は次のセッションから効く。②は置いた直後から効く(フックが毎回確かめる。2026-12-14 実測)
 - **正式な再開の決裁までは、手動で記録を書く操作(`experience_log.py` の書き込み等)や Bootstrap の注入で停止方針を迂回しない**。読み取り専用の検索(下の3)は使ってよい
 - 再開は、別の議事で小柳さんが決裁したうえで、登録を戻す PR を取り込むことでのみ行う。登録が勝手に戻っていないことは `tests/scripts/test_wikiskill_stopped.py` が CI で確かめる。`.github/CODEOWNERS` に settings.json は登録済みだが、2026-12-14 時点で main のブランチ保護・ルールセットは無く、**技術的な強制ではなく運用上の制限**(settings.json の変更は小柳さん承認の PR のみ)
 
