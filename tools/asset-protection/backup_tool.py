@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""独立バックアップの試作 第6版(合成試験用・2026-12-14)。暗号化・保管先への書き込みはしない。
+"""独立バックアップの試作 第7版(合成試験用・2026-12-14)。暗号化・保管先への書き込みはしない。
+
+第7版(同 第023号 B-09〜B-12。ChatGPT 版第6版の改善点の一部を取り込み):
+- 識別: 会社の識別(company_id)とシステムの識別(system_id)を必須にし、目録に記録。作成時(累積差分と完全版)と
+  復元時(期待する識別との照合)で一致を確かめる。未設定は一致と扱わない。移転・名称変更は明示したときだけ許す
+- 完全版の確認: 累積差分を作る前に、完全版の目録の種別・形式・bundle の存在と SHA-256・前提の整合を確かめる。
+  完全版に異常があれば作らず「新しい完全版が必要」と知らせる。どうしても差分を続ける場合は明示し、目録に
+  「復元可能性は未確認」と記録する(成功と区別)。古い保存物は消さない
+- 目録の検査: 形式番号・必須項目・種別(完全版/累積差分)・差分を土台にする誤り・保存世代・既定ブランチ・識別を検査
+- 実運用に向けて: SHA-256 は少しずつ読んで計算(大きな bundle でも記憶を使い切らない)。ハードリンクが使えない
+  場所(クラウド同期フォルダ・一部の外部媒体)では「既にあれば失敗する」作成(O_EXCL)で確定する
+- 出力名の検査(区切り文字・. ・.. を拒否)・部分取得の禁止(GIT_NO_LAZY_FETCH)は ChatGPT 版から取り込み
 
 第6版(同 第021号 B-05〜B-08):
 - 作成元の条件を「形式(--mirror か)」ではなく**完全性**で判断する: bare であること・浅くないこと・リモート追跡
@@ -40,7 +51,10 @@ import subprocess
 import time
 from pathlib import Path
 
-ENV_EXTRA = {"GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "file", "LC_ALL": "C"}
+ENV_EXTRA = {"GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "file", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
+FORMAT = 7
+REQUIRED = {"format", "kind", "generation_id", "company_id", "system_id", "content_id", "refs",
+            "official_default_branch", "expected_sha256", "bundle", "bundle_sha256", "base_generation_id", "base_content_id"}
 SCOPE = ("--branches", "--tags")          # 正式バックアップの対象(作成と判定で同じ範囲)
 
 
@@ -60,7 +74,11 @@ def git(repo: Path, *args: str) -> str:
 
 
 def sha256_file(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    d = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            d.update(chunk)
+    return d.hexdigest()
 
 
 def sha256_json(o) -> str:
@@ -110,12 +128,32 @@ def _protect(paths):
 
 
 def _link_no_overwrite(src: Path, dst: Path) -> None:
-    """既に dst があれば失敗する確定(上書きしない)。"""
+    """既に dst があれば失敗する確定(上書きしない)。ハードリンクが使えない場所では O_EXCL で新規作成して写す。"""
     try:
         os.link(src, dst)
+        return
     except FileExistsError as e:
         raise BackupError("同じ名前のバックアップが既にある(上書きしない)") from e
     except OSError as e:
+        import errno
+        if e.errno not in (errno.EPERM, errno.EXDEV, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EMLINK):
+            raise BackupError("確定できない(権限・容量など)") from e
+    try:
+        fd = os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError as e:
+        raise BackupError("同じ名前のバックアップが既にある(上書きしない)") from e
+    except OSError as e:
+        raise BackupError("確定できない(権限・容量など)") from e
+    try:
+        with open(src, "rb") as fi, os.fdopen(fd, "wb") as fo:
+            for chunk in iter(lambda: fi.read(1 << 20), b""):
+                fo.write(chunk)
+            fo.flush(); os.fsync(fo.fileno())
+    except OSError as e:
+        try:
+            os.unlink(dst)
+        except OSError:
+            pass
         raise BackupError("確定できない(権限・容量など)") from e
 
 
@@ -149,8 +187,19 @@ def _finish(out: Path, stem: str, tmp_bundle: Path | None, manifest: dict, token
     return final_m
 
 
+def _check_ids(company_id: str, system_id: str) -> None:
+    for v in (company_id, system_id):
+        if not v or not isinstance(v, str) or v.strip() != v or "/" in v:
+            raise BackupError("会社・システムの識別が未設定または不正(未設定は一致と扱わない)")
+
+
 def _make(src: Path, out: Path, stem: str, expected: dict | None, kind: str, base: dict | None,
-          repo_id: str = "") -> Path:
+          company_id: str = "", system_id: str = "", unverified_base: bool = False) -> Path:
+    if not stem or "/" in stem or "\\" in stem or stem in (".", "..") or stem.startswith("."):
+        raise BackupError("出力名が不正")
+    _check_ids(company_id, system_id)
+    if base is not None and (base["company_id"], base["system_id"]) != (company_id, system_id):
+        raise BackupError("完全版と別の会社・システムの識別(異なるリポジトリ)")
     if expected is None:
         raise BackupError("期待一覧が無い(確認不能のため作らない)")
     _check_mirror(src)
@@ -170,7 +219,7 @@ def _make(src: Path, out: Path, stem: str, expected: dict | None, kind: str, bas
     except OSError as e:
         raise BackupError("出力先に書けない(権限・容量など)") from e
     try:
-        return _make_locked(src, out, stem, expected, kind, base, repo_id)
+        return _make_locked(src, out, stem, expected, kind, base, company_id, system_id, unverified_base)
     finally:
         try:
             os.unlink(lock)
@@ -178,7 +227,7 @@ def _make(src: Path, out: Path, stem: str, expected: dict | None, kind: str, bas
             pass
 
 
-def _make_locked(src, out, stem, expected, kind, base, repo_id) -> Path:
+def _make_locked(src, out, stem, expected, kind, base, company_id, system_id, unverified_base) -> Path:
     import uuid
     token = uuid.uuid4().hex[:12]
     if subprocess.run(["git", "-C", str(src), "fsck", "--full", "--no-dangling"],
@@ -208,9 +257,10 @@ def _make_locked(src, out, stem, expected, kind, base, repo_id) -> Path:
             raise BackupError("bundle の中身と目録が一致しない")
     if refs_of(src) != snap:
         raise BackupError("作成中に複製が変わった(もう一度作る)")
-    m = {"format": 6, "kind": kind, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    m = {"format": FORMAT, "kind": kind, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
          "generation_id": f"{kind}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{token}",   # 保存世代の識別(毎回新しい)
-         "repo_id": repo_id,                                                                    # リポジトリの識別
+         "company_id": company_id, "system_id": system_id,                                      # 会社・システムの識別
+         "restorable": "未確認(完全版に異常)" if unverified_base else "前提の完全版を確認済み",
          "content_id": sha256_json(snap),                                                       # 保存時点の内容識別
          "refs": snap, "official_default_branch": expected["default_branch"],
          "expected_sha256": sha256_json(expected),
@@ -220,15 +270,39 @@ def _make_locked(src, out, stem, expected, kind, base, repo_id) -> Path:
     return _finish(out, stem, tmp_b, m, token)
 
 
-def make_full(src: Path, out: Path, stem: str, expected: dict | None, repo_id: str = "") -> Path:
-    return _make(src, out, stem, expected, "full", None, repo_id)
+def make_full(src: Path, out: Path, stem: str, expected: dict | None, company_id: str = "", system_id: str = "") -> Path:
+    return _make(src, out, stem, expected, "full", None, company_id, system_id)
 
 
-def make_cumulative(src: Path, out: Path, stem: str, full_manifest: Path, expected: dict | None, repo_id: str = "") -> Path:
-    return _make(src, out, stem, expected, "cumulative", read_manifest(full_manifest), repo_id)
+def check_full(full_manifest: Path) -> dict:
+    """完全版が使える状態か(目録の種別・形式・bundle の存在と SHA-256)。異常は BackupError。"""
+    base = read_manifest(full_manifest, kind="full")
+    b = full_manifest.parent / (base["bundle"] or "")
+    if not base["bundle"] or not b.exists():
+        raise BackupError("完全版の bundle が無い → 新しい完全版が必要")
+    try:
+        ok = sha256_file(b) == base["bundle_sha256"]
+    except OSError as e:
+        raise BackupError("完全版の bundle が読めない → 新しい完全版が必要") from e
+    if not ok:
+        raise BackupError("完全版の bundle が壊れている(目録と不一致) → 新しい完全版が必要")
+    return base
 
 
-def read_manifest(path: Path) -> dict:
+def make_cumulative(src: Path, out: Path, stem: str, full_manifest: Path, expected: dict | None,
+                    company_id: str = "", system_id: str = "", continue_without_valid_full: bool = False) -> Path:
+    try:
+        base = check_full(full_manifest)
+        unverified = False
+    except BackupError:
+        if not continue_without_valid_full:
+            raise
+        base = read_manifest(full_manifest, kind="full")       # 目録だけは正しい必要がある
+        unverified = True
+    return _make(src, out, stem, expected, "cumulative", base, company_id, system_id, unverified)
+
+
+def read_manifest(path: Path, kind: str | None = None) -> dict:
     try:
         d = json.loads(path.read_text(encoding="utf-8"))
         m = d["manifest"]
@@ -237,19 +311,39 @@ def read_manifest(path: Path) -> dict:
         raise BackupError("目録が読めない(破損)") from e
     if hashlib.sha256(body.encode()).hexdigest() != d.get("manifest_sha256"):
         raise BackupError("目録の整合性確認に失敗(破損)")
+    if not isinstance(m, dict) or m.get("format") != FORMAT or not REQUIRED <= set(m):
+        raise BackupError("目録の形式・必須項目が合わない")
+    if m["kind"] not in ("full", "cumulative"):
+        raise BackupError("目録の種別が不明")
+    if kind is not None and m["kind"] != kind:
+        raise BackupError(f"目録の種別が違う({kind} が必要)")
+    if m["kind"] == "full" and (m["base_generation_id"] is not None or not m["bundle"]):
+        raise BackupError("完全版の目録として不正")
+    if m["kind"] == "cumulative" and not m["base_generation_id"]:
+        raise BackupError("累積差分の目録に前提の世代が無い")
     return m
 
 
 def restore(dest: Path, full_manifest: Path, cum_manifest: Path | None = None, expected: dict | None = None,
-            allow_equivalent_full: bool = False) -> dict:
+            allow_equivalent_full: bool = False, expected_ids: tuple[str, str] | None = None,
+            allow_moved_from: tuple[str, str] | None = None) -> dict:
     if dest.exists() and any(dest.iterdir()):
         raise BackupError("復元先が空ではない(既存リポジトリを上書きしない)")
-    fm = read_manifest(full_manifest)
+    fm = read_manifest(full_manifest, kind="full")
+    ids = (fm["company_id"], fm["system_id"])
+    if not all(ids):
+        raise BackupError("目録に会社・システムの識別が無い(一致と扱わない)")
+    if expected_ids is not None and ids != tuple(expected_ids) and ids != (tuple(allow_moved_from) if allow_moved_from else None):
+        raise BackupError("復元しようとしている会社・システムと、目録の識別が違う")
     target = fm
     files = [(full_manifest.parent / fm["bundle"], fm["bundle_sha256"])]
     combination = "完全版のみ"
     if cum_manifest is not None:
-        cm = read_manifest(cum_manifest)
+        cm = read_manifest(cum_manifest, kind="cumulative")
+        if (cm["company_id"], cm["system_id"]) != ids:
+            raise BackupError("完全版と累積差分の会社・システムの識別が違う(異なるリポジトリ)")
+        if cm.get("restorable") != "前提の完全版を確認済み":
+            raise BackupError("この累積差分は、前提の完全版に異常がある状態で作られた(復元可能性は未確認)")
         if cm["base_generation_id"] == fm["generation_id"]:
             combination = "正式な組み合わせ"
         elif allow_equivalent_full and cm["base_content_id"] == fm["content_id"]:

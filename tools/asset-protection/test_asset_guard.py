@@ -1,4 +1,4 @@
-"""asset_guard.py(第4版)の合成試験。一時フォルダの練習用リポジトリだけを使う。"""
+"""保存漏れ点検 第7版の合成試験(第6版63件+D-13+ChatGPT版第6版から取り込んだ安全策)。一時フォルダの練習用リポジトリだけを使う。"""
 import json
 import os
 import subprocess
@@ -659,23 +659,115 @@ def test_d11_broken_and_looping_links_do_not_crash(world):
 
 
 def test_d11_unreadable_is_reported_as_unknown_via_simulation(world, monkeypatch):
+    """第7版: 本文は開かないので、確かめられない状態は lstat の権限不足で模擬する(期待は同じ: 確認不能)。"""
     _, _, w = world
     (w / "a.txt").write_text("changed\n")
-    def deny(*a, **k):
-        raise PermissionError("合成の権限不足")
-    monkeypatch.setattr(ag, "open", deny, raising=False)
+    real = os.lstat
+    def deny(path, *a, **k):
+        if str(path).endswith("a.txt"):
+            raise PermissionError("合成の権限不足")
+        return real(path, *a, **k)
+    monkeypatch.setattr(ag.os, "lstat", deny)
     rep = run(w)
     assert find(rep, "中身を確かめられないファイル")["status"] == "unknown" and rep.worst == "unknown"
 
 
-def test_d12_big_file_change_is_seen_by_size_or_time_and_limit_is_documented(world, monkeypatch):
+def test_d12_restored_mtime_is_still_seen_via_ctime_and_limit_is_documented(world):
+    """第7版: 本文を読まず、状態変更時刻(ctime)も使う。更新時刻を戻した同じ大きさの書き換えも見える(Linux)。"""
     _, _, w = world
-    monkeypatch.setattr(ag, "BIG", 10)
     big = w / "big.bin"; big.write_bytes(b"x" * 100)
     s1 = ag.content_sig(w, ["big.bin"])
     st = os.stat(big)
-    big.write_bytes(b"y" * 100); os.utime(big, ns=(st.st_atime_ns, st.st_mtime_ns))   # 同じ大きさ・時刻を戻す
-    assert ag.content_sig(w, ["big.bin"]) == s1                      # 限界: これは見えない(文書に明記)
-    big.write_bytes(b"y" * 101)
-    assert ag.content_sig(w, ["big.bin"]) != s1                      # 大きさが変われば見える
-    assert "限界" in ag.content_sig.__doc__
+    import time as _t; _t.sleep(0.01)
+    big.write_bytes(b"y" * 100); os.utime(big, ns=(st.st_atime_ns, st.st_mtime_ns))
+    assert ag.content_sig(w, ["big.bin"]) != s1
+    assert "限界" in ag.content_sig.__doc__ and "Windows" in ag.content_sig.__doc__
+
+
+
+# ---------- 第023号 D-13: 一般ファイルも本文を読まない ----------
+
+@pytest.mark.parametrize("name,data", [
+    ("customer.csv", b"name,phone\nSYNTH,000"), ("report.xlsx", b"PK\x03\x04SYNTH"), ("doc.pdf", b"%PDF-1.4 SYNTH"),
+    ("data.json", b'{"k":"SYNTH"}'), ("voice.wav", b"RIFF....WAVEfmt SYNTH"), ("photo.png", b"\x89PNG\r\n\x1a\nSYNTH"),
+    ("memo.txt", b"SYNTH TEXT"), ("id_ed25519", b"SYNTH KEY"),
+])
+def test_d13_no_file_body_is_opened_for_any_type(world, read_spy, name, data):
+    tmp, _, w = world
+    p = w / name; p.write_bytes(data)                                   # 未追跡
+    (w / "a.txt").write_text("modified\n")                              # 変更済み
+    sh(w, "worktree", "add", "-q", str(tmp / "w2"), "-b", "wt3"); (tmp / "w2" / name).write_bytes(data)   # 別の作業フォルダ
+    (w / ("link_" + name)).symlink_to(p)                                 # リンク
+    _run_all_paths(w)
+    inside = [x for x in read_spy if os.path.realpath(str(w)) in x or os.path.realpath(str(tmp / "w2")) in x]
+    assert inside == [], f"作業フォルダ内のファイル本文を開いた: {inside}"
+
+
+def test_d13_renamed_file_is_parsed_correctly_and_not_read(world, read_spy):
+    _, _, w = world
+    sh(w, "mv", "a.txt", "renamed.txt")                                  # 名称変更(R)
+    rep = run(w)
+    m = find(rep, "未コミットの変更")
+    assert m["count"] == 1 and m["names"] == ["renamed.txt"]            # 元のパスを別項目として誤解しない
+    assert not [x for x in read_spy if x.endswith("renamed.txt")]
+
+
+def test_d13_change_detected_without_reading(world):
+    _, _, w = world
+    (w / "u.csv").write_text("v1")
+    s1 = ag.content_sig(w, ["u.csv"])
+    import time as _t; _t.sleep(0.01)
+    (w / "u.csv").write_text("v2")                                       # 同じ大きさの書き換え
+    assert ag.content_sig(w, ["u.csv"]) != s1
+
+
+def test_d13_state_and_output_have_no_body_or_body_hash(world, capsys):
+    _, _, w = world
+    body = b"SYNTH-CUSTOMER-ROW"
+    (w / "c.csv").write_bytes(body)
+    ag.main([str(w), *A(w), "--json", "--detail"])
+    out = capsys.readouterr().out
+    import hashlib as _h
+    state = ag.state_path(w).read_text(encoding="utf-8")
+    for x in (body.decode(), _h.sha256(body).hexdigest()[:16]):
+        assert x not in out and x not in state
+
+
+# ---------- 第023号 ChatGPT版第6版から取り込んだ安全策 ----------
+
+@pytest.mark.parametrize("bad", ["/etc/passwd", "../outside.txt", "a/../../x", ""])
+def test_v7_paths_outside_the_worktree_are_unknown(world, bad):
+    tmp, _, w = world
+    ag.UNREADABLE.clear()
+    ag.content_sig(w, [bad])
+    assert ag.UNREADABLE, "作業フォルダ外を指す名前が確認不能にならない"
+    ag.UNREADABLE.clear()
+
+
+def test_v7_symlinked_parent_folder_is_not_walked_into(world, read_spy, monkeypatch):
+    tmp, _, w = world
+    outside = tmp / "outside_dir"; outside.mkdir(); (outside / "secret.txt").write_text("OUTSIDE-SYNTHETIC")
+    (w / "linkdir").symlink_to(outside, target_is_directory=True)
+    seen = []
+    real_lstat = os.lstat
+    monkeypatch.setattr(ag.os, "lstat", lambda p, *a, **k: (seen.append(os.path.abspath(str(p))), real_lstat(p, *a, **k))[1])
+    sig1 = ag.content_sig(w, ["linkdir/secret.txt"])
+    assert str(outside / "secret.txt") not in seen and str(w / "linkdir" / "secret.txt") not in seen
+    assert os.path.realpath(outside / "secret.txt") not in read_spy
+    (outside / "secret.txt").write_text("CHANGED-OUTSIDE")
+    assert ag.content_sig(w, ["linkdir/secret.txt"]) == sig1               # リンク先の変化は追わない(リンクの文字列だけ)
+
+
+def test_v7_deleted_file_is_a_change_not_unknown(world):
+    tmp, _, w = world
+    f = w / "gone.txt"; f.write_text("x")
+    ag.UNREADABLE.clear()
+    s1 = ag.content_sig(w, ["gone.txt"])
+    f.unlink()
+    s2 = ag.content_sig(w, ["gone.txt"])
+    assert s1 != s2 and not ag.UNREADABLE
+    ag.UNREADABLE.clear()
+
+
+def test_v7_partial_fetch_is_disabled():
+    assert ag.GIT_ENV["GIT_NO_LAZY_FETCH"] == "1"

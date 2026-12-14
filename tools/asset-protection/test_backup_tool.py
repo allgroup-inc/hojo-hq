@@ -1,4 +1,4 @@
-"""独立バックアップ試作 第6版の合成復元試験。手元の一時リポジトリだけを使い、通信しない。
+"""独立バックアップ試作 第7版の合成復元試験(第6版の40件+第7版 B-09〜B-12)。手元の一時リポジトリだけを使い、通信しない。
 「正式保存先」= 一時フォルダの bare リポジトリ、「バックアップ専用の複製」= その --mirror。"""
 import json
 import os
@@ -10,6 +10,17 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 import backup_tool as bt  # noqa: E402
+
+IDS = {"company_id": "合成会社A", "system_id": "合成システム1"}
+
+
+def MF(*a, **k):
+    return bt.make_full(*a, **{**IDS, **k})
+
+
+def MC(*a, **k):
+    return bt.make_cumulative(*a, **{**IDS, **k})
+
 
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid", "GIT_ALLOW_PROTOCOL": "file"}
@@ -40,7 +51,7 @@ def refresh(mirror):
 
 
 def full(tmp, official, mirror, stem="full_M1"):
-    return bt.make_full(mirror, tmp / "bk", stem, bt.expected_from_official(str(official)))
+    return MF(mirror, tmp / "bk", stem, bt.expected_from_official(str(official)))
 
 
 # ---------- B-01 通常の複製からのブランチの取りこぼし ----------
@@ -49,11 +60,11 @@ def test_b01_normal_clone_is_refused(world):
     tmp, official, w, _ = world
     normal = tmp / "normal"; sh(tmp, "clone", "-q", str(official), str(normal))   # main だけがローカルブランチ
     with pytest.raises(bt.BackupError, match="作業コピー"):
-        bt.make_full(normal, tmp / "bk", "x", bt.expected_from_official(str(official)))
+        MF(normal, tmp / "bk", "x", bt.expected_from_official(str(official)))
     bare_normal = tmp / "bare_normal.git"; sh(tmp, "clone", "-q", "--bare", str(official), str(bare_normal))
     sh(bare_normal, "update-ref", "refs/remotes/origin/feat", sh(official, "rev-parse", "feat"))
     with pytest.raises(bt.BackupError, match="リモート追跡"):
-        bt.make_full(bare_normal, tmp / "bk", "y", bt.expected_from_official(str(official)))
+        MF(bare_normal, tmp / "bk", "y", bt.expected_from_official(str(official)))
 
 
 def test_b01_mirror_restores_every_official_branch_and_tag(world):
@@ -76,7 +87,7 @@ def test_b01_incomplete_copy_is_not_called_success(world):
 def test_b01_no_expected_list_means_unknown(world):
     tmp, official, w, mirror = world
     with pytest.raises(bt.BackupError, match="期待一覧が無い"):
-        bt.make_full(mirror, tmp / "bk", "x", None)
+        MF(mirror, tmp / "bk", "x", None)
     with pytest.raises(bt.BackupError, match="期待一覧を取れない"):
         bt.expected_from_official(str(tmp / "unreachable.git"))
 
@@ -106,7 +117,7 @@ def test_b02_only_stash_added_after_full_does_not_fail(world):
     f = full(tmp, official, mirror)
     (w / "a.txt").write_text("wip"); sh(w, "stash", "push", "-q")             # 作業コピーの stash(正式保存先には無い)
     sh(mirror, "fetch", "-q", str(w), "refs/stash:refs/stash")               # 仮に複製へ混入しても(新しいオブジェクトごと)
-    c = bt.make_cumulative(mirror, tmp / "bk", "cum_D1", f, bt.expected_from_official(str(official)))
+    c = MC(mirror, tmp / "bk", "cum_D1", f, bt.expected_from_official(str(official)))
     assert bt.read_manifest(c)["bundle"] is None                              # 差分なし=目録だけ。失敗しない
     assert sh(w, "stash", "list") != ""                                       # stash を破棄しない
 
@@ -124,7 +135,7 @@ def test_b03_detached_head_working_copy_cannot_be_source(world):
     tmp, official, w, _ = world
     sh(w, "checkout", "-q", "--detach")
     with pytest.raises(bt.BackupError, match="作業コピー"):
-        bt.make_full(w, tmp / "bk", "x", bt.expected_from_official(str(official)))
+        MF(w, tmp / "bk", "x", bt.expected_from_official(str(official)))
 
 
 # ---------- 第019号の12項目(正式保存先で変更 → 複製を更新 → 累積差分 → 復元) ----------
@@ -152,7 +163,7 @@ def test_items_01_to_09_state_and_content_are_restored(world, kind):
     _change_official(official, w, kind)
     refresh(mirror)
     exp = bt.expected_from_official(str(official))
-    c = bt.make_cumulative(mirror, tmp / "bk", "cum_D1", f, exp)
+    c = MC(mirror, tmp / "bk", "cum_D1", f, exp)
     res = bt.restore(tmp / "r", f, c, expected=exp)
     assert res["content_ok"] and res["state_ok"], kind
     assert bt.refs_of(tmp / "r") == exp["refs"], kind                        # 正式保存先の時点と完全一致
@@ -172,7 +183,7 @@ def test_item_11_other_month_full_is_rejected(world):
     commit(w, "m.txt"); sh(w, "push", "-q", "origin", "HEAD:main"); refresh(mirror)
     f1 = full(tmp, official, mirror, "full_M1")
     commit(w, "d.txt"); sh(w, "push", "-q", "origin", "HEAD:main"); refresh(mirror)
-    c1 = bt.make_cumulative(mirror, tmp / "bk", "cum_M1_D1", f1, bt.expected_from_official(str(official)))
+    c1 = MC(mirror, tmp / "bk", "cum_M1_D1", f1, bt.expected_from_official(str(official)))
     with pytest.raises(bt.BackupError, match="完全版が一致しない"):
         bt.restore(tmp / "r", f0, c1)
 
@@ -206,7 +217,7 @@ def test_b04_change_during_creation_fails(world, monkeypatch):
         return out
     monkeypatch.setattr(bt, "git", git_then_change)
     with pytest.raises(bt.BackupError, match="作成中に複製が変わった"):
-        bt.make_full(mirror, tmp / "bk", "x", exp)
+        MF(mirror, tmp / "bk", "x", exp)
 
 
 def test_b04_corrupted_object_in_copy_fails(world):
@@ -288,24 +299,24 @@ def test_b05_plain_bare_clone_is_allowed_only_when_complete(world):
     tmp, official, w, _ = world
     plain = tmp / "plain.git"; sh(tmp, "clone", "-q", "--bare", str(official), str(plain))
     exp = bt.expected_from_official(str(official))
-    m = bt.make_full(plain, tmp / "bk", "plain_full", exp)
+    m = MF(plain, tmp / "bk", "plain_full", exp)
     assert bt.restore(tmp / "r", m, expected=exp)["levels"]["4_独立の期待一覧と一致"] is True
     sh(plain, "update-ref", "-d", "refs/heads/old")                       # 欠けた bare 複製は不可
     with pytest.raises(bt.BackupError, match="期待一覧と一致しない"):
-        bt.make_full(plain, tmp / "bk", "plain_full2", exp)
+        MF(plain, tmp / "bk", "plain_full2", exp)
     assert "bare 複製" in bt._check_mirror.__code__.co_consts.__repr__()   # 説明が実際の条件と一致
 
 
 def test_b06_generations_are_distinguished_even_with_same_content(world):
     tmp, official, w, mirror = world
     exp = bt.expected_from_official(str(official))
-    f1 = bt.make_full(mirror, tmp / "bk", "full_1", exp)
-    f2 = bt.make_full(mirror, tmp / "bk", "full_2", exp)                     # 同じ参照状態から2つ
+    f1 = MF(mirror, tmp / "bk", "full_1", exp)
+    f2 = MF(mirror, tmp / "bk", "full_2", exp)                     # 同じ参照状態から2つ
     m1, m2 = bt.read_manifest(f1), bt.read_manifest(f2)
     assert m1["content_id"] == m2["content_id"] and m1["generation_id"] != m2["generation_id"]
     commit(w, "c.txt"); sh(w, "push", "-q", "origin", "HEAD:main"); refresh(mirror)
     exp2 = bt.expected_from_official(str(official))
-    c2 = bt.make_cumulative(mirror, tmp / "bk", "cum_on_2", f2, exp2)
+    c2 = MC(mirror, tmp / "bk", "cum_on_2", f2, exp2)
     with pytest.raises(bt.BackupError, match="完全版が一致しない"):
         bt.restore(tmp / "r1", f1, c2, expected=exp2)                       # 正式な組み合わせではない
     res = bt.restore(tmp / "r2", f1, c2, expected=exp2, allow_equivalent_full=True)
@@ -316,7 +327,7 @@ def test_b06_generations_are_distinguished_even_with_same_content(world):
 def test_b07_levels_are_separate_and_independent_check_is_required(world):
     tmp, official, w, mirror = world
     exp = bt.expected_from_official(str(official))
-    f = bt.make_full(mirror, tmp / "bk", "full", exp)
+    f = MF(mirror, tmp / "bk", "full", exp)
     no_ind = bt.restore(tmp / "r1", f)
     assert no_ind["levels"]["4_独立の期待一覧と一致"] is None
     assert no_ind["表示"] == "目録とは一致・独立照合は未実施"                  # 独立照合なしで「完全復元確認済み」としない
@@ -331,7 +342,7 @@ def test_b07_full_object_check_catches_content_corruption(world, monkeypatch):
     calls = []
     real = bt._run
     monkeypatch.setattr(bt, "_run", lambda repo, *a: (calls.append(a), real(repo, *a))[1])
-    bt.restore(tmp / "r", bt.make_full(mirror, tmp / "bk", "full", bt.expected_from_official(str(official))))
+    bt.restore(tmp / "r", MF(mirror, tmp / "bk", "full", bt.expected_from_official(str(official))))
     assert ("fsck", "--full", "--no-dangling") in calls
 
 
@@ -345,7 +356,7 @@ def test_b08_concurrent_same_name_creation_does_not_overwrite(world, monkeypatch
         return real(out, stem, tmp_bundle, manifest, token)
     monkeypatch.setattr(bt, "_finish", race)
     with pytest.raises(bt.BackupError, match="上書きしない"):
-        bt.make_full(mirror, tmp / "bk", "full", exp)
+        MF(mirror, tmp / "bk", "full", exp)
     assert (tmp / "bk" / "full.bundle").read_bytes() == b"OTHER-COMPLETED"   # 完成済みは壊さない
     assert not list((tmp / "bk").glob(".full.*.tmp"))                        # 自分の一時ファイルは片付く
 
@@ -355,14 +366,14 @@ def test_b08_lock_prevents_parallel_run_and_stale_lock_is_reported(world):
     exp = bt.expected_from_official(str(official))
     (tmp / "bk").mkdir(); (tmp / "bk" / ".full.lock").write_text("")        # 別の処理が作成中(または前回の中断)
     with pytest.raises(bt.BackupError, match="作成中"):
-        bt.make_full(mirror, tmp / "bk", "full", exp)
+        MF(mirror, tmp / "bk", "full", exp)
 
 
 def test_b08_leftover_temp_from_previous_run_is_not_used(world):
     tmp, official, w, mirror = world
     exp = bt.expected_from_official(str(official))
     (tmp / "bk").mkdir(); old = tmp / "bk" / ".full.bundle.tmp"; old.write_bytes(b"STALE")
-    m = bt.make_full(mirror, tmp / "bk", "full", exp)
+    m = MF(mirror, tmp / "bk", "full", exp)
     assert bt.restore(tmp / "r", m, expected=exp)["levels"]["4_独立の期待一覧と一致"] is True
     assert old.read_bytes() == b"STALE"                                       # 他人の一時ファイルは触らない
 
@@ -370,13 +381,13 @@ def test_b08_leftover_temp_from_previous_run_is_not_used(world):
 def test_b08_disk_full_or_permission_error_keeps_completed_backups(world, monkeypatch):
     tmp, official, w, mirror = world
     exp = bt.expected_from_official(str(official))
-    done = bt.make_full(mirror, tmp / "bk", "done", exp)
+    done = MF(mirror, tmp / "bk", "done", exp)
     before = {p.name: p.read_bytes() for p in (tmp / "bk").iterdir() if not p.name.startswith(".")}
     def nospace(src, dst):
         raise OSError(28, "No space left on device")
     monkeypatch.setattr(bt.os, "link", nospace)
     with pytest.raises(bt.BackupError, match="確定できない"):
-        bt.make_full(mirror, tmp / "bk", "next", exp)
+        MF(mirror, tmp / "bk", "next", exp)
     after = {p.name: p.read_bytes() for p in (tmp / "bk").iterdir() if not p.name.startswith(".")}
     assert after == before                                                    # 完成済みは無傷・途中の物は残らない
 
@@ -386,4 +397,199 @@ def test_b08_unwritable_output_dir_fails_cleanly(world):
     if os.geteuid() == 0:
         ro = tmp / "ro_file"; ro.write_text("x")                              # root でも作れない場所(ファイルの下)
         with pytest.raises(bt.BackupError, match="作れない|書けない"):
-            bt.make_full(mirror, ro / "bk", "full", bt.expected_from_official(str(official)))
+            MF(mirror, ro / "bk", "full", bt.expected_from_official(str(official)))
+
+
+# ---------- 第023号 B-09〜B-12(第7版) ----------
+import hashlib  # noqa: E402
+
+
+def rewrite_manifest(path, **changes):
+    """目録の中身を変え、整合性の値も付け直す(「破損」ではなく「形式・内容の誤り」を試すため)。"""
+    d = json.loads(path.read_text(encoding="utf-8"))
+    m = d["manifest"]
+    for k, v in changes.items():
+        if v is KeyError:
+            m.pop(k, None)
+        else:
+            m[k] = v
+    body = json.dumps(m, ensure_ascii=False, sort_keys=True, indent=1)
+    os.chmod(path, 0o600)
+    path.write_text(json.dumps({"manifest": m, "manifest_sha256": hashlib.sha256(body.encode()).hexdigest()},
+                               ensure_ascii=False), encoding="utf-8")
+
+
+# B-09 リポジトリ(会社・システム)の識別
+@pytest.mark.parametrize("ids", [{"company_id": ""}, {"system_id": ""}, {"company_id": " A"}, {"system_id": "a/b"}])
+def test_b09_ids_are_required_and_unset_is_never_a_match(world, ids):
+    tmp, official, w, mirror = world
+    with pytest.raises(bt.BackupError, match="識別"):
+        MF(mirror, tmp / "bk", "x", bt.expected_from_official(str(official)), **ids)
+
+
+def test_b09_ids_are_recorded_and_checked_on_restore(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    m = bt.read_manifest(f)
+    assert (m["company_id"], m["system_id"]) == ("合成会社A", "合成システム1")
+    assert bt.restore(tmp / "r1", f, expected=exp, expected_ids=("合成会社A", "合成システム1"))["levels"]["4_独立の期待一覧と一致"]
+    with pytest.raises(bt.BackupError, match="識別が違う"):
+        bt.restore(tmp / "r2", f, expected=exp, expected_ids=("合成会社B", "合成システム1"))
+    assert not (tmp / "r2").exists()
+
+
+def test_b09_moved_or_renamed_needs_explicit_permission(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    with pytest.raises(bt.BackupError, match="識別が違う"):
+        bt.restore(tmp / "r1", f, expected=exp, expected_ids=("合成会社A", "新システム名"))
+    res = bt.restore(tmp / "r2", f, expected=exp, expected_ids=("合成会社A", "新システム名"),
+                     allow_moved_from=("合成会社A", "合成システム1"))
+    assert res["levels"]["4_独立の期待一覧と一致"] is True
+
+
+def test_b09_cumulative_from_another_repository_is_refused(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    with pytest.raises(bt.BackupError, match="別の会社・システム"):
+        MC(mirror, tmp / "bk", "cum", f, exp, system_id="別システム")
+
+
+def test_b09_restore_refuses_mixed_full_and_cumulative_ids(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    c = MC(mirror, tmp / "bk", "cum", f, exp)
+    rewrite_manifest(c, system_id="別システム")
+    with pytest.raises(bt.BackupError, match="異なるリポジトリ"):
+        bt.restore(tmp / "r", f, c, expected=exp)
+
+
+def test_b09_manifest_without_ids_is_never_a_match(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    rewrite_manifest(f, company_id="")
+    with pytest.raises(bt.BackupError, match="識別"):
+        bt.restore(tmp / "r", f, expected=exp)
+
+
+# B-10 累積差分の前提(完全版)の確認
+@pytest.mark.parametrize("damage", ["missing", "changed", "truncated"])
+def test_b10_cumulative_is_not_made_on_a_broken_full(world, damage):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    b = tmp / "bk" / "full.bundle"; os.chmod(b, 0o644)
+    if damage == "missing":
+        b.unlink()
+    elif damage == "changed":
+        b.write_bytes(b.read_bytes() + b"x")
+    else:
+        b.write_bytes(b.read_bytes()[:100])
+    with pytest.raises(bt.BackupError, match="新しい完全版が必要"):
+        MC(mirror, tmp / "bk", "cum", f, exp)
+    assert not (tmp / "bk" / "cum.manifest.json").exists()
+    assert f.exists()                                                        # 古い保存物は消さない
+
+
+def test_b10_cumulative_on_a_cumulative_is_refused(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    c = MC(mirror, tmp / "bk", "cum1", f, exp)
+    with pytest.raises(bt.BackupError, match="種別が違う"):
+        MC(mirror, tmp / "bk", "cum2", c, exp)
+
+
+def test_b10_forced_continuation_is_marked_not_restorable(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    b = tmp / "bk" / "full.bundle"; os.chmod(b, 0o644); b.write_bytes(b.read_bytes()[:100])
+    c = MC(mirror, tmp / "bk", "cum", f, exp, continue_without_valid_full=True)
+    assert bt.read_manifest(c)["restorable"].startswith("未確認")          # 成功と区別して記録
+    with pytest.raises(bt.BackupError, match="復元可能性は未確認"):
+        bt.restore(tmp / "r", f, c, expected=exp)
+
+
+def test_b10_healthy_full_is_recorded_as_checked(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    c = MC(mirror, tmp / "bk", "cum", f, exp)
+    assert bt.read_manifest(c)["restorable"] == "前提の完全版を確認済み"
+
+
+# B-11 目録の形式・必須項目・種別
+@pytest.mark.parametrize("changes,msg", [
+    ({"format": 6}, "形式"),
+    ({"generation_id": KeyError}, "形式"),
+    ({"official_default_branch": KeyError}, "形式"),
+    ({"kind": "partial"}, "種別が不明"),
+    ({"kind": "cumulative"}, "種別が違う"),
+    ({"base_generation_id": "full-x"}, "完全版の目録として不正"),
+])
+def test_b11_invalid_full_manifest_is_rejected(world, changes, msg):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    rewrite_manifest(f, **changes)
+    with pytest.raises(bt.BackupError, match=msg):
+        bt.restore(tmp / "r", f, expected=exp)
+    assert not (tmp / "r").exists()
+
+
+def test_b11_full_given_as_cumulative_is_rejected(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f1 = MF(mirror, tmp / "bk", "full1", exp)
+    f2 = MF(mirror, tmp / "bk", "full2", exp)
+    with pytest.raises(bt.BackupError, match="種別が違う"):
+        bt.restore(tmp / "r", f1, f2, expected=exp)
+
+
+def test_b11_cumulative_without_base_generation_is_rejected(world):
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+    f = MF(mirror, tmp / "bk", "full", exp)
+    c = MC(mirror, tmp / "bk", "cum", f, exp)
+    rewrite_manifest(c, base_generation_id=None)
+    with pytest.raises(bt.BackupError, match="前提の世代"):
+        bt.restore(tmp / "r", f, c, expected=exp)
+
+
+@pytest.mark.parametrize("stem", ["", ".", "..", "a/b", "a\\b", ".hidden"])
+def test_b11_bad_output_name_is_rejected(world, stem):
+    tmp, official, w, mirror = world
+    with pytest.raises(bt.BackupError, match="出力名"):
+        MF(mirror, tmp / "bk", stem, bt.expected_from_official(str(official)))
+
+
+# B-12 実運用に向けた点検
+def test_b12_sha256_is_computed_in_chunks(tmp_path, monkeypatch):
+    p = tmp_path / "big.bin"; p.write_bytes(os.urandom(3 * (1 << 20) + 7))
+    assert bt.sha256_file(p) == hashlib.sha256(p.read_bytes()).hexdigest()
+    monkeypatch.setattr(Path, "read_bytes", lambda self: (_ for _ in ()).throw(AssertionError("一括読み込み")))
+    bt.sha256_file(p)                                                        # 一括で読まない
+
+
+def test_b12_no_hardlink_location_still_never_overwrites(world, monkeypatch):
+    import errno
+    tmp, official, w, mirror = world
+    exp = bt.expected_from_official(str(official))
+
+    def no_link(*a, **k):
+        raise OSError(errno.EPERM, "hard links not supported")
+    monkeypatch.setattr(bt.os, "link", no_link)                              # FAT・クラウド同期フォルダ相当
+    m = MF(mirror, tmp / "bk", "full", exp)
+    assert bt.restore(tmp / "r", m, expected=exp)["levels"]["4_独立の期待一覧と一致"] is True
+    with pytest.raises(bt.BackupError, match="既にある"):
+        MF(mirror, tmp / "bk", "full", exp)
+
+
+def test_b12_partial_fetch_is_disabled():
+    assert bt.ENV_EXTRA["GIT_NO_LAZY_FETCH"] == "1"

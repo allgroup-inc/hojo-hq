@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""開発資産の保存漏れ点検(全ブランチ・警告のみ)。試作 第6版(2026-12-14・ローカル開発・合成試験用)。
+"""開発資産の保存漏れ点検(全ブランチ・警告のみ)。試作 第7版(2026-12-14・ローカル開発・合成試験用)。
 
 方針(整理担当と独立確認の連携 第011〜017号):
 - 警告だけ。自動 push・自動削除・外部送信はしない。リポジトリ内には何も書かない(fetch もしない)
@@ -33,7 +33,7 @@ import tempfile
 import time
 from pathlib import Path
 
-GIT_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "LC_ALL": "C"}
+GIT_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
 SECRET_LIKE = re.compile(
     r"(^|/)\.env(\.|$)|\.(pem|key|p12|pfx|kdbx|jks|keystore)$|(^|/)id_(rsa|dsa|ecdsa|ed25519)|"
     r"credential|secret|token|passw|(^|/)settings\.local\.json$|age.?key|(^|/)keys\.txt$",
@@ -71,6 +71,19 @@ def git(repo: Path, *args: str, timeout: float = 10, retry_on_lock: bool = True)
 
 def git_rc(repo: Path, *args: str, timeout: float = 10) -> int:
     return _run(repo, args, timeout).returncode
+
+
+def parse_status_z(entries: list[str]) -> list[tuple[str, str]]:
+    """`git status --porcelain=v1 -z` の項目を (状態, パス) にする。名称変更・複写(R/C)は次の項目が元のパスなので読み飛ばす。"""
+    out, skip = [], False
+    for e in entries:
+        if skip:
+            skip = False; continue
+        code, name = e[:2], e[3:]
+        out.append((code, name))
+        if code[0] in "RC" or code[1] in "RC":
+            skip = True
+    return out
 
 
 def lines(b: bytes) -> list[str]:
@@ -113,35 +126,40 @@ def _is_junction(p: Path) -> bool:
 
 
 def content_sig(root: Path, rels: list[str]) -> str:
-    """対象の名前と中身が変わったら変わる指紋(中身そのものは保存しない)。
-    読む前に分類する(全処理共通):
-      - 秘密の可能性があるもの(SECRET_LIKE)は**中身を読まない**。大きさと更新時刻だけ使う(中身の指紋も作らない)
-      - シンボリックリンク・junction は**リンク先を読まない**。リンクの文字列(どこを指すか)だけ使う
-      - 作業フォルダの外を指すもの・通常のファイルでないもの・権限が無いものは読まない
-      - 大きいファイル(5MB超)は大きさと更新時刻だけ(限界: 同じ大きさで更新時刻も戻した書き換えは見えない)
-    読めなかったものは UNREADABLE に数え、呼び出し側が「確認不能」にする。"""
+    """対象の名前と「中身が変わったらほぼ必ず変わる情報」から作る指紋。**ファイルの本文は一切開かない**(第7版)。
+    使うもの: ファイルの種類・大きさ・更新時刻(ナノ秒)・状態変更時刻(ctime)・ファイル識別(装置番号と inode)。
+    リンク・junction はリンク先を辿らず、リンクの文字列だけ。作業フォルダの外を指すもの・確かめられないものは数えて確認不能にする。
+    検知の限界: 本文を読まないため、(1) 大きさ・更新時刻・状態変更時刻・識別がすべて変わらない書き換えは見えない
+    (通常の書き込みでは ctime が必ず変わるので、Linux/macOS ではまず起きない。Windows では ctime が「作成時刻」
+    の意味になるため、更新時刻を戻した同じ大きさの書き換えは見えない) (2) 中身が同じかどうかは判定しない。
+    本文の検査が必要な場合は、対象と目的を明示した別の承認で行う。
+    なお、Git の管理下のファイルの変更確認(git status)は Git 自身が本文を読むことがある(この道具が開くのではない)。"""
     acc = []
     try:
         root_real = os.path.realpath(root)
     except OSError:
         root_real = None
     for r in sorted(rels):
+        rel = Path(r)
+        if not r or rel.is_absolute() or rel.drive or ".." in rel.parts:      # 作業フォルダの外を指す名前は扱わない
+            acc.append(f"{r}:badpath"); UNREADABLE.append("x"); continue
         p = root / r
         try:
+            q = root                                                          # 途中のフォルダがリンク・junction なら、その先は辿らない
+            for part in rel.parts[:-1]:
+                q = q / part
+                if os.path.islink(q) or _is_junction(q) or getattr(os.lstat(q), "st_file_attributes", 0) & 1024:
+                    p = q; break
             st = os.lstat(p)
-            if SECRET_LIKE.search(r):
-                acc.append(f"{r}:secret:{st.st_size}:{st.st_mtime_ns}"); continue
-            if os.path.islink(p) or _is_junction(p):
+            if os.path.islink(p) or _is_junction(p) or getattr(st, "st_file_attributes", 0) & 1024:
                 acc.append(f"{r}:link:" + h(os.readlink(p))); continue
             real = os.path.realpath(p)
             if root_real is None or os.path.commonpath([real, root_real]) != root_real:
                 acc.append(f"{r}:outside"); UNREADABLE.append("x"); continue
-            if not stat_is_regular(st.st_mode):
-                acc.append(f"{r}:special:{st.st_mode}"); continue
-            if st.st_size > BIG:
-                acc.append(f"{r}:big:{st.st_size}:{st.st_mtime_ns}"); continue
-            with open(p, "rb") as f:
-                acc.append(r + ":" + hashlib.sha256(f.read()).hexdigest())
+            kind = "file" if stat_is_regular(st.st_mode) else f"special{st.st_mode:o}"
+            acc.append(f"{r}:{kind}:{st.st_size}:{st.st_mtime_ns}:{st.st_ctime_ns}:{st.st_dev}:{st.st_ino}")
+        except FileNotFoundError:
+            acc.append(f"{r}:absent")                                          # 削除は変化として数える(確認不能ではない)
         except (OSError, ValueError):
             acc.append(r + ":?"); UNREADABLE.append("x")
     return h(*acc)
@@ -267,8 +285,7 @@ def check_local(repo: Path, rep: Report, watched: list[str], saved_remotes: list
         except GitError:
             bad_wt += 1; continue
         tag = "" if wi == 0 else f"[作業フォルダ{wi}] "
-        for e in out:
-            code, name = e[:2], e[3:]
+        for code, name in parse_status_z(out):
             target = unt if code == "??" else ign if code == "!!" else mod if code.strip() else None
             if target is not None:
                 target.append((wt, tag + name, name))
@@ -441,7 +458,7 @@ def fingerprint(repo: Path) -> str:
         for wt in wts:
             st = git(Path(wt), "status", "--porcelain=v1", "-z", "--untracked-files=all")
             parts.append(wt.encode("utf-8", "surrogateescape") + b"\0" + st)
-            names = [e[3:] for e in zsplit(st) if e[:2] != "!!"]
+            names = [n for c, n in parse_status_z(zsplit(st)) if c != "!!"]
             parts.append(content_sig(Path(wt), names).encode())
     except GitError:
         return "unknown"
