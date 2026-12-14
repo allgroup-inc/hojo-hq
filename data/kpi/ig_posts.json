@@ -1,7 +1,7 @@
 {
  "note": "もらいわすれ堂 Instagram(@moradou.okinawa)の投稿実績。2026-09-24 小柳さん決裁(案A: メール返信を記録先にする)。遥さんからの投稿報告メールを読んで、こちらで追記する。フォロワー数の台帳は moradou_ig_followers.json で別。個人情報(氏名・連絡先)は書かない。",
  "source": "遥さんからの投稿案メールへの返信",
- "updated_at": "2026-09-24",
+ "updated_at": "2026-12-14",
  "posts": [
   {
    "date": "2026-08-14",
@@ -37,6 +37,54 @@
    "source_url": "https://www.pref.okinawa.jp/kyoiku/edu/1008819/1008843/1008848.html",
    "verified_at": "2026-09-24",
    "status": "遥さんが沖縄県公式ページで10月30日への延長を確認。制度DB側は未登録",
+   "source": "遥さんからのメール返信"
+  },
+  {
+   "date": "2026-10-13",
+   "no": 0,
+   "title": "住居確保給付金",
+   "posted": true,
+   "why": "",
+   "seido_id": "fk-kuni-jukyo-kakuho",
+   "source_url": "https://corona-support.mhlw.go.jp/jukyokakuhokyufukin/index.html",
+   "verified_at": "",
+   "status": "本人の報告(メール)による。Instagram上の投稿は当方では未確認。テーマは本人が選び、公式情報は本人が確認して作成(当方の案番号なし=案0)。source_url は当方の制度データの出典で、本人が見たページと同じかは未確認",
+   "source": "遥さんからのメール返信"
+  },
+  {
+   "date": "2026-10-20",
+   "no": 0,
+   "title": "高額療養費制度",
+   "posted": true,
+   "why": "",
+   "seido_id": "fk-kuni-kogaku-ryoyo",
+   "source_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html",
+   "verified_at": "",
+   "status": "本人の報告(メール)による。Instagram上の投稿は当方では未確認。テーマは本人が選び、公式情報は本人が確認して作成(当方の案番号なし=案0)。source_url は当方の制度データの出典で、本人が見たページと同じかは未確認",
+   "source": "遥さんからのメール返信"
+  },
+  {
+   "date": "2026-11-11",
+   "no": 0,
+   "title": "母子父子寡婦福祉資金貸付金",
+   "posted": true,
+   "why": "",
+   "seido_id": "fk-ken-boshi-fushi-kafu-shikin",
+   "source_url": "https://www.pref.okinawa.lg.jp/kyoiku/kosodate/1008226/1036501/1036529/1036517.html",
+   "verified_at": "",
+   "status": "本人の報告(メール)による。Instagram上の投稿は当方では未確認。テーマは本人が選び、公式情報は本人が確認して作成(当方の案番号なし=案0)。source_url は当方の制度データの出典で、本人が見たページと同じかは未確認",
+   "source": "遥さんからのメール返信"
+  },
+  {
+   "date": "2026-12-04",
+   "no": 0,
+   "title": "国民年金保険料の免除・納付猶予制度",
+   "posted": true,
+   "why": "",
+   "seido_id": "fk-kuni-kokunen-menjo",
+   "source_url": "https://www.nenkin.go.jp/service/kokunen/menjo/20150428.html",
+   "verified_at": "",
+   "status": "本人の報告(メール)による。Instagram上の投稿は当方では未確認。テーマは本人が選び、公式情報は本人が確認して作成(当方の案番号なし=案0)。source_url は当方の制度データの出典で、本人が見たページと同じかは未確認",
    "source": "遥さんからのメール返信"
   }
  ]
