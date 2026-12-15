@@ -453,6 +453,8 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
         card.appendChild(ns);
         card.appendChild(h("p", {class:"card-sub", text:"対象: " + it.target_household}));
         card.appendChild(h("p", {class:"card-sub", text:"金額: " + it.amount_note}));
+        // 締切を過ぎた制度(収集が遅れて、まだ掲載から外れていないもの)には注意書きを添える。消さない
+        if (window.FGShindan.deadlinePassed(it)) card.appendChild(h("p", {class:"note dl-past", style:"color:#8a3b1f;font-weight:700", text:"締切(" + window.FGShindan.deadlineText(it.deadline) + ")を過ぎています。受付は終了した可能性があります。公式ページでご確認ください。"}));
         // 併給・重複の注意(あれば)。断定せず「要確認・窓口で確認」を促す。
         if (it.combine && it.combine.note) {
           var ctype = it.combine.type || "exclusive";

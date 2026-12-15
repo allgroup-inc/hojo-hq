@@ -571,6 +571,24 @@ RESUME_JS = r"""<script>
 
 OPEN_NOW_DAYS = 90
 
+# 「いま受付中」の欄は、ページを作った日を基準に選んでいる。収集が遅れると、締切を過ぎても作り直されず
+# 「いま受付中」のまま残る(2026-12-15 定時実行の遅れで判明)。そこで端末の側でも、日本時間の日付が
+# 締切を過ぎた行の注意書きを書き換える。行は消さない(端末の時刻が狂っていても情報を隠さないため)。
+# 締切日の当日は受付中として扱う。全行が過ぎたら見出しから「いま受付中」を外す。
+OPEN_JS = """<script>
+(function(){
+  var sec = document.querySelector(".kitopen"); if (!sec) return;
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10), left = 0;
+  Array.prototype.forEach.call(sec.querySelectorAll("li[data-deadline]"), function(li){
+    var dl = li.getAttribute("data-deadline");
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dl) || dl >= today) { left++; return; }
+    var n = li.querySelector(".dlnote"), m = dl.split("-");
+    if (n) n.textContent = " 締切(" + (+m[0]) + "年" + (+m[1]) + "月" + (+m[2]) + "日)を過ぎています。受付は終了した可能性があります。公式ページでご確認ください";
+  });
+  var h = sec.querySelector("h2"); if (h && !left) h.textContent = "締切がある制度";
+})();
+</script>"""
+
 
 def _md(d):
     """2026-12-18 → 2026年12月18日(年を省くと、来年の締切か何年も先かが分からない)"""
@@ -627,12 +645,14 @@ def index_page(items, updated):
                        and today <= str(it.get("deadline") or "")[:10] <= horizon],
                       key=lambda it: str(it.get("deadline")))[:5]
     if open_now:
+        # data-deadline は表示側の判定用(OPEN_JS)。収集が遅れてページが作り直されないまま締切を過ぎても、
+        # 端末で日本時間の日付と比べて「受付は終了した可能性」に書き換える(2026-12-15)
         lis = "".join(
-            f'<li><a href="{esc(it["id"])}/">{esc(it["name"])}</a>'
-            f'<span class="note"> 締切 {esc(_md(it["deadline"]))}(最新は公式ページでご確認ください)</span></li>'
+            f'<li data-deadline="{esc(str(it["deadline"])[:10])}"><a href="{esc(it["id"])}/">{esc(it["name"])}</a>'
+            f'<span class="note dlnote"> 締切 {esc(_md(it["deadline"]))}(最新は公式ページでご確認ください)</span></li>'
             for it in open_now)
         open_html = (f'<section class="kitopen"><h2 style="font-size:1.05rem;margin-top:18px">いま受付中・締切がある制度</h2>'
-                     f'<div class="box"><ul class="kul">{lis}</ul></div></section>')
+                     f'<div class="box"><ul class="kul">{lis}</ul></div></section>{OPEN_JS}')
     else:
         open_html = ""
     body = f"""

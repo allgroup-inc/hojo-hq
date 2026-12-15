@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { matchSeido, summarize, estimateAmounts, rangeText } = require("../site/fukugiiro/shindan/logic.js");
+const { matchSeido, summarize, estimateAmounts, rangeText, todayJST, deadlinePassed, deadlineText } = require("../site/fukugiiro/shindan/logic.js");
 
 const db = JSON.parse(readFileSync(new URL("../data/fukugiiro/seido.json", import.meta.url), "utf-8"));
 const items = db.items;
@@ -193,4 +193,24 @@ test("絞り込み: 子どもがいない世帯に、ひとり親向けの制度
 test("絞り込み: 子どもがいて失業を選んだ世帯には、ひとり親就労の支援も残る(入口を消さない)", () => {
   const rs = matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["小学生"], lifeEvents: ["失業"] });
   assert.ok(names(rs).some((n) => n.includes("ひとり親就労チャレンジ")));
+});
+
+// 締切の表示(2026-12-15): 収集が遅れても、締切を過ぎた制度に注意書きを添える
+test("締切: 日本時間の日付で判定する(UTC 14:59 は同じ日、15:00 で翌日)", () => {
+  assert.equal(todayJST(Date.UTC(2026, 11, 18, 14, 59)), "2026-12-18");
+  assert.equal(todayJST(Date.UTC(2026, 11, 18, 15, 0)), "2026-12-19");
+});
+
+test("締切: 当日は受付中、翌日から過ぎた扱い", () => {
+  const it = { deadline_type: "期限あり", deadline: "2026-12-18" };
+  assert.equal(deadlinePassed(it, "2026-12-17"), false);
+  assert.equal(deadlinePassed(it, "2026-12-18"), false, "締切日の当日は受付中");
+  assert.equal(deadlinePassed(it, "2026-12-19"), true);
+});
+
+test("締切: 期限のない制度・日付が読めない締切は過ぎた扱いにしない", () => {
+  assert.equal(deadlinePassed({ deadline_type: "常時", deadline: "2026-01-01" }, "2026-12-19"), false);
+  assert.equal(deadlinePassed({ deadline_type: "期限あり", deadline: null }, "2026-12-19"), false);
+  assert.equal(deadlinePassed({ deadline_type: "期限あり", deadline: "要確認" }, "2026-12-19"), false);
+  assert.equal(deadlineText("2026-12-18"), "2026年12月18日");
 });
