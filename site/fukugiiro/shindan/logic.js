@@ -188,7 +188,27 @@
     return lo === hi ? "約" + manYen(lo, false) : "約" + manYen(lo, false) + "〜" + manYen(hi, true);
   }
 
-  var api = { matchSeido: matchSeido, summarize: summarize, estimateAmounts: estimateAmounts, rangeText: rangeText, AMOUNT_RULES: AMOUNT_RULES };
+  // 締切を過ぎたかどうか(2026-12-15)。締切を過ぎた制度は収集の段階で掲載から外れるが、収集が遅れると
+  // 外れるまでの間も結果に出る。そのため表示の側でも日本時間の日付で判定し、「受付は終了した可能性」を添える。
+  // 締切日の当日は受付中として扱う(締切 < 今日 のときだけ過ぎたとみなす)。端末の時刻が狂っていても
+  // 制度は消さず、注意書きを足すだけにする。
+  function todayJST(nowMs) {
+    var t = typeof nowMs === "number" ? nowMs : Date.now();
+    return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function deadlinePassed(item, today) {
+    if (!item || item.deadline_type !== "期限あり") return false;
+    var dl = String(item.deadline || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dl)) return false;
+    return dl < (today || todayJST());
+  }
+  function deadlineText(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ""));
+    return m ? (+m[1]) + "年" + (+m[2]) + "月" + (+m[3]) + "日" : String(d || "");
+  }
+
+  var api = { matchSeido: matchSeido, summarize: summarize, estimateAmounts: estimateAmounts, rangeText: rangeText, AMOUNT_RULES: AMOUNT_RULES,
+              todayJST: todayJST, deadlinePassed: deadlinePassed, deadlineText: deadlineText };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   } else {
