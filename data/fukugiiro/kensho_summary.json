@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-14 12:14",
+  "updated_at": "2026-12-15 15:07",
   "total": 268,
   "ng": 0,
-  "unreachable": 15,
-  "skipped_known_block": 16,
+  "unreachable": 18,
+  "skipped_known_block": 3,
   "skipped_robots": 0,
-  "verified_but_unconfirmed": 4,
-  "verified_but_unreachable": 12,
+  "verified_but_unconfirmed": 5,
+  "verified_but_unreachable": 13,
   "items": [
     {
       "name": "浦添市 学校給食費の無償化(令和8年度)",
@@ -25,6 +25,12 @@
       "area": "八重瀬町",
       "mark": "△",
       "url": "https://www.town.yaese.lg.jp/docs/2023121400014/"
+    },
+    {
+      "name": "読谷村 学校給食費の補助(無償化)",
+      "area": "読谷村",
+      "mark": "△",
+      "url": "https://www.vill.yomitan.okinawa.jp/kosodate_kyoiku/school/kyushoku/index.html"
     },
     {
       "name": "嘉手納町 学校給食費の無償化",
