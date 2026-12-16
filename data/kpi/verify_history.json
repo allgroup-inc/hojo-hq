@@ -7811,8 +7811,8 @@
   },
   "items": [
    {
-    "name": "「競争的な水素サプライチェーン構築に向けた技術開発事業／総合調査研究／国際園芸博覧会を活用した水素等の情報発信に関する調査研究」の公募",
-    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004CX4LUAW",
+    "name": "「ポスト5G情報通信システム基盤強化研究開発事業（社会課題解決に向けた量子コンピュータ次世代機開発・実証の加速）」（g12-3：ミドルウェア）の追加公募",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ0000046M0LUAU",
     "method": "jgrants",
     "status": "ok",
     "judges": [
@@ -7822,8 +7822,8 @@
     "issues": []
    },
    {
-    "name": "休廃止鉱山の鉱害防止に係るエネルギー使用合理化事業費補助金（令和８年度）【北海道監督部】",
-    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYviMAH",
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和８年度当初）【近畿支部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYucMAH",
     "method": "jgrants",
     "status": "ok",
     "judges": [
@@ -7833,8 +7833,8 @@
     "issues": []
    },
    {
-    "name": "成田空港の次代を担う若者の奨学金返還支援事業補助金",
-    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003aZqLUAU",
+    "name": "地上基幹放送等に関する耐災害性強化支援事業（令和８年度公募）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFjMAP",
     "method": "jgrants",
     "status": "ok",
     "judges": [
@@ -7844,8 +7844,8 @@
     "issues": []
    },
    {
-    "name": "①省CO2型プラスチック高度リサイクル設備導入事業（バリューチェーン）【令和８年度５次公募】",
-    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYiwMAH",
+    "name": "「グリーンイノベーション基金事業の俯瞰及び活用に関する調査」の公募",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004F3t9UAC",
     "method": "jgrants",
     "status": "ok",
     "judges": [
@@ -7868,7 +7868,7 @@
      "Claude": "unconfigured",
      "Gemini": "ok"
     },
-    "amount_in_source": "1,200万円以内(初年度) 1,200万円以内(翌年度)"
+    "amount_in_source": "1,200万円以内(初年度) 1,200万円以内(翌年度) ※予定 ※継続審査有"
    },
    {
     "name": "よろず支援拠点事業 生産性向上支援センター",
@@ -7880,7 +7880,8 @@
     ],
     "ok": false,
     "issues": [
-     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページは補助金・助成金（資金交付）の制度ではなく、専門家による現場訪問や伴走支援等の支援サービスの案内です（補助金に関する記述がありません）。"
     ],
     "judge_status": {
      "Claude": "unconfigured",
