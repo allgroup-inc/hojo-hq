@@ -1,6 +1,8 @@
 // 100点基準❶(前半): 診断→結果→LINE導線 を実ブラウザで毎日検証するスモーク。
 // 登録→相談→返信の後半は LIFF+台帳(基準❺)実装後に拡張する。
 const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
 
 const SITE = process.env.SITE_URL || "https://allgroup-inc.github.io/hojo-hq/";
 
@@ -18,7 +20,21 @@ test("ページがJSエラーなしで読み込まれ、データ鮮度が表示
   expect(errors, `JSエラー: ${errors.join(" / ")}`).toHaveLength(0);
 });
 
+// 制度データを固定データに差し替える。診断結果の顔ぶれは本番の掲載(毎日の取り込み)で入れ替わり、
+// 「上限額の分かる制度が上位10件に入るか」も日によって変わる。2026-12-11 に国の制度が2件増えただけで、
+// 合計金額の欄が隠れる側の表示になり、このテストが5日続けて失敗した(サイトは作りどおり動いていた)。
+// 画面の作りを確かめるテストは固定データで行い、本番データが読めることは1本目のテストで確かめる。
+const FIXTURE = path.join(__dirname, "fixtures", "subsidies.json");
+async function useFixture(page, transform) {
+  const data = JSON.parse(fs.readFileSync(FIXTURE, "utf-8"));
+  const body = JSON.stringify(transform ? transform(data) : data);
+  await page.route("**/data/subsidies.json*", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body })
+  );
+}
+
 test("診断フロー: 入力→マッチング→結果表示→LINE登録導線", async ({ page }) => {
+  await useFixture(page);
   await page.goto(SITE);
   await waitForData(page);
 
@@ -55,6 +71,24 @@ test("診断フロー: 入力→マッチング→結果表示→LINE登録導�
   await page.locator("#match-btn").click();
   await expect(page.locator("#result-list .card.locked")).toHaveCount(0);
   await expect(page.locator("#pot-amount")).not.toContainText("●", { timeout: 5000 });
+});
+
+test("診断フロー: 上限額の分かる制度が無いときは、合計金額の代わりに案内文を出す", async ({ page }) => {
+  // 本番で 2026-12-11 から起きている状態(上位10件がすべて上限額非公表か1億円超)を固定データで再現する
+  await useFixture(page, (d) => ({ ...d, items: d.items.map((it) => ({ ...it, max_amount: 0 })) }));
+  await page.goto(SITE);
+  await waitForData(page);
+
+  await page.selectOption("#f-area", "那覇市");
+  await page.locator("#match-btn").click();
+  await expect(page.locator("#match-result")).toBeVisible({ timeout: 10000 });
+
+  await expect(page.locator("#potential")).toBeVisible();
+  await expect(page.locator(".pot-amount")).toBeHidden();
+  await expect(page.locator("#pot-meta")).toContainText("上限額を公表していないものが中心");
+  // 解禁ボタンからLINE登録へ進めること(#pot-cta の表示有無はここでは確かめない。
+  // 2026-12-16 時点、.register-btn の display 指定が hidden 属性より優先され、隠す処理が効いていない。別件で扱う)
+  await expect(page.locator("#result-list .unlock a.line-btn")).toHaveAttribute("href", /go\//);
 });
 
 test("GビズID未取得フィルタ: 申請方法バッジが出し分けられ、独自申請が優先される", async ({ page }) => {
