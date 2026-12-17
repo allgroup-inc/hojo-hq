@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-17 13:51",
+ "checked_at": "2026-12-18 00:31",
  "publish": true,
  "reasons": [],
  "previous_count": 268,
@@ -73,6 +73,10 @@
  "transient_carried": {
   "fk-kuni-kogaku-kaigo-service": {
    "since": "2026-12-14 12:01",
+   "reason": "HTTP 503"
+  },
+  "fk-kuni-kosodate-green": {
+   "since": "2026-12-18 00:31",
    "reason": "HTTP 503"
   }
  }
