@@ -45,7 +45,7 @@ def publish_guard(now=None):
     for i, v in sorted(carried.items()):
         try:
             days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d %H:%M")).days
-            parts.append(f"{i}({v.get('reason', '')}・{days}日目)")
+            parts.append(f"{i}({v.get('reason', '')}・{days}日目" + ("・締切間近のため要確認に下げた" if v.get("downgraded") else "") + ")")
         except ValueError:
             parts.append(f"{i}({v.get('reason', '')})")
     val = ("公開中" if st.get("publish") else "保留中") + f"({st.get('checked_at', '?')})"
