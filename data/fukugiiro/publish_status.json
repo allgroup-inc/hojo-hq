@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-17 13:28",
+ "checked_at": "2026-12-17 13:51",
  "publish": true,
  "reasons": [],
  "previous_count": 268,
@@ -15,10 +15,6 @@
   },
   "https://www.city.nago.okinawa.jp/kurashi/2019030800120/": {
    "since": "2026-11-29 02:16",
-   "reason": "URL到達不可(HTTP 404)"
-  },
-  "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/kijungyosei/miharai/index.html": {
-   "since": "2026-11-27 03:44",
    "reason": "URL到達不可(HTTP 404)"
   },
   "https://www.nakijin.jp/pagtop/kosodate/kyoiku_iinkai/information/5121.html": {
@@ -47,14 +43,6 @@
   },
   "https://www.town.nishihara.okinawa.jp/soshiki/9/1776.html": {
    "since": "2026-11-29 02:16",
-   "reason": "URL到達不可(HTTP 404)"
-  },
-  "https://www.town.yonabaru.okinawa.jp/site/kosodate/8978.html": {
-   "since": "2026-12-16 13:00",
-   "reason": "URL到達不可(HTTP 404)"
-  },
-  "https://www.town.yonabaru.okinawa.jp/soshiki/11/1535.html": {
-   "since": "2026-12-10 08:48",
    "reason": "URL到達不可(HTTP 404)"
   },
   "https://www.vill.higashi.okinawa.jp/soshikikarasagasu/kyoikuiinkai/gyomuannai/2/1277.html": {
