@@ -269,8 +269,11 @@ SEEDS = [
         "category": "仕事・失業", "life_events": ["失業"],
         "issuer": "厚生労働省", "area": "全国",
         "target_household": "勤務先の倒産などで賃金が支払われないまま退職した方が対象となる可能性があります",
-        "how_to_apply": "労働基準監督署",
-        "source_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/kijungyosei/miharai/index.html",
+        "how_to_apply": "最寄りの労働基準監督署(または労働者健康安全機構の未払賃金立替払相談コーナー)",
+        # 2026-12-17: 旧URL(kijungyosei/miharai/index.html)は 404。厚生労働省「未払賃金立替払制度の概要と実績」へ移っていた
+        # (2026-12-17 取得して照合: 「企業倒産により賃金が支払われないまま退職した労働者に対して、未払賃金の一部を立替払する制度」、
+        # 相談先「最寄りの労働基準監督署又は労働者健康安全機構の未払賃金立替払相談コーナー」)
+        "source_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/shinsai_rousaihoshouseido/tatekae/index.html",
         "match_tokens": ["未払賃金"],
         # 官公庁サイトのbot遮断で到達性チェックが間欠的に落ち、掲載から静かに消えた実績あり(2026-09-01 おもてなし総点検で検出)。手動確認済み扱いにする
         "assume_reachable": True,

@@ -705,7 +705,9 @@ EXTRA_SEEDS = [{'id': 'fk-naha-kodomo-iryo',
   'area': '与那原町',
   'target_household': '与那原町に住み健康保険に加入している18歳(高校生年代)までのお子さんがいる世帯が対象となる可能性があります(令和6年4月診療分〜拡充)',
   'how_to_apply': '与那原町役場 子育て支援課の窓口',
-  'source_url': 'https://www.town.yonabaru.okinawa.jp/soshiki/11/1535.html',
+  # 2026-12-17: 旧出典(soshiki/11/1535.html)は 404。同じ番号のページが子育てポータル(site/kosodate/1535.html)へ移っていた
+  # (2026-12-17 取得して照合: 「与那原町に住所を有する高校生（18歳到達後の最初の3月31日）までの子ども」・現物給付。更新日 2026-11-01)
+  'source_url': 'https://www.town.yonabaru.okinawa.jp/site/kosodate/1535.html',
   'deadline_type': '常時',
   'assume_reachable': True,
   'verified': True,
@@ -2216,7 +2218,10 @@ EXTRA_SEEDS += [
  'how_to_apply': '与那原町教育委員会 学校教育課',
  # 2026-11-26: 旧出典(soshiki/16/8978.html)は 404(収集の点検 2026-11-26 03:55)。同じ番号のページが site/kosodate/8978.html へ移っていた
  # (検索結果のタイトル「与那原町高校生等学び応援通学支援事業」・本文の要旨が掲載と一致。本文は未取得)
- 'source_url': 'https://www.town.yonabaru.okinawa.jp/site/kosodate/8978.html',
+ # 2026-12-17: こんどは site/kosodate/8978.html が 404 で、soshiki/16/8978.html が開ける(HTTP 200)状態に戻っていた。
+ # 本文を取得して照合: 「バス通学定期券購入額の半額を与那原町が補助します。（100円未満切り捨て）」、担当は学校教育課、更新日 2026-03-30。
+ # 与那原町は同じページ番号のまま組織ページと子育てポータルの間で場所を移すことがある(リンク切れの点検で 404 が出たら、もう一方の場所も見る)
+ 'source_url': 'https://www.town.yonabaru.okinawa.jp/soshiki/16/8978.html',
  'deadline_type': '年度内',
  'assume_reachable': True,
  'amount_note': 'バス通学定期券購入額の半額補助(100円未満切り捨て)と案内されています(上限等の詳細は要確認)'},
