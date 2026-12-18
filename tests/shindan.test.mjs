@@ -246,3 +246,55 @@ test("学び: 段階の無い制度は従来どおり(高校生・大学等か�
 test("学び: 子どもがいない世帯には出さない", () => {
   assert.deepEqual(names(matchSeido(EDU, { municipality: "読谷村", children: 0, childAges: [], lifeEvents: ["低所得・生活苦"] })), []);
 });
+
+// ---- 2026-12-19 診断の取りこぼし点検(E): 子育ての制度の年齢と、障がいの制度 ----
+// 議事_20261219_診断の絞り込み_子育ての年齢と障がい.md
+const { CHILD_AGE_BANDS } = require("../site/fukugiiro/shindan/logic.js");
+const ids = (rs) => rs.map((r) => r.item.id);
+
+test("年齢の表: 載っている制度はすべて制度データにあり、子育ての制度である", () => {
+  const byId = Object.fromEntries(items.map((it) => [it.id, it]));
+  for (const id of Object.keys(CHILD_AGE_BANDS)) {
+    assert.ok(byId[id], `${id} が制度データに無い`);
+    assert.equal(byId[id].category, "子育て", `${id} は子育ての制度ではない`);
+  }
+});
+
+test("高校生だけの家庭に、乳幼児向けの制度(出産・子育て応援給付金・保育の無償化)が出ない", () => {
+  const rs = ids(matchSeido(items, { municipality: "宜野湾市", children: 1, childAges: ["高校生"], lifeEvents: [] }));
+  assert.ok(!rs.includes("fk-kuni-shussan-ouen"));
+  assert.ok(!rs.includes("fk-kuni-hoiku-mushoka"));
+  assert.ok(rs.includes("fk-kuni-jidoteate"), "児童手当は高校生年代まで出る");
+});
+
+test("大学生だけの家庭に、児童手当・多良間村のこども医療費(高校生まで)が出ない", () => {
+  const rs = ids(matchSeido(items, { municipality: "多良間村", children: 1, childAges: ["大学・専門"], lifeEvents: [] }));
+  assert.ok(!rs.includes("fk-kuni-jidoteate"));
+  assert.ok(!rs.includes("fk-tarama-kodomo-iryo"));
+});
+
+test("未就学の家庭には、出産・子育て応援給付金と保育の無償化が出る", () => {
+  const rs = ids(matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["未就学"], lifeEvents: [] }));
+  assert.ok(rs.includes("fk-kuni-shussan-ouen"));
+  assert.ok(rs.includes("fk-kuni-hoiku-mushoka"));
+});
+
+test("上の子が中学生でも、妊娠・出産を選べば妊娠・出産の制度は出る", () => {
+  const rs = ids(matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["中学生"], lifeEvents: ["妊娠・出産"] }));
+  assert.ok(rs.includes("fk-kuni-shussan-ouen"));
+});
+
+test("年齢を答えていないときは、年齢で絞らない(今までどおり)", () => {
+  const rs = ids(matchSeido(items, { municipality: "那覇市", children: 1, childAges: [], lifeEvents: [] }));
+  assert.ok(rs.includes("fk-kuni-shussan-ouen"));
+});
+
+test("障がいの制度は、ほかの状況を持っていても診断に出ない(特別児童扶養手当・障害児福祉手当など)", () => {
+  for (const ages of [["未就学"], ["小学生"], ["中学生"], ["高校生"]]) {
+    for (const ev of [[], ["病気・けが"], ["入園・入学"]]) {
+      const rs = matchSeido(items, { municipality: "那覇市", children: 2, childAges: ages, lifeEvents: ev });
+      const bad = rs.filter((r) => (r.item.life_events || []).includes("障がい")).map((r) => r.item.name);
+      assert.deepEqual(bad, [], `${ages}/${ev}: ${bad}`);
+    }
+  }
+});
