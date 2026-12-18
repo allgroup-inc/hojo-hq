@@ -114,19 +114,7 @@ details.fold ol.conbini li{margin:6px 0}
 <section class="kitresume" id="kit-resume" hidden><h2 style="font-size:1.05rem;margin-top:18px">前回の続きから</h2>
 <p class="note">この端末で途中まで進めた準備シートです(記録はこの端末の中だけにあります)。</p>
 <div class="box"><ul class="kul" id="kit-resume-list"></ul></div></section>
-<section class="kitopen"><h2 style="font-size:1.05rem;margin-top:18px">いま受付中・締切がある制度</h2><div class="box"><ul class="kul"><li data-deadline="2026-12-18"><a href="fk-ken-shigaku-kyufukin-shitoritsu/">沖縄県 私立奨学給付金</a><span class="note dlnote"> 締切 2026年12月18日(最新は公式ページでご確認ください)</span></li></ul></div></section><script>
-(function(){
-  var sec = document.querySelector(".kitopen"); if (!sec) return;
-  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10), left = 0;
-  Array.prototype.forEach.call(sec.querySelectorAll("li[data-deadline]"), function(li){
-    var dl = li.getAttribute("data-deadline");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dl) || dl >= today) { left++; return; }
-    var n = li.querySelector(".dlnote"), m = dl.split("-");
-    if (n) n.textContent = " 締切(" + (+m[0]) + "年" + (+m[1]) + "月" + (+m[2]) + "日)を過ぎています。受付は終了した可能性があります。公式ページでご確認ください";
-  });
-  var h = sec.querySelector("h2"); if (h && !left) h.textContent = "締切がある制度";
-})();
-</script>
+
 <section class='kitgroup'><h2 style='font-size:1.1rem;margin-top:20px'>全国の制度(55件)</h2><p class='note'>お住まいがどこでも対象になる可能性があります</p><div class='box'><ul class='kul'><li><a href="fk-kuni-jidoteate/">児童手当&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
 <li><a href="fk-kuni-jidofuyoteate/">児童扶養手当&nbsp;<span class="status">要確認</span></a></li>
 <li><a href="fk-kuni-shussan-ichijikin/">出産育児一時金&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
@@ -182,9 +170,8 @@ details.fold ol.conbini li{margin:6px 0}
 <li><a href="fk-kuni-shogaisha-kojo/">障害者控除(所得税・住民税)&nbsp;<span class="status">要確認</span></a></li>
 <li><a href="fk-kuni-yuryodoro-shogai-waribiki/">有料道路の障害者割引&nbsp;<span class="status">要確認</span></a></li>
 <li><a href="fk-kuni-kogaku-kaigo-service/">高額介護サービス費&nbsp;<span class="status">要確認</span></a></li></ul></div></section>
-<section class='kitgroup'><h2 style='font-size:1.1rem;margin-top:20px'>沖縄県の制度(22件)</h2><p class='note'>沖縄県にお住まいの方向けです</p><div class='box'><ul class='kul'><li><a href="fk-ken-boshi-fushi-kafu-shikin/">母子父子寡婦福祉資金貸付金&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
+<section class='kitgroup'><h2 style='font-size:1.1rem;margin-top:20px'>沖縄県の制度(21件)</h2><p class='note'>沖縄県にお住まいの方向けです</p><div class='box'><ul class='kul'><li><a href="fk-ken-boshi-fushi-kafu-shikin/">母子父子寡婦福祉資金貸付金&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
 <li><a href="fk-ken-hitorioya-jutaku-shikin/">沖縄県ひとり親家庭住宅支援資金貸付&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
-<li><a href="fk-ken-shigaku-kyufukin-shitoritsu/">沖縄県 私立奨学給付金&nbsp;<span class="status">要確認</span></a></li>
 <li><a href="fk-ken-kenei-jutaku/">沖縄県営住宅&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
 <li><a href="fk-ken-senshiniryo-funin/">沖縄県 先進医療不妊治療費助成事業&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
 <li><a href="fk-ken-fuiku-kensa/">沖縄県 不育症検査費用助成事業&nbsp;<span class="status ok" title="公式と照合済み">✓</span></a></li>
@@ -449,7 +436,7 @@ details.fold ol.conbini li{margin:6px 0}
 })();
 </script>
 <p class="note" style="margin-top:18px;text-align:center">もう受け取れた制度はありますか? <a href="../houkoku/" onclick="if(window.fgTrack)fgTrack('jukyu_report_link_kit',{pos:'index'})">受け取れたことを教えてください(匿名・任意)</a><br>制度名とおおよその金額だけで大丈夫です。お名前や口座番号はうかがいません。</p>
-<div class="disclaimer">最終更新: 2026-12-18 17:46(毎日自動更新)/ もらいわすれ堂(運営: 株式会社フクギイロ)</div>
+<div class="disclaimer">最終更新: 2026-12-19 00:30(毎日自動更新)/ もらいわすれ堂(運営: 株式会社フクギイロ)</div>
 <p style="margin-top:16px" class="footlinks"><a href="../index.html">もらいわすれ堂 トップ</a></p>
 <p style="margin-top:4px"><a class="iglink" href="https://www.instagram.com/moradou.okinawa/" target="_blank" rel="noopener" onclick="if(window.fgTrack)fgTrack('ig_click')">Instagramで最新情報を見る ›</a></p>
 

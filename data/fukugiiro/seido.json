@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-18 17:46",
- "count": 269,
+ "updated_at": "2026-12-19 00:30",
+ "count": 268,
  "items": [
   {
    "id": "fk-kuni-jidoteate",
@@ -22,7 +22,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: こども家庭庁ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-jidofuyoteate",
@@ -45,7 +45,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: こども家庭庁ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "公的年金(遺族年金・障害年金など)を受け取れる場合は、手当額が調整される(全部または一部が支給されない)場合があります。窓口でご確認ください(要確認)"
@@ -71,7 +71,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-ikuji-kyufu",
@@ -95,7 +95,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: 厚生労働省・ハローワークウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-jukyo-kakuho",
@@ -119,7 +119,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "生活保護(住宅扶助)を受けている場合は対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -145,7 +145,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shugaku-shien",
@@ -167,7 +167,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 文部科学省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "大学・専門"
    ],
@@ -200,7 +200,7 @@
    "verified_by": "kensho(突合レポート○・match_tokens修正後)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: こども家庭庁ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shugakushienkin-koko",
@@ -223,7 +223,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 文部科学省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "高校生"
    ]
@@ -250,7 +250,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 文部科学省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "高校生"
    ]
@@ -277,7 +277,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: 厚生労働省・ハローワークウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-seikatsu-konkyu",
@@ -303,7 +303,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kyoiku-kunren",
@@ -325,7 +325,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-22",
    "status": "検証済み",
    "notes": "出典: 厚生労働省・ハローワークウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-hoiku-mushoka",
@@ -351,7 +351,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: こども家庭庁ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-tokubetsu-jifute",
@@ -377,7 +377,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "公的年金(遺族年金・障害年金など)を受け取れる場合は、手当額が調整される(全部または一部が支給されない)場合があります。窓口でご確認ください(要確認)"
@@ -407,7 +407,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-tokubetsu-shogaisha",
@@ -432,7 +432,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-jiritsushien-iryo",
@@ -458,7 +458,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -487,7 +487,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省・ハローワークウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kaigokyugyo-kyufu",
@@ -513,7 +513,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省・ハローワークウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-rousai",
@@ -538,7 +538,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-miharai-chingin",
@@ -564,7 +564,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-seikatsu-hogo",
@@ -589,7 +589,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-nenkin-kyufukin",
@@ -614,7 +614,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-saigai-choui",
@@ -639,7 +639,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shugaku-enjo",
@@ -665,7 +665,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 文部科学省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -700,7 +700,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 文部科学省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生",
@@ -731,7 +731,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 国土交通省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kosodate-green",
@@ -757,7 +757,7 @@
    "verified_by": "kensho(突合レポート○)+小柳さん進行承認 2026-07-23",
    "status": "検証済み",
    "notes": "出典: 国土交通省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-boshi-fushi-kafu-shikin",
@@ -784,7 +784,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-hitorioya-jutaku-shikin",
@@ -811,38 +811,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
-  },
-  {
-   "id": "fk-ken-shigaku-kyufukin-shitoritsu",
-   "name": "沖縄県 私立奨学給付金",
-   "category": "教育",
-   "life_events": [
-    "入園・入学",
-    "低所得・生活苦"
-   ],
-   "issuer": "沖縄県",
-   "area": "沖縄県",
-   "target_household": "沖縄県内に住所がある保護者等で、秋入学などで私立高等学校等に在学するお子さんがいる世帯が対象となる可能性があります(11月1日基準日の回。令和8年度から住民税非課税世帯に加え、年収目安490万円未満の世帯まで拡充と案内されています。7月1日基準日の申請を忘れた場合の申請はできません)",
-   "how_to_apply": "原則として電子申請(やむを得ない場合は紙申請。担当: 沖縄県 総務部 総務私学課)",
-   "amount_note": "返還不要。給付額は世帯の所得区分・学校種別により異なります(要確認)",
-   "deadline": "2026-12-18",
-   "deadline_type": "期限あり",
-   "source_url": "https://www.pref.okinawa.jp/kyoiku/gakko/1023180/1018620/1041753.html",
-   "match_tokens": [
-    "私立",
-    "奨学のための給付金",
-    "高等学校"
-   ],
-   "verified": false,
-   "verified_at": null,
-   "verified_by": null,
-   "status": "要確認",
-   "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
-   "school_stages": [
-    "高校生"
-   ]
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-kenei-jutaku",
@@ -868,7 +837,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-senshiniryo-funin",
@@ -894,7 +863,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-fuiku-kensa",
@@ -920,7 +889,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-kodomo-iryohi",
@@ -946,7 +915,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -978,7 +947,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -1009,7 +978,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -1039,7 +1008,7 @@
    "verified_by": "小柳(公式ページ照合)",
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-kodomo-iryo",
@@ -1063,7 +1032,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -1092,7 +1061,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1124,7 +1093,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -1152,7 +1121,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -1181,7 +1150,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1213,7 +1182,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -1241,7 +1210,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -1270,7 +1239,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1307,7 +1276,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-uruma-sango-care",
@@ -1331,7 +1300,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -1359,7 +1328,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -1388,7 +1357,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1424,7 +1393,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1452,7 +1421,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -1485,7 +1454,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ginowan-kyushoku",
@@ -1510,7 +1479,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1547,7 +1516,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 豊見城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tomigusuku-kodomo-iryo-2",
@@ -1576,7 +1545,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 豊見城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-haebaru-kodomo-iryo",
@@ -1605,9 +1574,9 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 南風原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -1638,9 +1607,9 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 南風原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -1671,7 +1640,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 宮古島市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-miyakojima-sango-care",
@@ -1695,7 +1664,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 宮古島市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -1728,7 +1697,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 石垣市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ishigaki-shugaku-enjo",
@@ -1753,7 +1722,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 石垣市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1786,7 +1755,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 石垣市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -1819,7 +1788,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 名護市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-nago-famisapo",
@@ -1844,9 +1813,9 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 名護市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -1872,7 +1841,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: こども家庭庁ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "国の出産・子育て応援給付金(妊婦のための支援給付)に基づく支給のため、転入前の市町村などで既に受け取った分と重ねては受けられない場合があります。窓口でご確認ください(要確認)"
@@ -1907,7 +1876,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 内閣府ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-hello-training",
@@ -1935,7 +1904,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-josei-sodan",
@@ -1958,7 +1927,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kokuho-genmen",
@@ -1986,7 +1955,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -2013,7 +1982,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kashitsuke",
@@ -2037,7 +2006,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kokunen-menjo",
@@ -2061,7 +2030,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 日本年金機構ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-boshi-jiritsu-kyufu",
@@ -2089,7 +2058,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: こども家庭庁ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "求職者支援制度(職業訓練受講給付金)や雇用保険の教育訓練給付との併給には条件がある場合があります。窓口でご確認ください(要確認)"
@@ -2118,7 +2087,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "高校生"
    ]
@@ -2146,7 +2115,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -2178,9 +2147,9 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 糸満市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -2207,7 +2176,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 糸満市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -2239,7 +2208,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 南城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -2267,7 +2236,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 南城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -2295,7 +2264,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 八重瀬町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -2327,7 +2296,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 八重瀬町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -2356,7 +2325,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 八重瀬町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -2388,13 +2357,13 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 西原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
    },
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -2425,7 +2394,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 西原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-yonabaru-kodomo-iryo",
@@ -2449,7 +2418,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 与那原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -2477,7 +2446,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 与那原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -2509,7 +2478,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 読谷村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-yomitan-kyushoku",
@@ -2534,7 +2503,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 読谷村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -2571,7 +2540,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 読谷村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-chatan-kodomo-iryo",
@@ -2599,7 +2568,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 北谷町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-chatan-boshi-iryo",
@@ -2628,7 +2597,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 北谷町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kadena-kodomo-iryo",
@@ -2656,7 +2625,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 嘉手納町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kadena-kyushoku",
@@ -2681,7 +2650,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 嘉手納町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "未就学",
     "小学生",
@@ -2718,7 +2687,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 北中城村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kitanakagusuku-kyushoku",
@@ -2747,7 +2716,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 北中城村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -2776,7 +2745,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 北中城村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -2808,13 +2777,13 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 中城村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
    },
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -2845,9 +2814,9 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 中城村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -2877,7 +2846,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 国頭村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-higashi-kodomo-iryo",
@@ -2901,7 +2870,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -2929,7 +2898,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 大宜味村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -2961,13 +2930,13 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 大宜味村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
    ],
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -2993,7 +2962,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 今帰仁村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -3025,13 +2994,13 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 今帰仁村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
    ],
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -3057,13 +3026,13 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 本部町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
    },
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -3089,7 +3058,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 本部町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -3121,7 +3090,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 恩納村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-onna-shugaku-enjo",
@@ -3149,7 +3118,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 恩納村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -3177,13 +3146,13 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 久米島町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
    },
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -3212,9 +3181,9 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 久米島町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -3244,7 +3213,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 竹富町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-taketomi-kodomo-iryo",
@@ -3268,7 +3237,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 竹富町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -3299,7 +3268,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 与那国町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": []
   },
   {
@@ -3324,7 +3293,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 伊江村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -3352,7 +3321,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 金武町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -3380,7 +3349,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 宜野座村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "未就学",
     "小学生",
@@ -3413,7 +3382,7 @@
    "deadline": null,
    "status": "検証済み",
    "notes": "出典: 宜野座村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -3440,7 +3409,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 南大東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-minamidaito-kodomo-iryo",
@@ -3468,7 +3437,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 南大東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kitadaito-shussan-iwai",
@@ -3491,7 +3460,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 北大東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kitadaito-tosen-hojo",
@@ -3515,7 +3484,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 北大東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kitadaito-kodomo-iryo",
@@ -3543,7 +3512,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 北大東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kitadaito-ninpu-tokohi",
@@ -3566,7 +3535,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 北大東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-iheya-kodomo-iryo",
@@ -3594,7 +3563,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊平屋村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-iheya-tsuinhi-shien",
@@ -3618,9 +3587,9 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊平屋村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -3646,7 +3615,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊平屋村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "高校生"
    ],
@@ -3655,7 +3624,7 @@
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
    },
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -3685,7 +3654,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊是名村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-izena-shussan-iwai",
@@ -3708,7 +3677,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊是名村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-izena-tsuinhi-shien",
@@ -3732,7 +3701,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊是名村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tarama-shussei-iwai",
@@ -3755,7 +3724,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 多良間村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tarama-jutaku-shorei",
@@ -3778,7 +3747,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 多良間村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tarama-kodomo-iryo",
@@ -3806,7 +3775,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 多良間村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tokashiki-nyuyoji-iryo",
@@ -3834,7 +3803,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 渡嘉敷村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tokashiki-sango-care",
@@ -3858,7 +3827,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 渡嘉敷村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "利用回数・自己負担は市町村ごとに異なり、転入・里帰り時は利用先の市町村での手続きが必要な場合があります。窓口でご確認ください(要確認)"
@@ -3891,7 +3860,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 渡嘉敷村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-zamami-shussan-josei",
@@ -3914,7 +3883,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 座間味村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-zamami-kodomo-iryo",
@@ -3942,7 +3911,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 座間味村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-zamami-hoikuryo-keigen",
@@ -3966,7 +3935,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 座間味村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -3994,7 +3963,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 座間味村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-aguni-tsuinhi-josei",
@@ -4018,7 +3987,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 粟国村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-aguni-kokosei-shugaku",
@@ -4042,7 +4011,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 粟国村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "高校生"
    ]
@@ -4074,7 +4043,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 粟国村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shobyo-teate",
@@ -4100,7 +4069,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 全国健康保険協会ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shussan-teate",
@@ -4126,7 +4095,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 全国健康保険協会ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-maisoryo",
@@ -4148,7 +4117,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 全国健康保険協会ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kogaku-iryo-kaigo-gassan",
@@ -4178,7 +4147,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 各医療保険者ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kaigo-jutaku-kaishu",
@@ -4203,7 +4172,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 市区町村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shoni-mansei",
@@ -4229,7 +4198,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 都道府県・指定都市・中核市等ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -4263,7 +4232,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 全国健康保険協会ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-iryohi-kojo",
@@ -4290,7 +4259,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 国ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-koki-korei-hokenryo-keigen",
@@ -4320,7 +4289,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 都道府県の後期高齢者医療広域連合・市区町村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kunigami-nyugaku-iwaikin",
@@ -4344,7 +4313,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 国頭村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-higashi-kyushoku-josei",
@@ -4372,13 +4341,13 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
    ],
    "source_unavailable": {
-    "since": "2026-12-18 17:46",
+    "since": "2026-12-19 00:30",
     "reason": "公式ページが見つかりません(HTTP 404)"
    }
   },
@@ -4403,7 +4372,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-higashi-influenza-josei",
@@ -4427,7 +4396,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 東村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ie-kosodate-shienkin",
@@ -4451,7 +4420,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊江村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kin-shugaku-enjo",
@@ -4476,7 +4445,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 金武町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -4512,7 +4481,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 与那国町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-yonaguni-haken-hojo",
@@ -4535,7 +4504,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 与那国町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -4567,7 +4536,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 与那国町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "高校生"
    ]
@@ -4593,7 +4562,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 国頭村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kunigami-kekkon-iwaikin",
@@ -4616,7 +4585,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 国頭村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-iejima-gakushi-taiyo",
@@ -4639,7 +4608,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 伊江村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "大学・専門"
    ]
@@ -4671,7 +4640,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 金武町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tonaki-kodomo-iryo",
@@ -4695,7 +4664,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 渡名喜村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -4722,7 +4691,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 渡名喜村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tonaki-ninpu-senpaku",
@@ -4745,7 +4714,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 渡名喜村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-kokuho-genmen",
@@ -4775,7 +4744,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-okinawashi-hoikuryo",
@@ -4800,7 +4769,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -4828,7 +4797,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-nago-horitsu-sodan",
@@ -4851,7 +4820,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 名護市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-shimin-sodan",
@@ -4874,7 +4843,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-nhk-menjo",
@@ -4902,7 +4871,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: NHKウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-hosougu",
@@ -4925,7 +4894,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-nichijo-yougu",
@@ -4953,7 +4922,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 厚生労働省ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-hochouki",
@@ -4978,7 +4947,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "身体障害者手帳をお持ちの方は、障害者総合支援法の補装具費支給が優先となりこの助成の対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -5007,7 +4976,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "身体障害者手帳をお持ちの方は、障害者総合支援法の補装具費支給が優先となりこの助成の対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -5036,7 +5005,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 豊見城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "身体障害者手帳をお持ちの方は、障害者総合支援法の補装具費支給が優先となりこの助成の対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -5065,7 +5034,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 西原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "身体障害者手帳をお持ちの方は、障害者総合支援法の補装具費支給が優先となりこの助成の対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -5093,7 +5062,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -5121,7 +5090,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-okinawashi-reform",
@@ -5144,7 +5113,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-uruma-jokaso",
@@ -5167,7 +5136,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-itoman-gesuido",
@@ -5190,7 +5159,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 糸満市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-miyakojima-gesuido",
@@ -5213,7 +5182,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宮古島市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-goodjob-center",
@@ -5238,7 +5207,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-career-center",
@@ -5262,7 +5231,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-shokuno-kunren",
@@ -5293,7 +5262,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-hitorioya-ginou",
@@ -5318,7 +5287,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-hitorioya-challenge",
@@ -5344,7 +5313,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-uruma-jukenryo",
@@ -5367,7 +5336,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-uruma-kaigo-iroukin",
@@ -5391,7 +5360,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -5419,7 +5388,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 糸満市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -5447,7 +5416,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宮古島市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -5475,7 +5444,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -5503,7 +5472,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -5534,7 +5503,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ginowan-saigai-mimai",
@@ -5557,7 +5526,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "stackable",
     "note": "国の災害弔慰金・被災者生活再建支援金とは別の制度で、一緒に受けられる場合があります。併用の可否は窓口でご確認ください(要確認)"
@@ -5584,7 +5553,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 豊見城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "stackable",
     "note": "国の災害弔慰金・被災者生活再建支援金とは別の制度で、一緒に受けられる場合があります。併用の可否は窓口でご確認ください(要確認)"
@@ -5611,7 +5580,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 北谷町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "stackable",
     "note": "国の災害弔慰金・被災者生活再建支援金とは別の制度で、一緒に受けられる場合があります。併用の可否は窓口でご確認ください(要確認)"
@@ -5640,7 +5609,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 日本年金機構ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-okinawashi-block-bei",
@@ -5664,7 +5633,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-haebaru-shugaku-enjo",
@@ -5689,7 +5658,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 南風原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -5721,7 +5690,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 与那原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "高校生"
    ]
@@ -5749,7 +5718,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 与那原町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生",
@@ -5778,7 +5747,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 嘉手納町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "身体障害者手帳をお持ちの方は、障害者総合支援法の補装具費支給が優先となりこの助成の対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -5806,7 +5775,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 中城村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "国の出産・子育て応援給付金(妊婦のための支援給付)に基づく支給のため、転入前の市町村などで既に受け取った分と重ねては受けられない場合があります。窓口でご確認ください(要確認)"
@@ -5833,7 +5802,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 中城村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-nanjo-shussan-ouen",
@@ -5857,7 +5826,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 南城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "国の出産・子育て応援給付金(妊婦のための支援給付)に基づく支給のため、転入前の市町村などで既に受け取った分と重ねては受けられない場合があります。窓口でご確認ください(要確認)"
@@ -5886,7 +5855,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 本部町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "school_stages": [
     "小学生",
     "中学生"
@@ -5918,7 +5887,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 今帰仁村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "国の出産・子育て応援給付金(妊婦のための支援給付)に基づく支給のため、転入前の市町村などで既に受け取った分と重ねては受けられない場合があります。窓口でご確認ください(要確認)"
@@ -5946,7 +5915,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 恩納村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "国の出産・子育て応援給付金(妊婦のための支援給付)に基づく支給のため、転入前の市町村などで既に受け取った分と重ねては受けられない場合があります。窓口でご確認ください(要確認)"
@@ -5974,7 +5943,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 久米島町ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-okinawashi-kokuho-genmen",
@@ -5999,7 +5968,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6028,7 +5997,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6056,7 +6025,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6085,7 +6054,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 糸満市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6114,7 +6083,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6141,7 +6110,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6169,7 +6138,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-kouto-shokugyo-kunren",
@@ -6194,7 +6163,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "求職者支援制度(職業訓練受講給付金)や雇用保険の教育訓練給付との併給には条件がある場合があります。窓口でご確認ください(要確認)"
@@ -6226,7 +6195,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-judo-iryo",
@@ -6250,7 +6219,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -6278,7 +6247,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -6306,7 +6275,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -6334,7 +6303,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -6362,7 +6331,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -6390,7 +6359,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "身体障害者手帳をお持ちの方は、障害者総合支援法の補装具費支給が優先となりこの助成の対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -6418,7 +6387,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "身体障害者手帳をお持ちの方は、障害者総合支援法の補装具費支給が優先となりこの助成の対象外となる場合があります。窓口でご確認ください(要確認)"
@@ -6446,7 +6415,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 大宜味村ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-urasoe-taishin-genzei",
@@ -6469,7 +6438,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-okinawashi-kaigo-hokenryo-genmen",
@@ -6494,7 +6463,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6522,7 +6491,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6550,7 +6519,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-urasoe-jiritsu-sodan",
@@ -6574,7 +6543,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-kouto-shokugyo-kunren",
@@ -6599,7 +6568,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "求職者支援制度(職業訓練受講給付金)や雇用保険の教育訓練給付との併給には条件がある場合があります。窓口でご確認ください(要確認)"
@@ -6628,7 +6597,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6657,7 +6626,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 豊見城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -6685,7 +6654,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-uruma-jiritsu-sodan",
@@ -6709,7 +6678,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: うるま市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-tomigusuku-jiritsu-sodan",
@@ -6733,7 +6702,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 豊見城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-nago-jiritsu-sodan",
@@ -6757,7 +6726,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 名護市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-miyakojima-jiritsu-sodan",
@@ -6781,7 +6750,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宮古島市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ishigaki-jiritsu-sodan",
@@ -6805,7 +6774,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 石垣市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-nanjo-jiritsu-sodan",
@@ -6829,7 +6798,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 南城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-nanjo-kaigo-yohin",
@@ -6853,7 +6822,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 南城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -6881,7 +6850,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "介護保険サービスの利用状況(利用していないこと等)が要件となる場合があります。窓口でご確認ください(要確認)"
@@ -6908,7 +6877,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 石垣市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-boshi-iryo",
@@ -6932,7 +6901,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -6960,7 +6929,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -6988,7 +6957,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 浦添市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -7016,7 +6985,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 宜野湾市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -7044,7 +7013,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 糸満市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -7072,7 +7041,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 豊見城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -7100,7 +7069,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 名護市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -7128,7 +7097,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 石垣市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -7156,7 +7125,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 南城市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "同じ医療費を複数の助成で二重には受けられません。こども医療費・ひとり親家庭等医療費・重度障がい者医療費など対象が重なる場合の優先順位は、窓口でご確認ください(要確認)"
@@ -7184,7 +7153,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 糸満市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shogai-nenkin",
@@ -7209,7 +7178,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 国ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-shintai-shogaisha-techo",
@@ -7235,7 +7204,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-shogaisha-kojo",
@@ -7261,7 +7230,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 国ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-jidoshazei-shogai-genmen",
@@ -7287,7 +7256,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46",
+   "fetched_at": "2026-12-19 00:30",
    "combine": {
     "type": "adjust",
     "note": "複数の減免・軽減制度に同時に該当する場合、適用の順序や重複の可否が定められている場合があります。窓口でご確認ください(要確認)"
@@ -7316,7 +7285,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 国ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-ken-shinshin-shogaisha-fuyo-kyosai",
@@ -7342,7 +7311,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 沖縄県ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-unten-jidosha-kaizo",
@@ -7368,7 +7337,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-naha-jutaku-kaizo-shogai",
@@ -7394,7 +7363,7 @@
    "verified_by": null,
    "status": "要確認",
    "notes": "出典: 那覇市ウェブサイト",
-   "fetched_at": "2026-12-18 17:46"
+   "fetched_at": "2026-12-19 00:30"
   },
   {
    "id": "fk-kuni-kogaku-kaigo-service",
