@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-18 09:04",
+ "checked_at": "2026-12-18 17:46",
  "publish": true,
  "reasons": [],
  "previous_count": 268,
- "new_count": 268,
+ "new_count": 269,
  "failed": [],
  "unexplained_lost": [],
  "legit_removed": [],
@@ -73,10 +73,6 @@
  "transient_carried": {
   "fk-kuni-kogaku-kaigo-service": {
    "since": "2026-12-14 12:01",
-   "reason": "HTTP 503"
-  },
-  "fk-kuni-kosodate-green": {
-   "since": "2026-12-18 00:31",
    "reason": "HTTP 503"
   }
  }
