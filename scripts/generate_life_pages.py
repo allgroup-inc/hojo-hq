@@ -64,13 +64,33 @@ EXTRA_MATCH = {
 # 上から順に、最初に当てはまったまとまりに入れる
 SHOGAI_GROUPS = [
     ("将来への備え", "保護者が亡くなったあとの年金など", re.compile(r"共済")),
-    ("手帳と、手帳で使える割引・減免", "まずは障害者手帳の申請から。多くの割引・減免は手帳が必要です",
+    ("手帳と、手帳で使える割引・減免", "障害者手帳があると使える割引・減免が多くあります。手帳がまだの方は、手帳の申請から",
      re.compile(r"手帳|控除|減免|割引|免除")),
     ("日常生活の道具・手助け", "車いす・補聴器などの道具、住まいや車の改造", re.compile(r"補装具|用具|改造|運転免許")),
     ("お金を受け取る(手当・年金)", "申請しないと受け取れないものが多い手当・年金", re.compile(r"手当|年金|給付金")),
     ("医療費の負担を軽くする", "通院・入院の自己負担を軽くする制度", re.compile(r"医療|通院")),
     ("お子さんのこと", "学校・補聴器など", re.compile(r"児|特別支援")),
 ]
+
+# 表示の順(上の SHOGAI_GROUPS は「振り分けの順」。扶養共済を年金に入れないため共済を先に見るなど、
+# 振り分けの都合で決まっている)。利用者には、今の暮らしに直接かかわるものから見せ、将来への備えを最後に置く
+# (2026-12-19 ChatGPT統合レビュー㉒ §4 の案。利用者の行動を実測した順ではない)
+SHOGAI_DISPLAY_ORDER = [
+    "日常生活の道具・手助け",
+    "お金を受け取る(手当・年金)",
+    "医療費の負担を軽くする",
+    "手帳と、手帳で使える割引・減免",
+    "お子さんのこと",
+    "将来への備え",
+]
+
+# 「障害者手帳が必要です」と添える制度。掲載の文を人が読み、手帳が条件(ほかの道が書かれていない)と
+# 確かめたものだけを名指しで載せる。文に「手帳」の語があるだけでは付けない
+# (2026-12-19: 補装具〈難病でも可〉・障害者控除〈申請中でも可〉・NHK受信料の免除〈公的扶助の世帯も可〉に
+#  誤って付いていた。議事_20261219_障がいページの手帳の表示と並び順.md)
+TECHO_REQUIRED = {
+    "fk-kuni-yuryodoro-shogai-waribiki",  # 有料道路の障害者割引: 身体障害者手帳・療育手帳の登録が条件
+}
 
 STYLE = """
 h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:600;word-break:auto-phrase;overflow-wrap:anywhere}
@@ -275,10 +295,8 @@ def card_html(it, extra=""):
 
 
 def needs_techo(it):
-    """障害者手帳が要る(と掲載の文に書いてある)制度か。手帳そのものの制度は除く。"""
-    if "手帳" in it["name"]:
-        return False
-    return "手帳" in (it.get("target_household", "") + it.get("how_to_apply", "") + it.get("amount_note", ""))
+    """「障害者手帳が必要です」と添えてよい制度か。人が確かめて TECHO_REQUIRED に名指しした制度だけ。"""
+    return it["id"] in TECHO_REQUIRED
 
 
 def shogai_groups(cards):
@@ -297,6 +315,9 @@ def shogai_groups(cards):
     # 手帳の制度そのものを、手帳のまとまりの先頭に
     for label, _hint, group in out:
         group.sort(key=lambda x: 0 if "手帳" in x["name"] else 1)
+    # 振り分けが済んだら、利用者向けの表示の順に並べ替える(「そのほか」は最後)
+    rank = {label: i for i, label in enumerate(SHOGAI_DISPLAY_ORDER)}
+    out.sort(key=lambda g: rank.get(g[0], len(rank)))
     return [g for g in out if g[2]]
 
 
