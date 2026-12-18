@@ -1,12 +1,17 @@
 {
- "checked_at": "2026-12-18 17:46",
+ "checked_at": "2026-12-19 00:30",
  "publish": true,
  "reasons": [],
- "previous_count": 268,
- "new_count": 269,
+ "previous_count": 269,
+ "new_count": 268,
  "failed": [],
  "unexplained_lost": [],
- "legit_removed": [],
+ "legit_removed": [
+  {
+   "id": "fk-ken-shigaku-kyufukin-shitoritsu",
+   "evidence": "締切終了(deadline 2026-12-18)"
+  }
+ ],
  "required_missing": [],
  "assumed_dead": {
   "https://www.city.itoman.lg.jp/soshiki/16/1019.html": {
