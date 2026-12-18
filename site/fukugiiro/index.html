@@ -159,6 +159,12 @@ strong{font-weight:700}
   font-weight:700;box-shadow:var(--shadow-sm);transition:transform .15s ease,border-color .15s ease}
 .navcard:hover{transform:translateY(-2px);border-color:var(--coral)}
 .navcard span{font-size:.78rem;color:var(--muted);font-weight:400;margin-top:5px;line-height:1.5}
+.tiles-q{text-align:center;font-weight:700;margin:24px 0 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:0 auto}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{display:flex;align-items:center;gap:8px;padding:14px 12px;min-height:52px;background:#fff;border:1.5px solid #f0d9cc;border-radius:14px;text-decoration:none;color:var(--coral-deep);font-weight:700;font-size:.95rem;line-height:1.35}
+.tile:hover{border-color:var(--coral)}
+.tile span{font-size:1.3rem;flex:none}
 /* cards (制度) */
 .cards{display:grid;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;
@@ -481,10 +487,18 @@ footer .fwrap p{margin-bottom:6px}
       <li><strong>受け取りの確認までフォロー</strong><br>締切の約1か月前からお知らせ。<br>「受け取れた」までを一緒に見届けます。</li>
     </ol>
     <p class="note note--long" style="margin-top:14px">※ 申請手続きの代行は行いません。専門家のサポートが必要な場合は、提携する専門家(社会保険労務士・行政書士など)におつなぎします。</p>
-    <div class="navcards" style="margin-top:22px">
+    <p class="tiles-q">どんなことでお困りですか?</p>
+    <nav class="tiles" aria-label="分野からさがす">
+      <a class="tile" href="life/kosodate/"><span aria-hidden="true">👶</span>子育て・出産</a>
+      <a class="tile" href="life/manabi/" onclick="if(window.fgTrack)fgTrack('manabi_entry_click',{pos:'tile'})"><span aria-hidden="true">🎒</span>学び・進学</a>
+      <a class="tile" href="life/seikatsu/"><span aria-hidden="true">🏠</span>暮らし・家計</a>
+      <a class="tile" href="life/iryo/"><span aria-hidden="true">🏥</span>医療・健康</a>
+      <a class="tile" href="life/shogai/"><span aria-hidden="true">🤝</span>障がい・手助け</a>
+      <a class="tile" href="life/kaigo/"><span aria-hidden="true">👵</span>介護・高齢者</a>
+    </nav>
+    <p class="note" style="text-align:center;margin-top:10px"><a href="life/">失業・住まい・入学など、ほかの状況から見る ›</a></p>
+    <div class="navcards" style="margin-top:14px">
       <a class="navcard" href="area/">市町村でさがす ›<span>お住まいの街のまとめ</span></a>
-      <a class="navcard" href="life/">状況からさがす ›<span>出産・子育て・医療費・失業など</span></a>
-      <a class="navcard" href="life/manabi/" onclick="if(window.fgTrack)fgTrack('manabi_entry_click',{pos:'navcard'})">子どもの学び・進学 ›<span>小・中学生/高校生/大学・専門学校</span></a>
       <a class="navcard" href="kit/">申請準備シート ›<span>持ち物リスト・印刷して窓口へ</span></a>
       <a class="navcard" href="https://allgroup-inc.github.io/hojo-hq/go/fg-top/" target="_blank" rel="noopener" style="grid-column:1/-1" onclick="if(window.fgTrack)fgTrack('line_add_click',{pos:'navcard'})">LINEで受け取る ›<span>締切の約1か月前からお知らせ(無料)</span></a>
     </div>
