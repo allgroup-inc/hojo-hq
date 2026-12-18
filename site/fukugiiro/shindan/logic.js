@@ -69,9 +69,14 @@
           lifeEvents.indexOf("妊娠・出産") >= 0;
         if (!pregnancy) continue;
       }
-      // 教育カテゴリは高校生・大学等の年齢帯か、入学イベントがあるとき
+      // 教育カテゴリは、制度の学校段階(school_stages)とお子さんの年齢が合うか、入学イベントがあるとき。
+      // 段階が無い制度(古いデータ・段階を決められない制度)は従来どおり高校生・大学等の年齢帯で判定する
+      // (2026-12-18: 小・中学生の家庭に就学援助や無料塾が出ていなかった。議事_20261218_子どもの学びの入口と診断.md)
       if (it.category === "教育") {
-        var ageHit = childAges.some(function (ag) { return SCHOOL_AGES.indexOf(ag) >= 0; });
+        var stages = it.school_stages;
+        var ageHit = childAges.some(function (ag) {
+          return (stages && stages.length) ? stages.indexOf(ag) >= 0 : SCHOOL_AGES.indexOf(ag) >= 0;
+        });
         var nyugaku = lifeEvents.indexOf("入園・入学") >= 0;
         if (!ageHit && !nyugaku) continue;
       }
