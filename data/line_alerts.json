@@ -1,27 +1,17 @@
 {
- "generated_at": "2026-12-18 20:55",
+ "generated_at": "2026-12-19 02:18",
  "alert_window": [
   7,
   29
  ],
- "soon_closed_count": 4,
- "count": 5,
+ "soon_closed_count": 5,
+ "count": 4,
  "items": [
-  {
-   "id": "a0WJ200000CDderMAD",
-   "name": "令和8年度SDS電子化補助金",
-   "deadline": "2026-12-25",
-   "days_left": 7,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 1000000,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDderMAD",
-   "tag": "nationwide"
-  },
   {
    "id": "a0WJ200000CDVkeMAH",
    "name": "【経済産業省】ものづくり・商業・サービス生産性向上促進補助金（20次締切）",
    "deadline": "2026-12-28",
-   "days_left": 10,
+   "days_left": 9,
    "tier": "まもなく締切(7〜14日)",
    "max_amount": 35000000,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDVkeMAH",
@@ -31,7 +21,7 @@
    "id": "a0WJ200000CDHQZMA5",
    "name": "在宅人工呼吸器使用難病患者非常用電源設備整備事業補助金",
    "deadline": "2026-12-28",
-   "days_left": 10,
+   "days_left": 9,
    "tier": "まもなく締切(7〜14日)",
    "max_amount": 0,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDHQZMA5",
@@ -41,7 +31,7 @@
    "id": "a0WJ200000CDZ2OMAX",
    "name": "令和8年度　建築GX・DX推進事業",
    "deadline": "2026-12-31",
-   "days_left": 13,
+   "days_left": 12,
    "tier": "まもなく締切(7〜14日)",
    "max_amount": 0,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDZ2OMAX",
@@ -51,7 +41,7 @@
    "id": "a0WJ200000CDY7KMAX",
    "name": "建築ＧＸ・ＤX推進事業（令和８年度）【代表事業者及び事業者の登録】",
    "deadline": "2026-12-31",
-   "days_left": 13,
+   "days_left": 12,
    "tier": "まもなく締切(7〜14日)",
    "max_amount": 0,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY7KMAX",
