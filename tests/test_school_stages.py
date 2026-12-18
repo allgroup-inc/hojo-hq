@@ -34,3 +34,19 @@ class SchoolStages(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_merged_records_are_consistent():
+    """重複をまとめた記録(fg_merged)は、消した id がシードに無く、残した id がシードにあること。"""
+    from fg_merged import MERGED
+    ids = [s["id"] for s in ff.SEEDS]
+    assert len(ids) == len(set(ids)), "シードに同じ id が2件ある"
+    for old, v in MERGED.items():
+        assert old not in ids, f"まとめて消したはずの {old} がシードに残っている"
+        assert v["into"] in ids, f"転送先 {v['into']} がシードに無い"
+        assert old in ff.RETIRED, f"{old} が理由のある削除(RETIRED)に入っていない"
+
+
+def test_yonabaru_tanmatsu_is_junior_high_and_high_school():
+    seed = next(s for s in ff.SEEDS if s["id"] == "fk-yonabaru-gakushu-tanmatsu")
+    assert st.school_stages(seed) == ["中学生", "高校生"]

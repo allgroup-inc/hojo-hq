@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from fg_seo import HIDDEN_MUNIS, MUNI_SLUG, breadcrumb_jsonld, canonical_tag, faq_jsonld, ogp_tags
 import fg_madoguchi  # 窓口情報(役場住所・電話・開庁時間)2026-09-02
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
+from fg_merged import MERGED  # 重複をまとめた制度の旧ページを転送する(2026-12-18)
 import fg_online_apply as fgonline  # スマホ・パソコンからの申請の案内を先に出す(2026-12-14)
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -720,7 +721,31 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(kit_page(it, updated))
-    print(f"生成完了: 申請準備シート{len(items)}ページ+一覧1ページ")
+    # 重複をまとめて消した制度の旧ページは、残した制度のページへ転送する(貼られたリンクを 404 にしない)
+    ids = {it["id"] for it in items}
+    n_redirect = 0
+    for old, v in MERGED.items():
+        if old in ids or v["into"] not in ids:
+            continue
+        d = os.path.join(OUT_DIR, old)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(redirect_page(v["into"]))
+        n_redirect += 1
+    print(f"生成完了: 申請準備シート{len(items)}ページ+一覧1ページ+転送{n_redirect}ページ")
+
+
+def redirect_page(into):
+    """重複をまとめた制度の旧URL用。検索には載せず、残した制度の準備シートへ移す。"""
+    to = f"../{into}/"
+    return (
+        '<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+        '<meta name="robots" content="noindex">'
+        f'<meta http-equiv="refresh" content="0; url={to}">'
+        + canonical_tag("kit/" + into + "/") +
+        '<title>このページは移動しました|もらいわすれ堂</title></head>'
+        f'<body><p>このページは移動しました。<a href="{to}">新しいページへ進む</a></p></body></html>\n'
+    )
 
 
 if __name__ == "__main__":

@@ -295,7 +295,9 @@ SEEDS = [
     {
         "id": "fk-kuni-nenkin-kyufukin",
         "name": "年金生活者支援給付金",
-        "category": "生活支援", "life_events": ["低所得・生活苦"],
+        # 老齢・障害・遺族の基礎年金を受け取る方が対象のため、介護・障がいのページにも出す
+        # (2026-12-18: 同じ制度の fk-kuni-nenkin-shien-kyufukin をこちらへまとめた。fg_merged.py)
+        "category": "生活支援", "life_events": ["低所得・生活苦", "介護", "障がい"],
         "issuer": "厚生労働省", "area": "全国",
         "target_household": "年金を受給していて所得が一定以下の方が対象となる可能性があります(年金に上乗せして支給されます)",
         "how_to_apply": "日本年金機構(年金事務所)への請求",
@@ -502,6 +504,9 @@ from fg_source_status import dead_sources, mark_unavailable
 # 廃止・終了した制度の根拠。シードから外すときは id をキーに日付・理由・出典を残す
 # (残さずに外すと「理由なく消えた」扱いになり、公開用の更新が保留される)
 RETIRED = {}
+# 重複を1件にまとめて外した制度も、同じく理由のある削除として扱う(管理は fg_merged.py の1か所)
+from fg_merged import MERGED  # noqa: E402
+RETIRED.update({k: {"date": v["date"], "reason": v["reason"], "source": f"統合先 {v['into']}"} for k, v in MERGED.items()})
 
 _robots_cache = {}
 
