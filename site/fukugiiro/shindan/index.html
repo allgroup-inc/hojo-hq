@@ -383,7 +383,7 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
           }
           mbox.appendChild(h("p", {class:"note", text:"国の公式資料の金額をもとにした参考値です。お子さんの人数や年齢の組み合わせで変わるため幅で出しています。実際に受け取れるか・いくらになるかは窓口で決まります。"}));
           summary.appendChild(mbox);
-          if (window.fgTrack) window.fgTrack("shindan_amount_shown", {lines: est.counted});
+          if (window.fgTrack) window.fgTrack("shindan_amount_shown");
         }
         app.appendChild(summary);
         // 結果が出た直後(最も関与が高い瞬間)にLINEを差し出す。制度一覧は登録なしでも全部見られる。
@@ -428,13 +428,14 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
       areaLink.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("result_area_link"); });
       medBanner.appendChild(areaLink);
       // 障がい・介護の制度も診断では判定しない。誰にも何も聞かずに探せる場面別ページへ案内する
-      // (議事_20261214_診断の聞き方_知りたい支援の分野 段階2・2026-12-14 小柳さん承認)。計測は専用名 result_life_link
+      // (議事_20261214_診断の聞き方_知りたい支援の分野 段階2・2026-12-14 小柳さん承認)。計測は専用名 result_life_link。
+      // どちらのリンクかは送らない(障がい・介護の分野を計測サービスに送らない。議事_20261219_診断の計測から分野と制度を外す)
       var lifeP = h("p", {class:"note", style:"margin-top:10px;margin-bottom:0"});
       lifeP.appendChild(document.createTextNode("障がい・介護の制度は、こちらからまとめて見られます: "));
       [["shogai", "障がいのある方・ご家族"], ["kaigo", "介護"]].forEach(function(pair, i){
         if (i) lifeP.appendChild(document.createTextNode(" / "));
         var a = h("a", {href: "../life/" + pair[0] + "/", style:"font-weight:700", text: pair[1] + " ›"});
-        a.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("result_life_link", {life: pair[0]}); });
+        a.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("result_life_link"); });
         lifeP.appendChild(a);
       });
       medBanner.appendChild(lifeP);
@@ -488,7 +489,7 @@ select{width:100%;padding:13px;font-size:1rem;border:2px solid var(--fg-line);bo
         var rep = h("div", {style:"display:" + (isMarked ? "block" : "none") + ";margin-top:8px;padding-top:8px;border-top:1px dashed var(--fg-line)"});
         var repLink = h("a", {href:"../houkoku/",
           style:"font-weight:700", text:"💬 受け取れた金額をLINEで報告する(匿名・任意)"});
-        repLink.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("jukyu_report_link_shindan", {seido: it.id}); });
+        repLink.addEventListener("click", function(){ if (window.fgTrack) window.fgTrack("jukyu_report_link_shindan"); });
         rep.appendChild(repLink);
         rep.appendChild(h("p", {class:"note", style:"margin-top:2px", text:"あなたの報告が、次の県民のもらい忘れを防ぎます。制度名とおおよその金額だけでOK。お名前や口座番号はうかがいません。"}));
         mk.addEventListener("click", function(){
