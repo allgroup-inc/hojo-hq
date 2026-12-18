@@ -214,3 +214,35 @@ test("締切: 期限のない制度・日付が読めない締切は過ぎた扱
   assert.equal(deadlinePassed({ deadline_type: "期限あり", deadline: "要確認" }, "2026-12-19"), false);
   assert.equal(deadlineText("2026-12-18"), "2026年12月18日");
 });
+
+// ── 学びの制度の学校段階 議事_20261218_子どもの学びの入口と診断.md(固定データで試す) ──
+const EDU = [
+  { id: "t-shugaku", name: "テスト 就学援助", category: "教育", area: "全国", life_events: ["入園・入学", "子育て", "低所得・生活苦"], school_stages: ["小学生", "中学生"] },
+  { id: "t-koko", name: "テスト 高校生等奨学給付金", category: "教育", area: "全国", life_events: ["入園・入学", "低所得・生活苦"], school_stages: ["高校生"] },
+  { id: "t-old", name: "テスト 段階なし(古いデータ)", category: "教育", area: "全国", life_events: ["入園・入学", "子育て"] },
+];
+const eduNames = (a) => names(matchSeido(EDU, Object.assign({ municipality: "読谷村", children: 1, lifeEvents: [] }, a)));
+
+test("学び: 小学生の家庭には、入学を選ばなくても小・中学生向けの制度が出る", () => {
+  assert.deepEqual(eduNames({ childAges: ["小学生"], lifeEvents: ["低所得・生活苦"] }), ["テスト 就学援助"]);
+});
+
+test("学び: 小学生だけの家庭に、高校生向けの制度は出さない(入学を選んだときを除く)", () => {
+  assert.ok(!eduNames({ childAges: ["小学生"] }).includes("テスト 高校生等奨学給付金"));
+  assert.ok(eduNames({ childAges: ["小学生"], lifeEvents: ["入園・入学"] }).includes("テスト 高校生等奨学給付金"));
+});
+
+test("学び: 高校生の家庭に、小・中学生だけの制度は出さない", () => {
+  const n = eduNames({ childAges: ["高校生"] });
+  assert.ok(n.includes("テスト 高校生等奨学給付金"));
+  assert.ok(!n.includes("テスト 就学援助"));
+});
+
+test("学び: 段階の無い制度は従来どおり(高校生・大学等か入学のとき)", () => {
+  assert.ok(!eduNames({ childAges: ["小学生"] }).includes("テスト 段階なし(古いデータ)"));
+  assert.ok(eduNames({ childAges: ["高校生"] }).includes("テスト 段階なし(古いデータ)"));
+});
+
+test("学び: 子どもがいない世帯には出さない", () => {
+  assert.deepEqual(names(matchSeido(EDU, { municipality: "読谷村", children: 0, childAges: [], lifeEvents: ["低所得・生活苦"] })), []);
+});

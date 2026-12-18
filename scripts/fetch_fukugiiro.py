@@ -26,6 +26,7 @@ from datetime import datetime, timezone, timedelta
 
 sys.path.insert(0, os.path.dirname(__file__))
 from validate_fukugiiro import validate  # noqa: E402
+from fg_school_stages import school_stages  # noqa: E402
 from fg_combine import apply_default_combine  # noqa: E402 併給注意の自動付与(2026-08-25 小柳さん指示)
 
 JST = timezone(timedelta(hours=9))
@@ -719,6 +720,9 @@ def main():
             "notes": "出典: " + seed["issuer"].split("(")[0] + "ウェブサイト",
             "fetched_at": now,
         })
+        # 学びの制度は、どの学校段階のお子さん向けかを持たせる(診断と「子どもの学び・進学」のページが読む)
+        if item.get("category") == "教育":
+            item["school_stages"] = school_stages(item)
         # 併給(ダブり)注意: リスクグループ該当でシードに combine が無ければ既定文を付与
         apply_default_combine(item)
         items.append(item)

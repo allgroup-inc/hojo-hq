@@ -52,7 +52,9 @@ ENGAGEMENT_KEYS = ["kit_click", "seido_done_mark", "jukyu_report_click", "shinda
                    "shindan_cta_click",
                    # Instagramプロフィール(/go/fg-ig/)から診断ページへの転送。
                    # LINEではないので line_redirect とは別名で数える
-                   "shindan_redirect"]
+                   "shindan_redirect",
+                   # トップの「子どもの学び・進学」入口のクリック(2026-12-18 新設。診断CTAとは別名で数える)
+                   "manabi_entry_click"]
 
 
 def build_funnel(counts):

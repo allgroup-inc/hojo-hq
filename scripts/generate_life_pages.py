@@ -18,6 +18,7 @@ from datetime import timezone, timedelta
 sys.path.insert(0, os.path.dirname(__file__))
 from fg_seo import HIDDEN_MUNIS, breadcrumb_jsonld, canonical_tag, faq_jsonld, ogp_tags
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
+from fg_school_stages import school_stages  # 学びの制度の学校段階(収集と同じ決め方)
 
 JST = timezone(timedelta(hours=9))
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -322,8 +323,86 @@ def life_page(slug, events, heading, kw, items, updated):
                 canon_path=f"life/{slug}/")
 
 
+# 「子どもの学び・進学」の入口(2026-12-18 代表決裁。議事_20261218_子どもの学びの入口と診断.md)
+# ライフイベント(とき)ではなく、お子さんの学校段階から探す入口。学びの制度はライフイベントのページにも出るので、入口は2つになる
+MANABI_SLUG = "manabi"
+MANABI_GROUPS = [
+    ("小・中学生", ["小学生", "中学生"], "就学援助・給食費・学習支援など"),
+    ("高校生", ["高校生"], "就学支援金・奨学給付金・通学費など"),
+    ("大学・専門学校", ["大学・専門"], "授業料の減免・給付型奨学金・学資の貸与など"),
+    ("入園前のお子さん", ["未就学"], "幼稚園・保育所の給食費など"),
+]
+
+
+def manabi_items(items):
+    return [it for it in items if it.get("category") == "教育"]
+
+
+def manabi_page(items, updated):
+    edu = manabi_items(items)
+    stage_of = {it["id"]: (it.get("school_stages") or school_stages(it)) for it in edu}
+    body = [
+        f"<h1>沖縄で子どもの学び・進学に使える可能性のある支援({len(edu)}件)</h1>",
+        '<p class="note">お子さんの学校段階から探せます。就学援助・給食費・無料塾・高校の就学支援金・奨学給付金・'
+        '大学の授業料減免など、国・沖縄県・市町村の制度をまとめています。お住まいや世帯の状況で対象は変わるため、'
+        '3分診断でしぼり込むのが近道です。</p>',
+        *filter(None, [fgsrc.note_html([it for it in edu if it["area"] in ("全国", "沖縄県")])]),
+        '<a class="btn" href="../../shindan/">3分でもらい忘れ診断をはじめる</a>',
+        '<ul class="seidolist" style="margin-top:12px">'
+        + "".join(f'<li><a href="#s{i}">{esc(lbl)} ›({esc(hint)})</a></li>'
+                  for i, (lbl, _st, hint) in enumerate(MANABI_GROUPS) if any(set(_st) & set(stage_of[it["id"]]) for it in edu))
+        + "</ul>",
+    ]
+    shown = set()
+    for i, (label, stages, _hint) in enumerate(MANABI_GROUPS):
+        group = [it for it in edu if set(stages) & set(stage_of[it["id"]])]
+        if not group:
+            continue
+        shown.update(it["id"] for it in group)
+        wide = [it for it in group if it["area"] in ("全国", "沖縄県")]
+        local = [it for it in group if it["area"] not in ("全国", "沖縄県")]
+        body.append(f"<h2 id='s{i}' style='font-size:1.15rem;margin-top:26px'>{esc(label)}({len(group)}件)</h2>")
+        if wide:
+            body.append('<div class="cardgrid">')
+            for it in wide:
+                badge = (' <span class="status ok">✓ 公式と照合済み</span>' if it.get("verified") is True
+                         else ' <span class="status">要確認</span>' if it.get("status") == "要確認" else "")
+                who = "国" if it["area"] == "全国" else "沖縄県"
+                body.append(
+                    '<div class="card">'
+                    f"<h2>{esc(it['name'])}{badge}</h2>"
+                    f'<p class="note">{who}の制度。{esc(it["target_household"])}</p>'
+                    f'<p class="acts">{fgsrc.link(it, "公式ページで確認する")}'
+                    f'<a class="kitlink" href="../../kit/{esc(it["id"])}/">申請準備シート</a></p>'
+                    "</div>")
+            body.append("</div>")
+        if local:
+            body.append('<p class="note" style="margin-top:12px">市町村の制度(お住まいの市町村のものだけが対象です)</p>')
+            body.append('<ul class="seidolist">')
+            for it in sorted(local, key=lambda x: (x["area"], x["name"])):
+                mark = "✓ " if it.get("verified") is True else ""
+                body.append(f'<li><a href="../../kit/{esc(it["id"])}/">{mark}{esc(it["area"])}: {esc(it["name"])}</a></li>')
+            body.append("</ul>")
+    rest = [it for it in edu if it["id"] not in shown]
+    if rest:
+        body.append(f"<h2 style='font-size:1.15rem;margin-top:26px'>そのほかの学びの支援({len(rest)}件)</h2>")
+        body.append('<ul class="seidolist">')
+        for it in rest:
+            body.append(f'<li><a href="../../kit/{esc(it["id"])}/">{esc(it["area"])}: {esc(it["name"])}</a></li>')
+        body.append("</ul>")
+    body.append(
+        '<a class="linebtn" href="https://allgroup-inc.github.io/hojo-hq/go/fg-life/" target="_blank" rel="noopener" '
+        "onclick=\"if(window.fgTrack)fgTrack('line_add_click')\">💬 学びの制度の締切をLINEで受け取る"
+        "<span>締切の約1か月前にお知らせ・新しい制度が増えたときも(無料)</span></a>")
+    title = f"沖縄の子どもの学び・進学の支援まとめ({len(edu)}件)|就学援助・給食費・奨学給付金|もらいわすれ堂"
+    desc = (f"沖縄で子どもの学び・進学に使える可能性のある支援{len(edu)}件を、小・中学生/高校生/大学・専門学校の段階別にまとめました。"
+            "就学援助・給食費・無料塾・高校の就学支援金・奨学給付金など。公式ページと照合して掲載。無料・匿名の3分診断つき。")
+    crumbs = breadcrumb_jsonld([("もらいわすれ堂", ""), ("ライフイベント別まとめ", "life/"), ("子どもの学び・進学", None)])
+    return page(title, desc, "\n".join(body), updated, head_extra=crumbs, canon_path=f"life/{MANABI_SLUG}/")
+
+
 def index_page(items, updated):
-    lis = []
+    lis = [f'<li><a href="{MANABI_SLUG}/">子どもの学び・進学(学校段階から探す・{len(manabi_items(items))}件)</a></li>']
     for slug, events, heading, kw in EVENTS:
         n = sum(1 for it in items if match(it, events))
         lis.append(f'<li><a href="{slug}/">{esc(heading)}({n}件)</a></li>')
@@ -360,7 +439,11 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(life_page(slug, events, heading, kw, items, updated))
-    print(f"生成完了: ライフイベント{len(EVENTS)}ページ+一覧1ページ(制度{len(items)}件から)")
+    d = os.path.join(OUT_DIR, MANABI_SLUG)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        f.write(manabi_page(items, updated))
+    print(f"生成完了: ライフイベント{len(EVENTS)}ページ+子どもの学び1ページ+一覧1ページ(制度{len(items)}件から)")
 
 
 if __name__ == "__main__":
