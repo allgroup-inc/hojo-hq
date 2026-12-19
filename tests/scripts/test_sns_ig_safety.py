@@ -175,6 +175,16 @@ def _sub(**over):
     return s
 
 
+def _live_sub(**over):
+    """post_social は本物の時計(datetime.now)で照合するため、日付も本物の時計に合わせる。
+    締切を固定日(_sub の 2026-12-15)のままにすると、その日を過ぎた瞬間に
+    「締切を過ぎています」で止まり、検査したい内容と関係なく落ちる(2026-12-19 に発生)。"""
+    now = datetime.now(JST)
+    over.setdefault("timestamp", now.isoformat())
+    over.setdefault("deadline", (now + timedelta(days=30)).date().isoformat())
+    return _sub(**over)
+
+
 def test_seido_ok():
     assert sns_safety.check_seido(MD, [_sub()], now=NOW) == []
 
@@ -227,7 +237,7 @@ def social(tmp_path, monkeypatch):
         encoding="utf-8")
     (tmp_path / "posts" / "images" / "01_seido.png").write_bytes(b"\x89PNG synthetic 01")
     subs = tmp_path / "data" / "subsidies.json"
-    subs.write_text(json.dumps({"items": [_sub(timestamp=datetime.now(JST).isoformat())]}), encoding="utf-8")
+    subs.write_text(json.dumps({"items": [_live_sub()]}), encoding="utf-8")
     monkeypatch.setattr(ps, "BASE", str(tmp_path))
     monkeypatch.setattr(ps, "SUBSIDIES_PATH", str(subs))
     monkeypatch.setattr(ps, "STATE_PATH", str(tmp_path / "data" / "state.json"))
@@ -310,8 +320,22 @@ def test_social_caption_changed_after_approval_blocks(social, monkeypatch, capsy
 def test_social_unverified_seido_blocks(social, monkeypatch, capsys):
     ps, root, calls = social
     (root / "data" / "subsidies.json").write_text(
-        json.dumps({"items": [_sub(status_match=None, timestamp=datetime.now(JST).isoformat())]}),
+        json.dumps({"items": [_live_sub(status_match=None)]}),
         encoding="utf-8")
+    out = _preview(ps, monkeypatch, capsys)
+    assert out["seido"] == "ng"
+    _IMG[0] = (root / "posts" / "images" / "01_seido.png").read_bytes()
+    with pytest.raises(SystemExit):
+        _post(ps, monkeypatch, out["stem"], out["pkg_digest"], out["pkg_created"])
+    assert calls == []
+
+
+def test_social_expired_deadline_blocks(social, monkeypatch, capsys):
+    """締切を過ぎた制度は、本物の時計で照合する定期投稿の経路でも止まる(_live_sub で日付を逃がしても検査は弱めていない)。"""
+    ps, root, calls = social
+    yesterday = (datetime.now(JST) - timedelta(days=1)).date().isoformat()
+    (root / "data" / "subsidies.json").write_text(
+        json.dumps({"items": [_live_sub(deadline=yesterday)]}), encoding="utf-8")
     out = _preview(ps, monkeypatch, capsys)
     assert out["seido"] == "ng"
     _IMG[0] = (root / "posts" / "images" / "01_seido.png").read_bytes()
