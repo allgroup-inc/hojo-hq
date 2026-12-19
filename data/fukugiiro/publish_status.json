@@ -1,17 +1,12 @@
 {
- "checked_at": "2026-12-19 12:21",
+ "checked_at": "2026-12-19 23:49",
  "publish": true,
  "reasons": [],
- "previous_count": 268,
+ "previous_count": 267,
  "new_count": 267,
  "failed": [],
  "unexplained_lost": [],
- "legit_removed": [
-  {
-   "id": "fk-kuni-nenkin-shien-kyufukin",
-   "evidence": "廃止記録(2026-12-18: 同じ制度の重複掲載を1件にまとめた(議事_20261218_制度データの直し_学校段階と重複) / 統合先 fk-kuni-nenkin-kyufukin)"
-  }
- ],
+ "legit_removed": [],
  "required_missing": [],
  "assumed_dead": {
   "https://www.city.itoman.lg.jp/soshiki/16/1019.html": {
