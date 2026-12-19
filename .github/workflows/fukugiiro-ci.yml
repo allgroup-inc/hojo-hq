@@ -53,6 +53,8 @@ on:
       - "scripts/fg_online_apply.py"
       - "site/fukugiiro/assets/fg-refine.css"
       - "tests/source_unavailable.test.mjs"
+      - "scripts/generate_sitemap.py"
+      - "tests/test_kit_redirect.py"
   pull_request:
     paths:
       - "data/fukugiiro/**"
@@ -105,6 +107,8 @@ on:
       - "scripts/fg_online_apply.py"
       - "site/fukugiiro/assets/fg-refine.css"
       - "tests/source_unavailable.test.mjs"
+      - "scripts/generate_sitemap.py"
+      - "tests/test_kit_redirect.py"
   workflow_dispatch: {}
 
 # 同時実行禁止(2026-08-07 CI総点検): 並走によるrebase衝突・重複送信の予防。後続は待機。
@@ -135,6 +139,19 @@ jobs:
 
       - name: LP検査(サイズ予算・禁止表現・基本要件)
         run: python scripts/check_lp_fukugiiro.py
+
+      # 夜間の収集(fukugiiro-fetch.yml)と同じ順でページを作り直してから、もう一度検査する。
+      # PRではページを作り直していなかったため、生成するページだけに出る抜け(転送ページの
+      # viewport・description)がPRを素通りし、2026-12-18〜19 に収集が4回続けて止まった。
+      # 作り直したページはコミットしない(CIの作業ツリーの中だけ)
+      - name: ページを作り直してサイト検査(夜間の収集と同じ手順)
+        run: |
+          python -m unittest tests/test_kit_redirect.py
+          python scripts/generate_area_pages.py
+          python scripts/generate_kit_pages.py
+          python scripts/generate_life_pages.py
+          python scripts/generate_sitemap.py
+          python scripts/check_lp_fukugiiro.py
 
       # 山梨版は夜間cronの中でしかビルドされておらず、PR時点で検査されていなかった。
       # ビルドを通しておかないと、壊れたときに気づくのが翌朝の収集失敗になる
