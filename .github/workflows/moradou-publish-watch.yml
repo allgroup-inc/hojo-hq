@@ -1,0 +1,64 @@
+name: moradou-publish-watch
+
+# もらいわすれ堂の公開の遅れと、収集・組み立て・公開の失敗を毎時確かめる(判定は scripts/moradou_publish_watch.py)。
+# - 公開の遅れ: moradou.jp の seido.json が hojo-hq main の最新と違う時間(12時間で注意・24時間で障害。暫定基準)
+# - 収集(fukugiiro-fetch)・組み立て(allgroup-inc/moradou の build)の未起動・実行失敗・検査での停止 / Pages の公開失敗
+# - 制度データの鮮度(24時間超で注意。30時間超の障害は既存の診断ページ監視・ヘルスチェックの基準のまま)
+# 取得できない・判定できないときは「監視できない」として扱い、正常とはしない。
+# 通知(Issue)は既定では出さない。リポジトリの変数 MORADOU_WATCH_NOTIFY=on のときだけ出す(有効化は別承認)。
+# 既定では判定をジョブの要約に出すだけ。LINE・メールへ直接は送らない。
+# このワークフローもスケジュール起動のため遅れ・間引きがあり、検知までの時間は保証しない。
+# 経緯: 2026-12-20 代表者承認(H-2 B/E・H-3・H-4)。失敗台帳 FK-013〜FK-015。
+
+on:
+  schedule:
+    - cron: "47 * * * *"   # 毎時47分(moradou の組み立ては37分。その後に見る)
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - "scripts/moradou_publish_watch.py"
+      - "scripts/diagnosis_notify.py"
+      - "tests/test_moradou_publish_watch.py"
+      - ".github/workflows/moradou-publish-watch.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moradou-publish-watch
+  cancel-in-progress: false
+
+jobs:
+  # PR では判定の試験だけを走らせる(合成データ。外部への書き込み・通知・本番の取得はしない)
+  selftest:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 判定の試験(合成データ)
+        run: python3 -m unittest tests/test_moradou_publish_watch.py tests/test_diagnosis_notify.py
+
+  watch:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read     # 収集・組み立て・Pages の実行記録を読む
+      contents: read
+      issues: write     # MORADOU_WATCH_NOTIFY=on のときだけ使う(既定では書かない)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: 公開の遅れ・収集・組み立ての確認
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MORADOU_WATCH_NOTIFY: ${{ vars.MORADOU_WATCH_NOTIFY }}
+          DIAG_ALERT_ASSIGNEE: ${{ vars.DIAG_ALERT_ASSIGNEE }}
+        run: python3 scripts/moradou_publish_watch.py check
