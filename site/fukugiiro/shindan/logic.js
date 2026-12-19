@@ -11,6 +11,11 @@
 
   var EXCLUDED_CATEGORIES = ["医療・健康", "介護"];
   var EXCLUDED_EVENTS = ["障がい"];
+  // 「障がい」を持っていても、障がいの制度ではないもの(id で名指し)。
+  // 年金生活者支援給付金は老齢・障害・遺族の年金を受け取る人すべてが対象で、
+  // 2026-12-19 の #730 で外れたため、子どものいない世帯が「介護」を選ぶと結果が0件になっていた。
+  // fk-kuni-nenkin-kyufukin は #725 で重複をまとめた後に残る方、shien の方はまとめる前の id
+  var EXCLUDED_EVENTS_EXCEPT = ["fk-kuni-nenkin-kyufukin", "fk-kuni-nenkin-shien-kyufukin"];
   var SCHOOL_AGES = ["高校生", "大学・専門"];
   // 子育ての制度のうち、掲載の文に子どもの年齢の条件が書いてあるもの → 出してよい年齢帯(Q3 の選択肢)。
   // 書いていない制度(児童扶養手当・育児休業給付など)は載せない=今までどおり年齢で絞らない。
@@ -73,7 +78,7 @@
       var excluded = false;
       // 「障がい」を持つ制度は、ほかの状況を持っていても出さない(2026-12-19 まで「障がい」だけの制度に限っていたため、
       // 特別児童扶養手当などが子どものいる世帯の全員に出ていた。議事_20261214 では「段階3で選んだときだけ出す」と決めている)
-      for (var j = 0; j < EXCLUDED_EVENTS.length; j++) {
+      for (var j = 0; j < EXCLUDED_EVENTS.length && EXCLUDED_EVENTS_EXCEPT.indexOf(it.id) < 0; j++) {
         if ((it.life_events || []).indexOf(EXCLUDED_EVENTS[j]) >= 0) { excluded = true; }
       }
       if (excluded) continue;
@@ -247,7 +252,8 @@
   }
 
   var api = { matchSeido: matchSeido, summarize: summarize, estimateAmounts: estimateAmounts, rangeText: rangeText, AMOUNT_RULES: AMOUNT_RULES,
-              todayJST: todayJST, deadlinePassed: deadlinePassed, deadlineText: deadlineText, CHILD_AGE_BANDS: CHILD_AGE_BANDS };
+              todayJST: todayJST, deadlinePassed: deadlinePassed, deadlineText: deadlineText, CHILD_AGE_BANDS: CHILD_AGE_BANDS,
+              EXCLUDED_EVENTS_EXCEPT: EXCLUDED_EVENTS_EXCEPT };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   } else {

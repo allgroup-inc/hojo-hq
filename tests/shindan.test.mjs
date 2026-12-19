@@ -298,3 +298,38 @@ test("障がいの制度は、ほかの状況を持っていても診断に出�
     }
   }
 });
+
+// ---- 2026-12-19 #730 の取りこぼし: 年金生活者支援給付金を障がいで外さない ----
+// 子どものいない世帯が「介護」を選ぶと、結果が0件になっていた(#730 の前は1件)
+const { EXCLUDED_EVENTS_EXCEPT } = require("../site/fukugiiro/shindan/logic.js");
+const NENKIN = /年金生活者支援給付金/;
+
+test("障がいで外さない例外は、年金生活者支援給付金だけ", () => {
+  const byId = Object.fromEntries(items.map((it) => [it.id, it]));
+  const present = EXCLUDED_EVENTS_EXCEPT.filter((id) => byId[id]);
+  assert.ok(present.length >= 1, "例外の id が制度データに1件も無い");
+  for (const id of present) assert.match(byId[id].name, NENKIN, `${id} は年金生活者支援給付金ではない`);
+});
+
+test("子どものいない世帯が「介護」を選んでも0件にならず、年金生活者支援給付金が出る", () => {
+  for (const m of ["那覇市", "うるま市", "宮古島市", "県外"]) {
+    const rs = matchSeido(items, { municipality: m, children: 0, childAges: [], lifeEvents: ["介護"] });
+    assert.ok(rs.some((r) => NENKIN.test(r.item.name)), `${m}: 年金生活者支援給付金が出ない`);
+  }
+});
+
+test("重複をまとめた後(残る方が低所得・介護・障がいを持つ)でも、「介護」で年金生活者支援給付金が出る", () => {
+  const sim = items
+    .filter((it) => it.id !== "fk-kuni-nenkin-shien-kyufukin")
+    .map((it) => (it.id === "fk-kuni-nenkin-kyufukin" ? { ...it, life_events: ["低所得・生活苦", "介護", "障がい"] } : it));
+  const rs = matchSeido(sim, { municipality: "那覇市", children: 0, childAges: [], lifeEvents: ["介護"] });
+  assert.ok(ids(rs).includes("fk-kuni-nenkin-kyufukin"));
+});
+
+test("例外のほかの障がいの制度は、「介護」を選んでも出ない(#730 の絞り込みは保つ)", () => {
+  for (const kids of [{ children: 0, childAges: [] }, { children: 1, childAges: ["小学生"] }]) {
+    const rs = matchSeido(items, { municipality: "那覇市", lifeEvents: ["介護"], ...kids });
+    const bad = rs.filter((r) => (r.item.life_events || []).includes("障がい") && !EXCLUDED_EVENTS_EXCEPT.includes(r.item.id));
+    assert.deepEqual(bad.map((r) => r.item.name), []);
+  }
+});
