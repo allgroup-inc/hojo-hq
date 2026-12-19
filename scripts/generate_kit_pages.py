@@ -740,6 +740,10 @@ def redirect_page(into):
     to = f"../{into}/"
     return (
         '<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+        # viewport と description はサイト検査(check_lp_fukugiiro.py)の基本要件。
+        # 抜けていたため 2026-12-18〜19 の制度データの自動更新が4回続けて止まった
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="description" content="このページは移動しました。新しい申請準備シートへご案内します。">'
         '<meta name="robots" content="noindex">'
         f'<meta http-equiv="refresh" content="0; url={to}">'
         + canonical_tag("kit/" + into + "/") +
