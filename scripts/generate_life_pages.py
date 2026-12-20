@@ -175,6 +175,7 @@ def page(title, desc, body, updated, depth=2, head_extra="", canon_path=None):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {seo}<link rel="icon" type="image/svg+xml" href="{rel}assets/icon.svg">

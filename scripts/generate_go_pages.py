@@ -13,6 +13,7 @@ hojo-hq — /go/ 中間リンクページ生成
 使い方: python scripts/generate_go_pages.py
 出力:   site/go/<channel>/index.html + site/go/README.md
 """
+import json
 import os
 import sys
 
@@ -141,6 +142,54 @@ ANALYTICS_GA4 = """<script async src="https://www.googletagmanager.com/gtag/js?i
   }}
 </script>"""
 
+# ── もらいわすれ堂(fg-*)の計測(2026-12-21 プライバシー保護。代表者承認: 連携 第53号-R §3) ──
+# GA4 を読み込むのは一般的な入口(トップ・Instagram プロフィール)だけ。
+# 診断・受給報告・準備シート・市町村・場面別からの転送ページは、どのページから来たかで
+# 使った経路(診断した・受け取れた・どの制度を見たか)が分かるため、GA4 を読み込まずに即転送する。
+# ミカタ・GLOW・山梨版(ymn-*)の転送ページは今のまま(出力を1文字も変えない)。
+FG_MEASURED = {"fg-top", "fg-ig", "fg-ig-line"}
+# 計測してよいホスト。旧URLのホスト名は書かない(公開工程 deploy_moradou.py がホスト名を
+# 書き換えるため、旧ホストで止める条件は moradou.jp 向けで逆さまになる)。
+# 止めるとき: [] にして再実行(転送はそのまま動く)。
+FG_MEASURE_HOSTS = ["moradou.jp"]
+
+# 機微な経路: 計測なし・参照元なし・即転送。JavaScript が無効でも meta refresh で移る。
+ANALYTICS_FG_NONE = """<meta name="referrer" content="no-referrer">
+<meta http-equiv="refresh" content="0; url={dest}">
+<script>
+  window.location.replace("{dest}");
+</script>"""
+
+# 一般的な入口: 計測してよいホストでだけ GA4 を読み込む。送るのはイベント名と channel、
+# クエリと # を落としたページの URL、オリジンだけの参照元。広告用の機能は使わない。
+# GA4 が読み込めなくても {ms}ms で必ず転送する(計測より転送優先)。
+ANALYTICS_FG_GA4 = """<meta name="referrer" content="strict-origin">
+<noscript><meta http-equiv="refresh" content="0; url={dest}"></noscript>
+<script>
+  var fgDone = false;
+  function fgGo() {{ if (fgDone) return; fgDone = true; window.location.replace("{dest}"); }}
+  var fgHosts = {hosts};
+  if (navigator.webdriver || fgHosts.indexOf(location.hostname) < 0) {{
+    setTimeout(fgGo, 50);
+  }} else {{
+    var fgS = document.createElement("script");
+    fgS.async = true;
+    fgS.src = "https://www.googletagmanager.com/gtag/js?id={mid}";
+    document.head.appendChild(fgS);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {{ window.dataLayer.push(arguments); }};
+    window.gtag("js", new Date());
+    var fgRef = /^(https?:\\/\\/[^\\/?#]+)/i.exec(document.referrer || "");
+    window.gtag("config", "{mid}", {{ transport_type: "beacon",
+      allow_google_signals: false, allow_ad_personalization_signals: false,
+      page_location: location.protocol + "//" + location.host + location.pathname,
+      page_referrer: fgRef ? fgRef[1] : "" }});
+    window.gtag("event", "{event}", {{ channel: "{channel}", transport_type: "beacon",
+      event_callback: fgGo, event_timeout: {ms} }});
+    setTimeout(fgGo, {ms});
+  }}
+</script>"""
+
 # 計測なし(GA4_MEASUREMENT_ID未設定の間): 外部送信ゼロで即転送
 ANALYTICS_NONE = """<script>
   setTimeout(function () {{ window.location.replace("{dest}"); }}, 50);
@@ -189,7 +238,16 @@ def main():
     for ch, cfg in CHANNELS.items():
         d = os.path.join(GO_DIR, ch)
         os.makedirs(d, exist_ok=True)
-        if GA4_MEASUREMENT_ID:
+        if ch.startswith("fg-") and ch not in FG_MEASURED:
+            analytics = ANALYTICS_FG_NONE.format(dest=cfg["dest"])
+        elif ch.startswith("fg-") and GA4_MEASUREMENT_ID and FG_MEASURE_HOSTS:
+            analytics = ANALYTICS_FG_GA4.format(
+                mid=GA4_MEASUREMENT_ID, dest=cfg["dest"], ms=REDIRECT_MS,
+                channel=ch, event=cfg.get("event", DEFAULT_EVENT),
+                hosts=json.dumps(FG_MEASURE_HOSTS))
+        elif ch.startswith("fg-"):
+            analytics = ANALYTICS_FG_NONE.format(dest=cfg["dest"])
+        elif GA4_MEASUREMENT_ID:
             analytics = ANALYTICS_GA4.format(
                 mid=GA4_MEASUREMENT_ID, dest=cfg["dest"], ms=REDIRECT_MS,
                 channel=ch, event=cfg.get("event", DEFAULT_EVENT))

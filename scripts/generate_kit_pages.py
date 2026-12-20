@@ -173,6 +173,7 @@ def page(title, desc, body, depth=2, head_extra="", canon_path=None):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {seo}<link rel="icon" type="image/svg+xml" href="{rel}assets/icon.svg">
@@ -743,6 +744,7 @@ def redirect_page(into):
         # viewport と description はサイト検査(check_lp_fukugiiro.py)の基本要件。
         # 抜けていたため 2026-12-18〜19 の制度データの自動更新が4回続けて止まった
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="referrer" content="no-referrer">'
         '<meta name="description" content="このページは移動しました。新しい申請準備シートへご案内します。">'
         '<meta name="robots" content="noindex">'
         f'<meta http-equiv="refresh" content="0; url={to}">'

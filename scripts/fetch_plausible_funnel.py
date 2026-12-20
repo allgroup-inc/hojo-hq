@@ -56,6 +56,28 @@ ENGAGEMENT_KEYS = ["kit_click", "seido_done_mark", "jukyu_report_click", "shinda
                    # トップの「子どもの学び・進学」入口のクリック(2026-12-18 新設。診断CTAとは別名で数える)
                    "manabi_entry_click"]
 
+# 2026-12-21 プライバシー保護(PR-A。代表者承認: 連携 第53号-R §3)で、送るのをやめたイベント。
+# 計測を続けるのはトップの入口(line_add_click・shindan_cta_click・ig_click)と、
+# Instagram プロフィールの転送(shindan_redirect)だけ。
+# ここに挙げたイベントは、週次報告で 0 ではなく「計測終了」と表示する(実際に0件だったのと区別する)。
+# 反映前の数日分が残ることがあるので、件数は「終了前の残り」として別に出す。
+MEASUREMENT_ENDED = [
+    "shindan_start", "shindan_step_q2", "shindan_step_q3", "shindan_step_q4", "shindan_step_q5",
+    "shindan_complete", "shindan_zero", "kit_click", "seido_done_mark", "jukyu_report_click",
+    "jukyu_report_link_top", "jukyu_report_link_shindan", "jukyu_report_link_kit",
+    "jukyu_report_link_area", "jukyu_report_link_life", "manabi_entry_click",
+]
+MEASUREMENT_NOTE = ("2026-12-21 の方針で、診断・準備シート・受給報告・市町村・場面別ページの計測を終了。"
+                    "line_add_click はトップのボタンだけを数える。")
+
+
+def measurement_status(counts):
+    """計測終了のイベントと、その期間に残っていた件数(反映前の分)を返す(純粋関数)。"""
+    residual = {k: int(counts.get(k, 0) or 0) for k in MEASUREMENT_ENDED
+                if int(counts.get(k, 0) or 0) > 0}
+    return {"ended": list(MEASUREMENT_ENDED), "residual_before_end": residual,
+            "note": MEASUREMENT_NOTE}
+
 
 def build_funnel(counts):
     """{event_name: count} から stages/engagement/key_rates/worst_drop を組む(純粋関数)。"""
@@ -160,6 +182,20 @@ def self_test():
             if checks.get(k) != want:
                 failed += 1
                 print(f"[SELFTEST FAIL] {case['name']}: {k} expected {want} got {checks.get(k)}")
+    # 計測終了の扱い: 0件のイベントは残りに出さない / 残りがあれば件数で出す / 続けるイベントは入れない
+    st = measurement_status({"shindan_start": 0, "shindan_complete": 3, "line_add_click": 5})
+    for ok, msg in (
+        ("shindan_start" in st["ended"], "診断開始が計測終了に入っていない"),
+        (st["residual_before_end"] == {"shindan_complete": 3}, f"終了前の残りが違う: {st['residual_before_end']}"),
+        ("line_add_click" not in st["ended"], "トップの LINE ボタンを計測終了にしている"),
+        ("shindan_cta_click" not in st["ended"], "トップの診断ボタンを計測終了にしている"),
+        ("shindan_redirect" not in st["ended"], "Instagram からの転送を計測終了にしている"),
+        (set(MEASUREMENT_ENDED) <= set(k for k, _ in FUNNEL) | set(ENGAGEMENT_KEYS),
+         "計測終了の一覧に、集計していないイベント名がある"),
+    ):
+        if not ok:
+            failed += 1
+            print(f"[SELFTEST FAIL] 計測終了: {msg}")
     total = len(golden["cases"])
     if failed:
         print(f"自己テスト失敗: {failed} 件")
@@ -237,6 +273,7 @@ def main():
     if line_detail:
         out["line_detail"] = line_detail
     out.update(fn)
+    out["measurement"] = measurement_status(counts)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)

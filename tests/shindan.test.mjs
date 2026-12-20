@@ -333,3 +333,87 @@ test("例外のほかの障がいの制度は、「介護」を選んでも出�
     assert.deepEqual(bad.map((r) => r.item.name), []);
   }
 });
+
+// ── 計測とプライバシー(2026-12-21 PR-A。代表者承認: 連携 第53号-R §3) ──
+// assets/fg-analytics.js を合成のページ(ホスト・道筋・クエリ・参照元)で動かし、
+// GA4 へ渡す予定の中身(dataLayer)と、読み込もうとするスクリプトを確かめる。外部への通信はしない。
+import vm from "node:vm";
+
+const ANALYTICS_SRC = readFileSync(new URL("../site/fukugiiro/assets/fg-analytics.js", import.meta.url), "utf-8");
+const CONFIG_SRC = readFileSync(new URL("../site/fukugiiro/analytics-config.js", import.meta.url), "utf-8");
+
+function runAnalytics({ href, referrer = "", webdriver = false, config = CONFIG_SRC }) {
+  const u = new URL(href);
+  const appended = [];
+  const win = {
+    location: { hostname: u.hostname, pathname: u.pathname, search: u.search, hash: u.hash,
+                protocol: u.protocol, host: u.host, href: u.href },
+  };
+  const ctx = {
+    window: win, navigator: { webdriver },
+    document: { referrer, createElement: () => ({}), head: { appendChild: (el) => appended.push(el.src) } },
+    Date, Object, encodeURIComponent, decodeURIComponent,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(config, ctx);
+  vm.runInContext(ANALYTICS_SRC, ctx);
+  // vm の中で作った配列・オブジェクトは別の世界のものなので、JSON で取り出して比べる
+  return { win, appended, dl: () => JSON.parse(JSON.stringify((win.dataLayer || []).map((a) => Array.from(a)))) };
+}
+
+test("計測: moradou.jp のトップだけ GA4 を読み込み、広告用の機能を止める", () => {
+  const r = runAnalytics({ href: "https://moradou.jp/" });
+  assert.equal(r.appended.length, 1);
+  assert.match(r.appended[0], /^https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-TQMX3MPFSR$/);
+  const cfg = r.dl().find((a) => a[0] === "config")[2];
+  assert.equal(cfg.allow_google_signals, false);
+  assert.equal(cfg.allow_ad_personalization_signals, false);
+});
+
+test("計測: 機微なページ・旧URL・手元の環境・自動ブラウザでは何も読み込まず何も送らない", () => {
+  for (const href of ["https://moradou.jp/shindan/", "https://moradou.jp/kit/fk-x/", "https://moradou.jp/area/naha/",
+                      "https://moradou.jp/life/kaigo/", "https://moradou.jp/houkoku/", "https://moradou.jp/teisei/",
+                      "https://allgroup-inc.github.io/hojo-hq/fukugiiro/", "http://127.0.0.1:8000/",
+                      "https://moradou.jp.evil.example/"]) {
+    const r = runAnalytics({ href });
+    r.win.fgTrack("line_add_click", { pos: "nav" });
+    assert.equal(r.appended.length, 0, href);
+    assert.equal((r.win.dataLayer || []).length, 0, href);
+  }
+  const bot = runAnalytics({ href: "https://moradou.jp/", webdriver: true });
+  assert.equal(bot.appended.length, 0);
+});
+
+test("計測: 送るURLはクエリと#を落とし utm だけ残す。参照元はオリジンだけ", () => {
+  const r = runAnalytics({
+    href: "https://moradou.jp/?utm_source=instagram&utm_medium=social&utm_campaign=profile&municipality=%E9%82%A3%E8%A6%87&x=1#kids",
+    referrer: "https://www.example.com/some/path?q=%E4%BB%8B%E8%AD%B7#a",
+  });
+  const cfg = r.dl().find((a) => a[0] === "config")[2];
+  assert.equal(cfg.page_location, "https://moradou.jp/?utm_source=instagram&utm_medium=social&utm_campaign=profile");
+  assert.equal(cfg.page_referrer, "https://www.example.com");
+  const odd = runAnalytics({ href: "https://moradou.jp/?utm_source=%E9%82%A3%E8%A6%87%E5%B8%82" });
+  assert.equal(odd.dl().find((a) => a[0] === "config")[2].page_location, "https://moradou.jp/");
+});
+
+test("計測: 一覧に無いイベントと値は送らない", () => {
+  const r = runAnalytics({ href: "https://moradou.jp/index.html" });
+  r.win.fgTrack("shindan_start");
+  r.win.fgTrack("jukyu_report_link_top");
+  r.win.fgTrack("manabi_entry_click", { pos: "hero" });
+  r.win.fgTrack("line_add_click", { pos: "nav", seido: "fk-x", results: 3 });
+  r.win.fgTrack("ig_click", { pos: "a b c" });
+  const ev = r.dl().filter((a) => a[0] === "event");
+  assert.deepEqual(ev.map((a) => a[1]), ["line_add_click", "ig_click"]);
+  assert.deepEqual(ev[0][2], { pos: "nav" });
+  assert.deepEqual(ev[1][2], {});
+});
+
+test("計測: 一覧が空なら(緊急停止)トップでも何も送らない", () => {
+  const stopped = CONFIG_SRC.replace(/hosts:\s*\[[^\]]*\]/, "hosts: []");
+  assert.notEqual(stopped, CONFIG_SRC);
+  const r = runAnalytics({ href: "https://moradou.jp/", config: stopped });
+  r.win.fgTrack("line_add_click", { pos: "nav" });
+  assert.equal(r.appended.length, 0);
+  assert.equal((r.win.dataLayer || []).length, 0);
+});
