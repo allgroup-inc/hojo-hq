@@ -1,17 +1,17 @@
 {
- "updated_at": "2026-12-14",
- "week": "2026-W51",
+ "updated_at": "2026-12-21",
+ "week": "2026-W52",
  "note": "照合済み(verified=True)かつ締切の無い制度だけから scripts/generate_ig_neta.py が生成。日付・金額は本文に書かない。",
  "items": [
   {
    "no": 1,
-   "seido_id": "fk-ishigaki-shugaku-enjo",
-   "title": "「石垣市 就学援助」、手続きをしないと始まりません",
-   "caption": "進学や入園のタイミングで使える制度です。「石垣市 就学援助」。経済的な理由で就学が困難な石垣市立小・中学校の児童生徒がいる世帯が対象になることがあります。申し込みの窓口は石垣市 教育委員会 学務課窓口。金額や細かい条件は年度で変わることがあるので、公式ページでご確認ください。「うちは対象かな?」と思ったら、まず公式ページを見てみてください。",
-   "hashtags": "#もらいわすれ堂 #石垣市 #入園入学 #子育て #石垣市就学援助",
-   "caution": "金額・期限・対象条件は本文に書かない(照合日 2026-08-06 時点の記録に基づく案のため)。「対象になることがあります」の言い方を崩さない。制度ID fk-ishigaki-shugaku-enjo",
-   "source_url": "https://www.city.ishigaki.okinawa.jp/soshiki/gakumu/gakumu02/746.html",
-   "image_hint": "入園・入学のやさしいイラスト+「石垣市 就学援助」"
+   "seido_id": "fk-itoman-shugaku-enjo",
+   "title": "「糸満市 就学援助制度」、申し込みを忘れていませんか",
+   "caption": "進学や入園のタイミングで使える制度です。「糸満市 就学援助制度」。経済的にお困りで、生活保護に準じる程度の小・中学生のいる世帯が対象になることがあります。申し込みの窓口は糸満市教育委員会 学校教育課(市役所5階南側 2番窓口)。金額や細かい条件は年度で変わることがあるので、公式ページでご確認ください。「うちは対象かな?」と思ったら、まず公式ページを見てみてください。",
+   "hashtags": "#もらいわすれ堂 #糸満市 #入園入学 #子育て #糸満市就学援助制度",
+   "caution": "金額・期限・対象条件は本文に書かない(照合日 2026-08-06 時点の記録に基づく案のため)。「対象になることがあります」の言い方を崩さない。制度ID fk-itoman-shugaku-enjo",
+   "source_url": "https://www.city.itoman.lg.jp/soshiki/32/15477.html",
+   "image_hint": "入園・入学のやさしいイラスト+「糸満市 就学援助制度」"
   }
  ],
  "used_ids": [
@@ -23,6 +23,7 @@
   "fk-ie-kodomo-iryo",
   "fk-ishigaki-kodomo-iryo",
   "fk-ishigaki-shugaku-enjo",
+  "fk-itoman-shugaku-enjo",
   "fk-ken-boshi-fushi-iryohi",
   "fk-ken-boshi-fushi-kafu-shikin",
   "fk-ken-fuiku-kensa",
