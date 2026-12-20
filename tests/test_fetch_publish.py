@@ -255,6 +255,49 @@ class TransientGrace(unittest.TestCase):
         self.assertEqual(len(self.c({k: "HTTP 503" for k in "abc"})[0]), 3)
 
 
+class NearDeadlineCarry(unittest.TestCase):
+    """持ち越し中の制度で締切まで7日以内(期限あり)のものは、掲載は続けるが「要確認」に下げる。"""
+    NOW = "2026-12-14 10:00"
+
+    def item(self, **kw):
+        base = {"id": "a", "name": "A", "deadline_type": "期限あり", "deadline": "2026-12-31",
+                "verified": True, "verified_at": "2026-12-01", "verified_by": "人", "status": "検証済み"}
+        base.update(kw)
+        return base
+
+    def c(self, item):
+        return ff.carry_transient({"a": "HTTP 503"}, {"a": item}, None, self.NOW)
+
+    def test_boundary(self):
+        # 締切当日(0日)〜7日後は下げる。8日後は下げない
+        for dl, down in (("2026-12-14", True), ("2026-12-21", True), ("2026-12-22", False), ("2027-03-31", False)):
+            with self.subTest(deadline=dl):
+                carried, st, exp = self.c(self.item(deadline=dl))
+                self.assertEqual(len(carried), 1)
+                self.assertEqual(exp, {})
+                self.assertEqual(carried[0]["status"], "要確認" if down else "検証済み")
+                self.assertEqual(carried[0]["verified"], not down)
+                self.assertEqual("downgraded" in st["a"], down)
+
+    def test_not_downgraded_without_dated_deadline(self):
+        for kw in ({"deadline_type": "常時", "deadline": None}, {"deadline_type": "要確認", "deadline": "2026-12-15"},
+                   {"deadline": None}, {"deadline": "未定"}):
+            with self.subTest(**{k: str(v) for k, v in kw.items()}):
+                carried, st, _ = self.c(self.item(**kw))
+                self.assertEqual(carried[0]["status"], "検証済み")
+                self.assertNotIn("downgraded", st["a"])
+
+    def test_previous_public_is_not_mutated_and_passes_validation(self):
+        prev = self.item(deadline="2026-12-20")
+        carried, _, _ = self.c(prev)
+        self.assertEqual(prev["status"], "検証済み")  # 前回の公開データ(呼び出し元の辞書)は書き換えない
+        self.assertTrue(prev["verified"])
+        from datetime import date
+        errs = [e for e in ff.validate({"updated_at": self.NOW, "count": 1, "items": carried}, today=date(2026, 12, 14))[0]
+                if "verified" in e or "status" in e]
+        self.assertEqual(errs, [])
+
+
 class Reachable(unittest.TestCase):
     """到達性の確認は HTTP ステータスまで残す(403=遮断と404=消滅を見分ける)。本文・URLは理由に入れない。"""
 

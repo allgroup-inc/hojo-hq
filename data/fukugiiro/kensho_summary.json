@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-14 12:14",
-  "total": 268,
+  "updated_at": "2026-12-20 08:49",
+  "total": 267,
   "ng": 0,
   "unreachable": 15,
-  "skipped_known_block": 16,
+  "skipped_known_block": 1,
   "skipped_robots": 0,
-  "verified_but_unconfirmed": 4,
+  "verified_but_unconfirmed": 5,
   "verified_but_unreachable": 12,
   "items": [
     {
@@ -25,6 +25,12 @@
       "area": "八重瀬町",
       "mark": "△",
       "url": "https://www.town.yaese.lg.jp/docs/2023121400014/"
+    },
+    {
+      "name": "読谷村 学校給食費の補助(無償化)",
+      "area": "読谷村",
+      "mark": "△",
+      "url": "https://www.vill.yomitan.okinawa.jp/kosodate_kyoiku/school/kyushoku/index.html"
     },
     {
       "name": "嘉手納町 学校給食費の無償化",

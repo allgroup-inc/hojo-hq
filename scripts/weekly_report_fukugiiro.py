@@ -45,7 +45,7 @@ def publish_guard(now=None):
     for i, v in sorted(carried.items()):
         try:
             days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d %H:%M")).days
-            parts.append(f"{i}({v.get('reason', '')}・{days}日目)")
+            parts.append(f"{i}({v.get('reason', '')}・{days}日目" + ("・締切間近のため要確認に下げた" if v.get("downgraded") else "") + ")")
         except ValueError:
             parts.append(f"{i}({v.get('reason', '')})")
     val = ("公開中" if st.get("publish") else "保留中") + f"({st.get('checked_at', '?')})"
@@ -169,6 +169,7 @@ def render_funnel_section(funnel):
         f"{ld_lines}\n"
         f"補助: IGプロフィール→診断 {eng.get('shindan_redirect',0)} / "
         f"トップの診断CTA {eng.get('shindan_cta_click',0)} / "
+        f"トップの学び入口 {eng.get('manabi_entry_click',0)} / "
         f"準備シート {eng.get('kit_click',0)} / 受給ずみ {eng.get('seido_done_mark',0)} / "
         f"報告ページへ {_report_links(eng)}(内訳 top{eng.get('jukyu_report_link_top',0)}"
         f"/診断{eng.get('jukyu_report_link_shindan',0)}/シート{eng.get('jukyu_report_link_kit',0)}"

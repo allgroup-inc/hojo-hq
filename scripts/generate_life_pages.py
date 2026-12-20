@@ -10,6 +10,7 @@ site/fukugiiro/life/<slug>/index.html に生成する。fetch後に毎回再生�
 方針は area/kit と同じ: 断定表現なし・一次ソースリンク必須・CVはLINE単一(/go/経由)。
 """
 import json
+import re
 import os
 import shutil
 import sys
@@ -18,6 +19,7 @@ from datetime import timezone, timedelta
 sys.path.insert(0, os.path.dirname(__file__))
 from fg_seo import HIDDEN_MUNIS, breadcrumb_jsonld, canonical_tag, faq_jsonld, ogp_tags
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
+from fg_school_stages import school_stages  # 学びの制度の学校段階(収集と同じ決め方)
 
 JST = timezone(timedelta(hours=9))
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -34,8 +36,61 @@ EVENTS = [
     ("shitsugyo", ["失業", "就職・転職"],  "失業・転職のとき",   "失業・休業"),
     ("sumai",    ["住宅取得・引越"],       "引っ越し・住まいのこと", "住宅・引っ越し"),
     ("shogai",   ["障がい"],               "障がいのある方・ご家族", "障がい"),
-    ("kaigo",    ["介護"],                 "介護がはじまったとき", "介護"),
+    ("kaigo",    ["介護"],                 "介護・高齢の方", "介護・高齢者"),
 ]
+
+# トップの「どんなことでお困りですか?」(6分類のタイル)から来た人が、近い状況のページへ移れるようにする
+# (2026-12-18 代表決裁。議事_20261218_トップの入口を6分類に.md)
+RELATED = {
+    "kosodate": [("shussan", "妊娠・出産のとき"), ("manabi", "子どもの学び・進学"), ("nyugaku", "入園・入学のとき")],
+    "shussan": [("kosodate", "子育て中"), ("manabi", "子どもの学び・進学")],
+    "nyugaku": [("manabi", "子どもの学び・進学"), ("kosodate", "子育て中")],
+    "seikatsu": [("shitsugyo", "失業・転職のとき"), ("sumai", "引っ越し・住まいのこと")],
+    "shitsugyo": [("seikatsu", "家計が苦しいとき"), ("sumai", "引っ越し・住まいのこと")],
+    "sumai": [("seikatsu", "家計が苦しいとき")],
+    "iryo": [("shogai", "障がいのある方・ご家族"), ("kaigo", "介護・高齢の方")],
+    "shogai": [("iryo", "病気・けがのとき"), ("kaigo", "介護・高齢の方")],
+    "kaigo": [("shogai", "障がいのある方・ご家族"), ("iryo", "病気・けがのとき")],
+}
+
+# ライフイベントの印(life_events)が無くても、そのページに出す制度。制度名だけで判定する
+# 介護のページは「介護・高齢の方」に広げたため、後期高齢者医療の保険料の軽減も出す
+EXTRA_MATCH = {
+    "kaigo": re.compile(r"後期高齢者医療.*保険料"),
+}
+
+# 「障がい・日常生活の手助け」のページは、国・県の制度を目的ごとにまとめて並べる
+# (2026-12-14 の決定の段階2。議事_20261214_診断の聞き方_知りたい支援の分野.md)。
+# 上から順に、最初に当てはまったまとまりに入れる
+SHOGAI_GROUPS = [
+    ("将来への備え", "保護者が亡くなったあとの年金など", re.compile(r"共済")),
+    ("手帳と、手帳で使える割引・減免", "障害者手帳があると使える割引・減免が多くあります。手帳がまだの方は、手帳の申請から",
+     re.compile(r"手帳|控除|減免|割引|免除")),
+    ("日常生活の道具・手助け", "車いす・補聴器などの道具、住まいや車の改造", re.compile(r"補装具|用具|改造|運転免許")),
+    ("お金を受け取る(手当・年金)", "申請しないと受け取れないものが多い手当・年金", re.compile(r"手当|年金|給付金")),
+    ("医療費の負担を軽くする", "通院・入院の自己負担を軽くする制度", re.compile(r"医療|通院")),
+    ("お子さんのこと", "学校・補聴器など", re.compile(r"児|特別支援")),
+]
+
+# 表示の順(上の SHOGAI_GROUPS は「振り分けの順」。扶養共済を年金に入れないため共済を先に見るなど、
+# 振り分けの都合で決まっている)。利用者には、今の暮らしに直接かかわるものから見せ、将来への備えを最後に置く
+# (2026-12-19 ChatGPT統合レビュー㉒ §4 の案。利用者の行動を実測した順ではない)
+SHOGAI_DISPLAY_ORDER = [
+    "日常生活の道具・手助け",
+    "お金を受け取る(手当・年金)",
+    "医療費の負担を軽くする",
+    "手帳と、手帳で使える割引・減免",
+    "お子さんのこと",
+    "将来への備え",
+]
+
+# 「障害者手帳が必要です」と添える制度。掲載の文を人が読み、手帳が条件(ほかの道が書かれていない)と
+# 確かめたものだけを名指しで載せる。文に「手帳」の語があるだけでは付けない
+# (2026-12-19: 補装具〈難病でも可〉・障害者控除〈申請中でも可〉・NHK受信料の免除〈公的扶助の世帯も可〉に
+#  誤って付いていた。議事_20261219_障がいページの手帳の表示と並び順.md)
+TECHO_REQUIRED = {
+    "fk-kuni-yuryodoro-shogai-waribiki",  # 有料道路の障害者割引: 身体障害者手帳・療育手帳の登録が条件
+}
 
 STYLE = """
 h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:600;word-break:auto-phrase;overflow-wrap:anywhere}
@@ -218,8 +273,65 @@ def window_section(hits):
     return out
 
 
+def card_html(it, extra=""):
+    if it.get("verified") is True:
+        badge = ' <span class="status ok">✓ 公式と照合済み</span>'
+    elif it.get("status") == "要確認":
+        badge = ' <span class="status">要確認</span>'
+    else:
+        badge = ""
+    return (
+        '<div class="card">'
+        f"<h2>{esc(it['name'])}{badge}</h2>"
+        f"{extra}"
+        f'<p class="note">{esc(it["target_household"])}</p>'
+        # 窓口行は載せない(準備シート側に地図・電話つきの窓口情報あり。
+        # 2026-09-08 掲載97件でサイズ予算超過したため一覧は対象+リンクに絞る)
+        f'<p class="acts">'
+        f'{fgsrc.link(it, "公式ページで確認する")}'
+        f'<a class="kitlink" href="../../kit/{esc(it["id"])}/">申請準備シート</a></p>'
+        "</div>"
+    )
+
+
+def needs_techo(it):
+    """「障害者手帳が必要です」と添えてよい制度か。人が確かめて TECHO_REQUIRED に名指しした制度だけ。"""
+    return it["id"] in TECHO_REQUIRED
+
+
+def shogai_groups(cards):
+    """国・県の制度を SHOGAI_GROUPS の順にまとめる。どれにも当たらない制度は「そのほか」へ。"""
+    out = [(label, hint, []) for label, hint, _rx in SHOGAI_GROUPS]
+    rest = []
+    for it in cards:
+        for i, (_label, _hint, rx) in enumerate(SHOGAI_GROUPS):
+            if rx.search(it["name"]):
+                out[i][2].append(it)
+                break
+        else:
+            rest.append(it)
+    if rest:
+        out.append(("そのほかの支援", "", rest))
+    # 手帳の制度そのものを、手帳のまとまりの先頭に
+    for label, _hint, group in out:
+        group.sort(key=lambda x: 0 if "手帳" in x["name"] else 1)
+    # 振り分けが済んだら、利用者向けの表示の順に並べ替える(「そのほか」は最後)
+    rank = {label: i for i, label in enumerate(SHOGAI_DISPLAY_ORDER)}
+    out.sort(key=lambda g: rank.get(g[0], len(rank)))
+    return [g for g in out if g[2]]
+
+
+def related_html(slug):
+    links = RELATED.get(slug)
+    if not links:
+        return ""
+    return ('<p class="note">あわせて見る: '
+            + " ・ ".join(f'<a href="../{s}/">{esc(lbl)}</a>' for s, lbl in links) + "</p>")
+
+
 def life_page(slug, events, heading, kw, items, updated):
-    hits = [it for it in items if match(it, events)]
+    extra_rx = EXTRA_MATCH.get(slug)
+    hits = [it for it in items if match(it, events) or (extra_rx and extra_rx.search(it["name"]))]
     national = [it for it in hits if it["area"] == "全国"]
     pref = [it for it in hits if it["area"] == "沖縄県"]
     local = [it for it in hits if it["area"] not in ("全国", "沖縄県")]
@@ -239,6 +351,7 @@ def life_page(slug, events, heading, kw, items, updated):
         f'{esc(heading)}のご家庭にかかわるものをまとめています。お住まいの市町村や世帯の状況によって'
         '対象は変わるため、3分診断でしぼり込むのが近道です。</p>',
         *filter(None, [fgsrc.note_html(national + pref)]),  # 止めている制度があるときだけ説明を1回出す
+        *filter(None, [related_html(slug)]),
     ]
     if verified_n:
         body.append(
@@ -250,30 +363,27 @@ def life_page(slug, events, heading, kw, items, updated):
     # 一覧の前に「どこに行けばいいか」。件数の多い一覧をいきなり見せても人は動けない
     body += window_section(hits)
     # 国・県=カード(このページの主コンテンツ)
-    for label, group in ((f"国の制度({len(national)}件)", national), (f"沖縄県の制度({len(pref)}件)", pref)):
-        if not group:
-            continue
-        body.append(f"<h2 style='font-size:1.1rem;margin-top:20px'>{esc(label)}</h2>")
-        body.append('<div class="cardgrid">')
-        for it in group:
-            if it.get("verified") is True:
-                badge = ' <span class="status ok">✓ 公式と照合済み</span>'
-            elif it.get("status") == "要確認":
-                badge = ' <span class="status">要確認</span>'
-            else:
-                badge = ""
-            body.append(
-                '<div class="card">'
-                f"<h2>{esc(it['name'])}{badge}</h2>"
-                f'<p class="note">{esc(it["target_household"])}</p>'
-                # 窓口行は載せない(準備シート側に地図・電話つきの窓口情報あり。
-                # 2026-09-08 掲載97件でサイズ予算超過したため一覧は対象+リンクに絞る)
-                f'<p class="acts">'
-                f'{fgsrc.link(it, "公式ページで確認する")}'
-                f'<a class="kitlink" href="../../kit/{esc(it["id"])}/">申請準備シート</a></p>'
-                "</div>"
-            )
-        body.append('</div>')
+    if slug == "shogai":
+        # 障がいのページは、国か県かより「何に困っているか」で探す方が早い。目的ごとにまとめる
+        for label, hint, group in shogai_groups(national + pref):
+            body.append(f"<h2 style='font-size:1.1rem;margin-top:22px'>{esc(label)}({len(group)}件)</h2>")
+            if hint:
+                body.append(f'<p class="note">{esc(hint)}</p>')
+            body.append('<div class="cardgrid">')
+            for it in group:
+                tag = ('<p class="note"><strong>障害者手帳が必要です</strong>(まず手帳の申請から)</p>'
+                       if needs_techo(it) else "")
+                body.append(card_html(it, tag))
+            body.append('</div>')
+    else:
+        for label, group in ((f"国の制度({len(national)}件)", national), (f"沖縄県の制度({len(pref)}件)", pref)):
+            if not group:
+                continue
+            body.append(f"<h2 style='font-size:1.1rem;margin-top:20px'>{esc(label)}</h2>")
+            body.append('<div class="cardgrid">')
+            for it in group:
+                body.append(card_html(it))
+            body.append('</div>')
     # 市町村独自の制度=市町村名つきリンクリスト(市町村ページ・準備シートに詳細を集約)
     if local:
         # ファイルサイズ制約のため、市町村プログラムが60件以上の場合は公式確認済みのみを表示
@@ -322,8 +432,86 @@ def life_page(slug, events, heading, kw, items, updated):
                 canon_path=f"life/{slug}/")
 
 
+# 「子どもの学び・進学」の入口(2026-12-18 代表決裁。議事_20261218_子どもの学びの入口と診断.md)
+# ライフイベント(とき)ではなく、お子さんの学校段階から探す入口。学びの制度はライフイベントのページにも出るので、入口は2つになる
+MANABI_SLUG = "manabi"
+MANABI_GROUPS = [
+    ("小・中学生", ["小学生", "中学生"], "就学援助・給食費・学習支援など"),
+    ("高校生", ["高校生"], "就学支援金・奨学給付金・通学費など"),
+    ("大学・専門学校", ["大学・専門"], "授業料の減免・給付型奨学金・学資の貸与など"),
+    ("入園前のお子さん", ["未就学"], "幼稚園・保育所の給食費など"),
+]
+
+
+def manabi_items(items):
+    return [it for it in items if it.get("category") == "教育"]
+
+
+def manabi_page(items, updated):
+    edu = manabi_items(items)
+    stage_of = {it["id"]: (it.get("school_stages") or school_stages(it)) for it in edu}
+    body = [
+        f"<h1>沖縄で子どもの学び・進学に使える可能性のある支援({len(edu)}件)</h1>",
+        '<p class="note">お子さんの学校段階から探せます。就学援助・給食費・無料塾・高校の就学支援金・奨学給付金・'
+        '大学の授業料減免など、国・沖縄県・市町村の制度をまとめています。お住まいや世帯の状況で対象は変わるため、'
+        '3分診断でしぼり込むのが近道です。</p>',
+        *filter(None, [fgsrc.note_html([it for it in edu if it["area"] in ("全国", "沖縄県")])]),
+        '<a class="btn" href="../../shindan/">3分でもらい忘れ診断をはじめる</a>',
+        '<ul class="seidolist" style="margin-top:12px">'
+        + "".join(f'<li><a href="#s{i}">{esc(lbl)} ›({esc(hint)})</a></li>'
+                  for i, (lbl, _st, hint) in enumerate(MANABI_GROUPS) if any(set(_st) & set(stage_of[it["id"]]) for it in edu))
+        + "</ul>",
+    ]
+    shown = set()
+    for i, (label, stages, _hint) in enumerate(MANABI_GROUPS):
+        group = [it for it in edu if set(stages) & set(stage_of[it["id"]])]
+        if not group:
+            continue
+        shown.update(it["id"] for it in group)
+        wide = [it for it in group if it["area"] in ("全国", "沖縄県")]
+        local = [it for it in group if it["area"] not in ("全国", "沖縄県")]
+        body.append(f"<h2 id='s{i}' style='font-size:1.15rem;margin-top:26px'>{esc(label)}({len(group)}件)</h2>")
+        if wide:
+            body.append('<div class="cardgrid">')
+            for it in wide:
+                badge = (' <span class="status ok">✓ 公式と照合済み</span>' if it.get("verified") is True
+                         else ' <span class="status">要確認</span>' if it.get("status") == "要確認" else "")
+                who = "国" if it["area"] == "全国" else "沖縄県"
+                body.append(
+                    '<div class="card">'
+                    f"<h2>{esc(it['name'])}{badge}</h2>"
+                    f'<p class="note">{who}の制度。{esc(it["target_household"])}</p>'
+                    f'<p class="acts">{fgsrc.link(it, "公式ページで確認する")}'
+                    f'<a class="kitlink" href="../../kit/{esc(it["id"])}/">申請準備シート</a></p>'
+                    "</div>")
+            body.append("</div>")
+        if local:
+            body.append('<p class="note" style="margin-top:12px">市町村の制度(お住まいの市町村のものだけが対象です)</p>')
+            body.append('<ul class="seidolist">')
+            for it in sorted(local, key=lambda x: (x["area"], x["name"])):
+                mark = "✓ " if it.get("verified") is True else ""
+                body.append(f'<li><a href="../../kit/{esc(it["id"])}/">{mark}{esc(it["area"])}: {esc(it["name"])}</a></li>')
+            body.append("</ul>")
+    rest = [it for it in edu if it["id"] not in shown]
+    if rest:
+        body.append(f"<h2 style='font-size:1.15rem;margin-top:26px'>そのほかの学びの支援({len(rest)}件)</h2>")
+        body.append('<ul class="seidolist">')
+        for it in rest:
+            body.append(f'<li><a href="../../kit/{esc(it["id"])}/">{esc(it["area"])}: {esc(it["name"])}</a></li>')
+        body.append("</ul>")
+    body.append(
+        '<a class="linebtn" href="https://allgroup-inc.github.io/hojo-hq/go/fg-life/" target="_blank" rel="noopener" '
+        "onclick=\"if(window.fgTrack)fgTrack('line_add_click')\">💬 学びの制度の締切をLINEで受け取る"
+        "<span>締切の約1か月前にお知らせ・新しい制度が増えたときも(無料)</span></a>")
+    title = f"沖縄の子どもの学び・進学の支援まとめ({len(edu)}件)|就学援助・給食費・奨学給付金|もらいわすれ堂"
+    desc = (f"沖縄で子どもの学び・進学に使える可能性のある支援{len(edu)}件を、小・中学生/高校生/大学・専門学校の段階別にまとめました。"
+            "就学援助・給食費・無料塾・高校の就学支援金・奨学給付金など。公式ページと照合して掲載。無料・匿名の3分診断つき。")
+    crumbs = breadcrumb_jsonld([("もらいわすれ堂", ""), ("ライフイベント別まとめ", "life/"), ("子どもの学び・進学", None)])
+    return page(title, desc, "\n".join(body), updated, head_extra=crumbs, canon_path=f"life/{MANABI_SLUG}/")
+
+
 def index_page(items, updated):
-    lis = []
+    lis = [f'<li><a href="{MANABI_SLUG}/">子どもの学び・進学(学校段階から探す・{len(manabi_items(items))}件)</a></li>']
     for slug, events, heading, kw in EVENTS:
         n = sum(1 for it in items if match(it, events))
         lis.append(f'<li><a href="{slug}/">{esc(heading)}({n}件)</a></li>')
@@ -360,7 +548,11 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(life_page(slug, events, heading, kw, items, updated))
-    print(f"生成完了: ライフイベント{len(EVENTS)}ページ+一覧1ページ(制度{len(items)}件から)")
+    d = os.path.join(OUT_DIR, MANABI_SLUG)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        f.write(manabi_page(items, updated))
+    print(f"生成完了: ライフイベント{len(EVENTS)}ページ+子どもの学び1ページ+一覧1ページ(制度{len(items)}件から)")
 
 
 if __name__ == "__main__":

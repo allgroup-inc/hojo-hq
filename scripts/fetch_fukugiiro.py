@@ -26,6 +26,7 @@ from datetime import datetime, timezone, timedelta
 
 sys.path.insert(0, os.path.dirname(__file__))
 from validate_fukugiiro import validate  # noqa: E402
+from fg_school_stages import school_stages  # noqa: E402
 from fg_combine import apply_default_combine  # noqa: E402 併給注意の自動付与(2026-08-25 小柳さん指示)
 
 JST = timezone(timedelta(hours=9))
@@ -48,6 +49,9 @@ MAX_UNEXPLAINED_LOSS = 2
 # 4xx(403=遮断・404/410=消滅)は一時的とみなさない。
 TRANSIENT_GRACE_DAYS = 7
 MAX_TRANSIENT_CARRY = 3
+# 持ち越す制度のうち締切まで NEAR_DEADLINE_DAYS 日以内(期限あり)のものは、掲載は続けるが「要確認」に下げる。
+# 議事_20261217_持ち越し中の締切間近の制度を要確認に下げる.md
+NEAR_DEADLINE_DAYS = 7
 
 # シード: 承認済みドメインの主要制度(URLは2026-07-22に検索で特定。到達性は毎回実行時に再確認)
 SEEDS = [
@@ -269,8 +273,11 @@ SEEDS = [
         "category": "仕事・失業", "life_events": ["失業"],
         "issuer": "厚生労働省", "area": "全国",
         "target_household": "勤務先の倒産などで賃金が支払われないまま退職した方が対象となる可能性があります",
-        "how_to_apply": "労働基準監督署",
-        "source_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/kijungyosei/miharai/index.html",
+        "how_to_apply": "最寄りの労働基準監督署(または労働者健康安全機構の未払賃金立替払相談コーナー)",
+        # 2026-12-17: 旧URL(kijungyosei/miharai/index.html)は 404。厚生労働省「未払賃金立替払制度の概要と実績」へ移っていた
+        # (2026-12-17 取得して照合: 「企業倒産により賃金が支払われないまま退職した労働者に対して、未払賃金の一部を立替払する制度」、
+        # 相談先「最寄りの労働基準監督署又は労働者健康安全機構の未払賃金立替払相談コーナー」)
+        "source_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/shinsai_rousaihoshouseido/tatekae/index.html",
         "match_tokens": ["未払賃金"],
         # 官公庁サイトのbot遮断で到達性チェックが間欠的に落ち、掲載から静かに消えた実績あり(2026-09-01 おもてなし総点検で検出)。手動確認済み扱いにする
         "assume_reachable": True,
@@ -288,7 +295,9 @@ SEEDS = [
     {
         "id": "fk-kuni-nenkin-kyufukin",
         "name": "年金生活者支援給付金",
-        "category": "生活支援", "life_events": ["低所得・生活苦"],
+        # 老齢・障害・遺族の基礎年金を受け取る方が対象のため、介護・障がいのページにも出す
+        # (2026-12-18: 同じ制度の fk-kuni-nenkin-shien-kyufukin をこちらへまとめた。fg_merged.py)
+        "category": "生活支援", "life_events": ["低所得・生活苦", "介護", "障がい"],
         "issuer": "厚生労働省", "area": "全国",
         "target_household": "年金を受給していて所得が一定以下の方が対象となる可能性があります(年金に上乗せして支給されます)",
         "how_to_apply": "日本年金機構(年金事務所)への請求",
@@ -495,6 +504,9 @@ from fg_source_status import dead_sources, mark_unavailable
 # 廃止・終了した制度の根拠。シードから外すときは id をキーに日付・理由・出典を残す
 # (残さずに外すと「理由なく消えた」扱いになり、公開用の更新が保留される)
 RETIRED = {}
+# 重複を1件にまとめて外した制度も、同じく理由のある削除として扱う(管理は fg_merged.py の1か所)
+from fg_merged import MERGED  # noqa: E402
+RETIRED.update({k: {"date": v["date"], "reason": v["reason"], "source": f"統合先 {v['into']}"} for k, v in MERGED.items()})
 
 _robots_cache = {}
 
@@ -587,11 +599,26 @@ def _days_between(since, now):
         return 0.0
 
 
+def near_deadline(item, now, days=NEAR_DEADLINE_DAYS):
+    """期限ありの制度で、締切まで days 日以内か(日付は JST の暦日で比べる。締切当日は0日)。
+    締切が読めないものは False(ここで締切を推測しない)。"""
+    if item.get("deadline_type") != "期限あり" or not item.get("deadline"):
+        return False
+    try:
+        left = (datetime.strptime(str(item["deadline"])[:10], "%Y-%m-%d").date()
+                - datetime.strptime(now[:10], "%Y-%m-%d").date()).days
+    except (TypeError, ValueError):
+        return False
+    return left <= days
+
+
 def carry_transient(fail_detail, prev_public_by_id, prev_carry, now,
                     grace_days=TRANSIENT_GRACE_DAYS, max_carry=MAX_TRANSIENT_CARRY):
     """一時的に開けない出典の制度を、前回の公開内容のまま持ち越す。
     戻り値: (持ち越す制度の一覧, {id: {since, reason}}, {id: 猶予切れの理由})。
-    持ち越さなかった制度(猶予切れ・件数超過・前回の公開データに無い)は、呼び出し側で従来どおり取得失敗として扱う。"""
+    持ち越さなかった制度(猶予切れ・件数超過・前回の公開データに無い)は、呼び出し側で従来どおり取得失敗として扱う。
+    締切まで NEAR_DEADLINE_DAYS 日以内の制度は、掲載は続けるが「要確認」に下げて持ち越す
+    (古い確認結果のまま「検証済み」と見せ続けない。締切の延長・早期終了はこの時期に起きやすい。2026-12-17)。"""
     cands = {i: d for i, d in fail_detail.items() if is_transient(d) and i in prev_public_by_id}
     if not cands or len(cands) > max_carry:
         return [], {}, {}
@@ -601,8 +628,13 @@ def carry_transient(fail_detail, prev_public_by_id, prev_carry, now,
         if _days_between(since, now) > grace_days:
             expired[i] = f"一時的な取得失敗が{grace_days}日を超えました({since}から・{d})"
             continue
-        carried.append(dict(prev_public_by_id[i]))
+        item = dict(prev_public_by_id[i])
         status[i] = {"since": since, "reason": d}
+        if near_deadline(item, now):
+            item["verified"] = False
+            item["status"] = "要確認"
+            status[i]["downgraded"] = f"締切({item['deadline']})まで{NEAR_DEADLINE_DAYS}日以内のため要確認に下げた"
+        carried.append(item)
     return carried, status, expired
 
 
@@ -693,6 +725,9 @@ def main():
             "notes": "出典: " + seed["issuer"].split("(")[0] + "ウェブサイト",
             "fetched_at": now,
         })
+        # 学びの制度は、どの学校段階のお子さん向けかを持たせる(診断と「子どもの学び・進学」のページが読む)
+        if item.get("category") == "教育":
+            item["school_stages"] = school_stages(item)
         # 併給(ダブり)注意: リスクグループ該当でシードに combine が無ければ既定文を付与
         apply_default_combine(item)
         items.append(item)
@@ -745,7 +780,8 @@ def main():
         failed[i] = why
     if transient_carried:
         print("::warning::出典が一時的に開けないため、前回の公開内容のまま掲載を続けている制度: "
-              + ", ".join(f"{i}({v['reason']}・{v['since']}から)" for i, v in transient_carried.items()))
+              + ", ".join(f"{i}({v['reason']}・{v['since']}から" + ("・要確認に下げた" if v.get("downgraded") else "") + ")"
+                          for i, v in transient_carried.items()))
     if transient_expired:
         print("::warning::一時的な取得失敗の猶予を超えたため、公開用の更新を保留します: " + ", ".join(sorted(transient_expired)))
 

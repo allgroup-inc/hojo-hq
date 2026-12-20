@@ -7791,5 +7791,500 @@
     "rechecked": true
    }
   ]
+ },
+ {
+  "date": "2026-12-16",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 2,
+   "joined": 2
+  },
+  "items": [
+   {
+    "name": "「ポスト5G情報通信システム基盤強化研究開発事業（社会課題解決に向けた量子コンピュータ次世代機開発・実証の加速）」（g12-3：ミドルウェア）の追加公募",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ0000046M0LUAU",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和８年度当初）【近畿支部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYucMAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "地上基幹放送等に関する耐災害性強化支援事業（令和８年度公募）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFjMAP",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "「グリーンイノベーション基金事業の俯瞰及び活用に関する調査」の公募",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004F3t9UAC",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "沖縄ものづくり製品開発・技術導入支援事業",
+    "url": "https://okinawa-ric.jp/service/post-18.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "amount_in_source": "1,200万円以内(初年度) 1,200万円以内(翌年度) ※予定 ※継続審査有"
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページは補助金・助成金（資金交付）の制度ではなく、専門家による現場訪問や伴走支援等の支援サービスの案内です（補助金に関する記述がありません）。"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
+ },
+ {
+  "date": "2026-12-17",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 3,
+   "joined": 3
+  },
+  "items": [
+   {
+    "name": "LPガス料金高騰に対する支援",
+    "url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1023850.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "amount_in_source": "900円（月額300円）"
+   },
+   {
+    "name": "【応募事業者】令和８年度 プラスチック等資源循環システム構築実証事業　＜四次公募＞",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004PHPxUAO",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "京都市企業立地促進制度補助金［お試し立地支援制度］",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFiMAP",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和８年度当初）【九州監督部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYurMAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "電気料金高騰に対する支援",
+    "url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1010146.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    }
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページは専門サポーターによる現場訪問型の伴走支援（相談窓口事業）の案内であり、補助金・助成金制度に関する言及がありません。"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
+ },
+ {
+  "date": "2026-12-18",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 2,
+   "joined": 2
+  },
+  "items": [
+   {
+    "name": "令和８年度子育て【改修型】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSFMA5",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "【経済産業省】ものづくり・商業・サービス生産性向上促進補助金（21次締切）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDX4vMAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "令和６年度補正予算　商用車等の電動化促進事業",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDL8JMAX",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "京都市企業立地促進制度補助金［本社・工場等新増設等支援制度］",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFhMAP",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "沖縄物流デジタル技術活用推進事業",
+    "url": "https://okinawa-ric.jp/service/logidigi.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    }
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
+ },
+ {
+  "date": "2026-12-19",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 2,
+   "joined": 2
+  },
+  "items": [
+   {
+    "name": "令和８年度 脱炭素成長型経済構造移行推進対策費補助金 （業務用建築物の脱炭素改修加速化事業）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDa1bMAD",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "休廃止鉱山の鉱害防止に係るエネルギー使用合理化事業費補助金（令和８年度）【中国監督部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYvnMAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和８年度当初）【中国監督部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYuhMAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "令和８年度 国内資源循環体制構築に向けた再エネ関連製品及びベース素材の全体最適化実証事業",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004PoIfUAK",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "「Boost Up OKINAWA 2026」参加企業の募集",
+    "url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1034726.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    }
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページは専門窓口による現場訪問・伴走支援サービスの案内であり、補助金・助成金制度に関する言及がありません。"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
+ },
+ {
+  "date": "2026-12-20",
+  "status": "mismatch",
+  "sample": 5,
+  "recheck": 1,
+  "ng": 0,
+  "ng_recheck": 1,
+  "judge_state": {
+   "Claude": "unconfigured",
+   "Gemini": "ok",
+   "照合処理": "ok"
+  },
+  "gemini": {
+   "enabled": true,
+   "eligible": 2,
+   "joined": 2
+  },
+  "items": [
+   {
+    "name": "休廃止鉱山鉱害防止等工事費補助金（令和８年度当初）【九州監督部】",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYurMAH",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "令和8年度　建築GX・DX推進事業",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDZ2OMAX",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "［第十二回］事業再構築補助金（交付申請等）",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ2000000qhOQMAY",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "京都市企業立地促進制度補助金［本社・工場等新増設等支援制度］",
+    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFhMAP",
+    "method": "jgrants",
+    "status": "ok",
+    "judges": [
+     "api"
+    ],
+    "ok": true,
+    "issues": []
+   },
+   {
+    "name": "稼ぐ海外展開モデル支援事業補助金",
+    "url": "https://okinawa-ric.jp/service/post-32-1.html",
+    "method": "ai",
+    "status": "ok",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": true,
+    "issues": [],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    }
+   },
+   {
+    "name": "よろず支援拠点事業 生産性向上支援センター",
+    "url": "https://okinawa-ric.jp/service/post-58-1.html",
+    "method": "ai",
+    "status": "mismatch",
+    "judges": [
+     "Gemini"
+    ],
+    "ok": false,
+    "issues": [
+     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+     "Gemini: 出典ページは専門サポーターによる訪問・伴走支援窓口の案内であり、補助金・助成金制度に関する記載がありません。"
+    ],
+    "judge_status": {
+     "Claude": "unconfigured",
+     "Gemini": "ok"
+    },
+    "rechecked": true
+   }
+  ]
  }
 ]

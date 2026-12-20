@@ -3,6 +3,7 @@
  *   Node側は tests/shindan.test.mjs のトラジェクトリevalで検証される(CI必須)。
  * - 方針(診断フロー設計v1・守り部):
  *   - 医療・健康/介護カテゴリと「障がい」対象制度は診断結果に出さない(掲載ページ案内のみ)
+ *     「障がい」は、ほかの状況も持つ制度(特別児童扶養手当など)も含めて出さない(2026-12-19 から)
  *   - 出力は「可能性: 高/中」の2段階+要確認表示。断定語は使わない
  */
 (function (global) {
@@ -10,7 +11,36 @@
 
   var EXCLUDED_CATEGORIES = ["医療・健康", "介護"];
   var EXCLUDED_EVENTS = ["障がい"];
+  // 「障がい」を持っていても、障がいの制度ではないもの(id で名指し)。
+  // 年金生活者支援給付金は老齢・障害・遺族の年金を受け取る人すべてが対象で、
+  // 2026-12-19 の #730 で外れたため、子どものいない世帯が「介護」を選ぶと結果が0件になっていた。
+  // fk-kuni-nenkin-kyufukin は #725 で重複をまとめた後に残る方、shien の方はまとめる前の id
+  var EXCLUDED_EVENTS_EXCEPT = ["fk-kuni-nenkin-kyufukin", "fk-kuni-nenkin-shien-kyufukin"];
   var SCHOOL_AGES = ["高校生", "大学・専門"];
+  // 子育ての制度のうち、掲載の文に子どもの年齢の条件が書いてあるもの → 出してよい年齢帯(Q3 の選択肢)。
+  // 書いていない制度(児童扶養手当・育児休業給付など)は載せない=今までどおり年齢で絞らない。
+  // 妊娠・出産を選んだ人には、妊娠・出産の制度は年齢に関係なく出す(上の子がいて次の子を妊娠中の世帯)。
+  // 制度データは変えず、診断の側の表で持つ(2026-12-19 診断の取りこぼし点検 E・F1。
+  // 議事_20261219_診断の絞り込み_子育ての年齢と障がい.md)。
+  var CHILD_AGE_BANDS = {
+    "fk-kuni-jidoteate": ["未就学", "小学生", "中学生", "高校生"],          // 高校生年代まで
+    "fk-kuni-hoiku-mushoka": ["未就学"],                                   // 3〜5歳(非課税世帯は0〜2歳も)
+    "fk-kuni-shussan-ouen": ["未就学"],                                    // 妊娠・出産、0〜2歳
+    "fk-kitadaito-tosen-hojo": ["小学生", "中学生"],                       // 小学1年〜中学3年
+    "fk-tarama-kodomo-iryo": ["未就学", "小学生", "中学生", "高校生"],      // 高校生以下
+    "fk-tokashiki-sango-care": ["未就学"],                                 // 出産後おおむね1年以内
+    "fk-zamami-hoikuryo-keigen": ["未就学"],                               // 幼稚園入園料・保育料
+    "fk-kunigami-nyugaku-iwaikin": ["未就学", "小学生", "中学生"],          // 小・中学校の入学、中学校の卒業
+    "fk-okinawashi-hoikuryo": ["未就学"],                                  // 保育所等の保育料
+    "fk-nakagusuku-shussan-ouen": ["未就学"],                              // 妊娠届出・出産後
+    "fk-nakagusuku-daisanshi-hoiku": ["未就学"],                           // 就学前のお子さん
+    "fk-nanjo-shussan-ouen": ["未就学"],
+    "fk-nakijin-shussan-ouen": ["未就学"],
+    "fk-onna-shussan-ouen": ["未就学"],
+    "fk-kumejima-omutsuken": ["未就学"],                                   // お子さんが生まれた世帯
+    "fk-ie-kosodate-shienkin": ["未就学"],                                 // 出産祝金
+    "fk-ogimi-shussan-iwai": ["未就学"]                                    // 出産祝金
+  };
   // 診断は世帯の形(ひとり親かどうか)・所得を聞かない。そのため、特定の状況向けの制度は
   // 同じ可能性の中で後ろに回す(2026-12 おもてなし総点検: ふたり親の世帯の最初の1件が
   // ひとり親向けになり「自分向けではない」と感じさせていた)。出さないのではなく、順番だけ変える。
@@ -46,9 +76,10 @@
       var it = items[i];
       if (EXCLUDED_CATEGORIES.indexOf(it.category) >= 0) continue;
       var excluded = false;
-      for (var j = 0; j < EXCLUDED_EVENTS.length; j++) {
-        if ((it.life_events || []).indexOf(EXCLUDED_EVENTS[j]) >= 0 &&
-            (it.life_events || []).length === 1) { excluded = true; }
+      // 「障がい」を持つ制度は、ほかの状況を持っていても出さない(2026-12-19 まで「障がい」だけの制度に限っていたため、
+      // 特別児童扶養手当などが子どものいる世帯の全員に出ていた。議事_20261214 では「段階3で選んだときだけ出す」と決めている)
+      for (var j = 0; j < EXCLUDED_EVENTS.length && EXCLUDED_EVENTS_EXCEPT.indexOf(it.id) < 0; j++) {
+        if ((it.life_events || []).indexOf(EXCLUDED_EVENTS[j]) >= 0) { excluded = true; }
       }
       if (excluded) continue;
 
@@ -69,9 +100,22 @@
           lifeEvents.indexOf("妊娠・出産") >= 0;
         if (!pregnancy) continue;
       }
-      // 教育カテゴリは高校生・大学等の年齢帯か、入学イベントがあるとき
+      // 子育ての制度で年齢の条件が分かっているもの: お子さんの年齢帯が1つも合わなければ出さない
+      // (年齢を答えていないときは絞らない。妊娠・出産を選んだ人には妊娠・出産の制度を出す)
+      var bands = CHILD_AGE_BANDS[it.id];
+      if (bands && childAges.length) {
+        var bandHit = childAges.some(function (ag) { return bands.indexOf(ag) >= 0; });
+        var pregnant = lifeEvents.indexOf("妊娠・出産") >= 0 && (it.life_events || []).indexOf("妊娠・出産") >= 0;
+        if (!bandHit && !pregnant) continue;
+      }
+      // 教育カテゴリは、制度の学校段階(school_stages)とお子さんの年齢が合うか、入学イベントがあるとき。
+      // 段階が無い制度(古いデータ・段階を決められない制度)は従来どおり高校生・大学等の年齢帯で判定する
+      // (2026-12-18: 小・中学生の家庭に就学援助や無料塾が出ていなかった。議事_20261218_子どもの学びの入口と診断.md)
       if (it.category === "教育") {
-        var ageHit = childAges.some(function (ag) { return SCHOOL_AGES.indexOf(ag) >= 0; });
+        var stages = it.school_stages;
+        var ageHit = childAges.some(function (ag) {
+          return (stages && stages.length) ? stages.indexOf(ag) >= 0 : SCHOOL_AGES.indexOf(ag) >= 0;
+        });
         var nyugaku = lifeEvents.indexOf("入園・入学") >= 0;
         if (!ageHit && !nyugaku) continue;
       }
@@ -188,7 +232,28 @@
     return lo === hi ? "約" + manYen(lo, false) : "約" + manYen(lo, false) + "〜" + manYen(hi, true);
   }
 
-  var api = { matchSeido: matchSeido, summarize: summarize, estimateAmounts: estimateAmounts, rangeText: rangeText, AMOUNT_RULES: AMOUNT_RULES };
+  // 締切を過ぎたかどうか(2026-12-15)。締切を過ぎた制度は収集の段階で掲載から外れるが、収集が遅れると
+  // 外れるまでの間も結果に出る。そのため表示の側でも日本時間の日付で判定し、「受付は終了した可能性」を添える。
+  // 締切日の当日は受付中として扱う(締切 < 今日 のときだけ過ぎたとみなす)。端末の時刻が狂っていても
+  // 制度は消さず、注意書きを足すだけにする。
+  function todayJST(nowMs) {
+    var t = typeof nowMs === "number" ? nowMs : Date.now();
+    return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function deadlinePassed(item, today) {
+    if (!item || item.deadline_type !== "期限あり") return false;
+    var dl = String(item.deadline || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dl)) return false;
+    return dl < (today || todayJST());
+  }
+  function deadlineText(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ""));
+    return m ? (+m[1]) + "年" + (+m[2]) + "月" + (+m[3]) + "日" : String(d || "");
+  }
+
+  var api = { matchSeido: matchSeido, summarize: summarize, estimateAmounts: estimateAmounts, rangeText: rangeText, AMOUNT_RULES: AMOUNT_RULES,
+              todayJST: todayJST, deadlinePassed: deadlinePassed, deadlineText: deadlineText, CHILD_AGE_BANDS: CHILD_AGE_BANDS,
+              EXCLUDED_EVENTS_EXCEPT: EXCLUDED_EVENTS_EXCEPT };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   } else {

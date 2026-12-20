@@ -1,0 +1,14 @@
+{
+  "updated_at": "2026-01-01 09:00",
+  "count": 5,
+  "by_tag": {"nationwide": 3, "okinawa": 2},
+  "by_source": {"e2e-fixture": 5},
+  "_note": "E2Eテスト専用の固定データ(tests/e2e/diagnosis.spec.js)。本番の制度ではない。本番の掲載が日々入れ替わっても、診断画面の作りだけを確かめられるようにするためのもの",
+  "items": [
+    {"id": "e2e-1", "name": "E2E固定データ 販路開拓の補助金", "issuer": "E2Eテスト", "target_area": "沖縄県", "target_biz": "飲食・小売", "employees": "従業員数の制約なし", "max_amount": 1000000, "deadline": "2099-03-31", "source_url": "https://www.pref.okinawa.lg.jp/", "tag": "okinawa", "fetched_at": "2026-01-01 09:00", "status": "募集中"},
+    {"id": "e2e-2", "name": "E2E固定データ 設備投資の補助金", "issuer": "E2Eテスト", "target_area": "全国", "target_biz": "", "employees": "従業員数の制約なし", "max_amount": 5000000, "deadline": "2099-04-30", "source_url": "https://www.jgrants-portal.go.jp/subsidy/e2e-2", "tag": "nationwide", "fetched_at": "2026-01-01 09:00", "status": "募集中"},
+    {"id": "e2e-3", "name": "E2E固定データ 上限額非公表の制度", "issuer": "E2Eテスト", "target_area": "全国", "target_biz": "", "employees": "従業員数の制約なし", "max_amount": 0, "deadline": "2099-05-31", "source_url": "https://www.jgrants-portal.go.jp/subsidy/e2e-3", "tag": "nationwide", "fetched_at": "2026-01-01 09:00", "status": "募集中"},
+    {"id": "e2e-4", "name": "E2E固定データ 大型公募(1億円超)", "issuer": "E2Eテスト", "target_area": "全国", "target_biz": "", "employees": "従業員数の制約なし", "max_amount": 500000000, "deadline": "2099-06-30", "source_url": "https://www.jgrants-portal.go.jp/subsidy/e2e-4", "tag": "nationwide", "fetched_at": "2026-01-01 09:00", "status": "募集中"},
+    {"id": "e2e-5", "name": "E2E固定データ 那覇市の制度", "issuer": "E2Eテスト", "target_area": "那覇市", "target_biz": "", "employees": "従業員数の制約なし", "max_amount": 300000, "deadline": "2099-07-31", "source_url": "https://www.city.naha.okinawa.jp/", "tag": "okinawa", "fetched_at": "2026-01-01 09:00", "status": "募集中"}
+  ]
+}

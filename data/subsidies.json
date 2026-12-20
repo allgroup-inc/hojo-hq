@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-14 21:03",
+ "updated_at": "2026-12-20 20:32",
  "count": 104,
  "by_tag": {
   "nationwide": 79,
@@ -7,104 +7,6 @@
   "shokei": 6
  },
  "items": [
-  {
-   "id": "a0WfQ000003kEuHUAU",
-   "name": "小規模事業者持続化補助金＜創業型＞ 第４回受付締切",
-   "issuer": "小規模事業者持続化補助金＜創業型＞",
-   "target_area": "全国",
-   "target_biz": "",
-   "employees": "20名以下",
-   "max_amount": 2000000,
-   "deadline": "2026-12-15",
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003kEuHUAU",
-   "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
-   "status": "募集中"
-  },
-  {
-   "id": "a0WfQ000003pvCDUAY",
-   "name": "令和８年度２次公募 情報処理・サービス・製造産業事業費補助金 （重要鉱物に係るサプライチェーン強靱化事業）",
-   "issuer": "重要鉱物に係るサプライチェーン強靱化事業",
-   "target_area": "全国",
-   "target_biz": "",
-   "employees": "従業員数の制約なし",
-   "max_amount": 0,
-   "deadline": "2026-12-15",
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003pvCDUAY",
-   "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
-   "status": "募集中"
-  },
-  {
-   "id": "a0WfQ000003lu8IUAQ",
-   "name": "【令和８年度】二酸化炭素排出抑制対策事業費等補助金（低炭素型建材活用新築ZEB支援事業）（三次公募）",
-   "issuer": "建築物等のZEB化・省CO2化普及加速事業",
-   "target_area": "全国",
-   "target_biz": "",
-   "employees": "従業員数の制約なし",
-   "max_amount": 500000000,
-   "deadline": "2026-12-15",
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003lu8IUAQ",
-   "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
-   "status": "募集中"
-  },
-  {
-   "id": "a0WfQ000004H0qvUAC",
-   "name": "2026年度～2027年度「脱炭素社会実現に向けた省エネルギー技術の研究開発・社会実装促進プログラムおよび戦略的省エネルギー技術革新プログラムの成果把握および分析業務等」の公募",
-   "issuer": "",
-   "target_area": "全国",
-   "target_biz": "",
-   "employees": "従業員数の制約なし",
-   "max_amount": 0,
-   "deadline": "2026-12-15",
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004H0qvUAC",
-   "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
-   "status": "募集中"
-  },
-  {
-   "id": "a0WfQ000003qLZhUAM",
-   "name": "「ポスト５Ｇ情報通信システム基盤強化研究開発事業／記録レス介護実現のための介護特化モデル等に関する研究開発（委託）」の公募",
-   "issuer": "ポスト５Ｇ情報通信システム基盤強化研究開発事業",
-   "target_area": "全国",
-   "target_biz": "",
-   "employees": "従業員数の制約なし",
-   "max_amount": 0,
-   "deadline": "2026-12-16",
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003qLZhUAM",
-   "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
-   "status": "募集中"
-  },
-  {
-   "id": "a0WJ200000CDYBxMAP",
-   "name": "INPIT事業再編計画支援事業補助金（令和８年度）",
-   "issuer": "INPIT事業再編計画支援事業補助金",
-   "target_area": "全国",
-   "target_biz": "",
-   "employees": "901名以上",
-   "max_amount": 6500000,
-   "deadline": "2026-12-18",
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYBxMAP",
-   "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
-   "status": "募集中"
-  },
-  {
-   "id": "a0WJ200000CDYC7MAP",
-   "name": "【令和８年度】ＰＣＢ汚染変圧器高効率化補助金",
-   "issuer": "令和８年度ＰＣＢ汚染変圧器高効率化補助金",
-   "target_area": "全国",
-   "target_biz": "",
-   "employees": "従業員数の制約なし",
-   "max_amount": 1000000,
-   "deadline": "2026-12-18",
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYC7MAP",
-   "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
-   "status": "募集中"
-  },
   {
    "id": "a0WfQ000003xRGzUAM",
    "name": "【令和９年度・第１回】INPIT外国出願補助金",
@@ -116,7 +18,7 @@
    "deadline": "2026-12-21",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003xRGzUAM",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -130,7 +32,7 @@
    "deadline": "2026-12-22",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ0000043Od4UAE",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -144,7 +46,7 @@
    "deadline": "2026-12-23",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003cAFxUAM",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -158,7 +60,7 @@
    "deadline": "2026-12-23",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003rYGLUA2",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -172,7 +74,7 @@
    "deadline": "2026-12-24",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDa1bMAD",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -186,7 +88,7 @@
    "deadline": "2026-12-25",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDderMAD",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -200,7 +102,7 @@
    "deadline": "2026-12-28",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDHQZMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -214,7 +116,7 @@
    "deadline": "2026-12-28",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDVkeMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -228,7 +130,21 @@
    "deadline": "2026-12-28",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY6KMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
+   "status": "募集中"
+  },
+  {
+   "id": "a0WfQ000003qLZhUAM",
+   "name": "「ポスト５Ｇ情報通信システム基盤強化研究開発事業／記録レス介護実現のための介護特化モデル等に関する研究開発（委託）」の公募",
+   "issuer": "ポスト５Ｇ情報通信システム基盤強化研究開発事業",
+   "target_area": "全国",
+   "target_biz": "",
+   "employees": "従業員数の制約なし",
+   "max_amount": 0,
+   "deadline": "2026-12-28",
+   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003qLZhUAM",
+   "tag": "nationwide",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -242,7 +158,7 @@
    "deadline": "2026-12-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY7KMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -256,7 +172,7 @@
    "deadline": "2026-12-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDZ2OMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -270,7 +186,7 @@
    "deadline": "2027-01-07",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004CX4LUAW",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -284,7 +200,7 @@
    "deadline": "2027-01-12",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ0000046M0LUAU",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -298,7 +214,7 @@
    "deadline": "2027-01-15",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDWZ9MAP",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -312,7 +228,7 @@
    "deadline": "2027-01-20",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDeC1MAL",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -326,7 +242,7 @@
    "deadline": "2027-01-22",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004HcxpUAC",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -340,7 +256,7 @@
    "deadline": "2027-01-22",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004XbmTUAS",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -354,7 +270,7 @@
    "deadline": "2027-01-25",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004LT4jUAG",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -368,7 +284,7 @@
    "deadline": "2027-01-28",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYq2MAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -382,7 +298,7 @@
    "deadline": "2027-01-29",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXRpMAP",
    "tag": "okinawa",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -396,7 +312,7 @@
    "deadline": "2027-01-29",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MkbNUAS",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -410,7 +326,7 @@
    "deadline": "2027-01-29",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDZDCMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -424,7 +340,7 @@
    "deadline": "2027-01-29",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MnxRUAS",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -438,7 +354,7 @@
    "deadline": "2027-01-29",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSPMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -452,7 +368,7 @@
    "deadline": "2027-01-29",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdPBMA1",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -466,7 +382,7 @@
    "deadline": "2027-01-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDeRiMAL",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -480,7 +396,91 @@
    "deadline": "2027-02-08",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004PHPxUAO",
    "tag": "okinawa",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
+   "status": "募集中"
+  },
+  {
+   "id": "a0WfQ000004PoIfUAK",
+   "name": "令和８年度 国内資源循環体制構築に向けた再エネ関連製品及びベース素材の全体最適化実証事業",
+   "issuer": "二酸化炭素排出抑制対策等補助金",
+   "target_area": "全国",
+   "target_biz": "",
+   "employees": "従業員数の制約なし",
+   "max_amount": 0,
+   "deadline": "2027-02-15",
+   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004PoIfUAK",
+   "tag": "nationwide",
+   "fetched_at": "2026-12-20 20:30",
+   "status": "募集中"
+  },
+  {
+   "id": "a0WJ200000CDYkCMAX",
+   "name": "③太陽光パネルリサイクル設備導入事業（バリューチェーン）【令和８年度第５次公募】",
+   "issuer": "プラスチック資源・金属資源等のバリューチェーン脱炭素化 のための高度化設備導入等促進事業",
+   "target_area": "全国",
+   "target_biz": "",
+   "employees": "従業員数の制約なし",
+   "max_amount": 7297000000,
+   "deadline": "2027-02-15",
+   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYkCMAX",
+   "tag": "nationwide",
+   "fetched_at": "2026-12-20 20:30",
+   "status": "募集中"
+  },
+  {
+   "id": "a0WJ200000CDYkHMAX",
+   "name": "④リチウム蓄電池リサイクル設備導入事業（バリューチェーン）【令和８年度第５次公募】",
+   "issuer": "プラスチック資源・金属資源等のバリューチェーン脱炭素化 のための高度化設備導入等促進事業",
+   "target_area": "全国",
+   "target_biz": "",
+   "employees": "従業員数の制約なし",
+   "max_amount": 7297000000,
+   "deadline": "2027-02-15",
+   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYkHMAX",
+   "tag": "nationwide",
+   "fetched_at": "2026-12-20 20:30",
+   "status": "募集中"
+  },
+  {
+   "id": "a0WJ200000CDYiwMAH",
+   "name": "①省CO2型プラスチック高度リサイクル設備導入事業（バリューチェーン）【令和８年度５次公募】",
+   "issuer": "プラスチック資源・金属資源等のバリューチェーン脱炭素化 のための高度化設備導入等促進事業",
+   "target_area": "全国",
+   "target_biz": "",
+   "employees": "従業員数の制約なし",
+   "max_amount": 7297000000,
+   "deadline": "2027-02-15",
+   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYiwMAH",
+   "tag": "nationwide",
+   "fetched_at": "2026-12-20 20:30",
+   "status": "募集中"
+  },
+  {
+   "id": "a0WJ200000CDYjRMAX",
+   "name": "②化石資源由来プラスチックを代替する再生可能資源由来素材 の省CO2型製造設備導入事業（バリューチェーン）【令和８年度第５次公募】",
+   "issuer": "プラスチック資源・金属資源等のバリューチェーン脱炭素化 のための高度化設備導入等促進事業",
+   "target_area": "全国",
+   "target_biz": "",
+   "employees": "従業員数の制約なし",
+   "max_amount": 7297000000,
+   "deadline": "2027-02-15",
+   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYjRMAX",
+   "tag": "nationwide",
+   "fetched_at": "2026-12-20 20:30",
+   "status": "募集中"
+  },
+  {
+   "id": "a0WJ200000CDYk0MAH",
+   "name": "⑤金属破砕・選別設備導入事業（バリューチェーン）【第８年度第５次公募】",
+   "issuer": "プラスチック資源・金属資源等のバリューチェーン脱炭素化 のための高度化設備導入等促進事業",
+   "target_area": "全国",
+   "target_biz": "",
+   "employees": "従業員数の制約なし",
+   "max_amount": 7297000000,
+   "deadline": "2027-02-15",
+   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYk0MAH",
+   "tag": "nationwide",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -494,7 +494,7 @@
    "deadline": "2027-02-15",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004F3t9UAC",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:02",
+   "fetched_at": "2026-12-20 20:31",
    "status": "募集中"
   },
   {
@@ -508,7 +508,7 @@
    "deadline": "2027-02-26",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDc0YMAT",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -522,7 +522,7 @@
    "deadline": "2027-02-26",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSFMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -536,7 +536,7 @@
    "deadline": "2027-02-26",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSAMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -551,7 +551,7 @@
    "source_url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1010156.html",
    "tag": "okinawa",
    "source": "沖縄県(産業・公募補助金)",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:31",
    "status": "募集中"
   },
   {
@@ -565,7 +565,7 @@
    "deadline": "2027-02-28",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDL8JMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -579,7 +579,7 @@
    "deadline": "2027-03-19",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd5XMAT",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -593,7 +593,7 @@
    "deadline": "2027-03-19",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd9xMAD",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -607,7 +607,7 @@
    "deadline": "2027-03-19",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdA6MAL",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -621,7 +621,7 @@
    "deadline": "2027-03-19",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdABMA1",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -635,7 +635,7 @@
    "deadline": "2027-03-19",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd9wMAD",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -649,7 +649,7 @@
    "deadline": "2027-03-23",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDX4vMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -663,7 +663,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY7yMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -677,7 +677,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY7tMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -691,7 +691,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY88MAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -705,7 +705,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSUMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -719,7 +719,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY89MAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -733,7 +733,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY8DMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -747,7 +747,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY91MAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -761,7 +761,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY9BMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -775,7 +775,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXORMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -789,7 +789,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY96MAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -803,7 +803,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYuIMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -817,7 +817,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYu3MAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -831,7 +831,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYSKMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -845,7 +845,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYuSMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -859,7 +859,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYuhMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -873,7 +873,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYviMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -887,7 +887,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYucMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -901,7 +901,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYumMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -915,7 +915,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYvnMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -929,7 +929,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYurMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -943,7 +943,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY72MAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -957,7 +957,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYuXMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -971,7 +971,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003aZqLUAU",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -985,7 +985,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFjMAP",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -999,7 +999,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXENMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1013,7 +1013,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYCrMAP",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1027,7 +1027,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDOsKMAX",
    "tag": "okinawa",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1041,7 +1041,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0W2x000003QZLqEAO",
    "tag": "okinawa",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1055,7 +1055,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFhMAP",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1069,7 +1069,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFfMAP",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1083,7 +1083,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFgMAP",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1097,7 +1097,7 @@
    "deadline": "2027-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXFiMAP",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1111,7 +1111,7 @@
    "deadline": "2027-06-30",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYimMAH",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1125,7 +1125,7 @@
    "deadline": "2028-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdtMMAT",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1139,7 +1139,7 @@
    "deadline": "2028-05-07",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0W5h00000UaiqSEAR",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1153,7 +1153,7 @@
    "deadline": "2029-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDNhQMAX",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1167,7 +1167,7 @@
    "deadline": "2030-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDJWIMA5",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1181,7 +1181,7 @@
    "deadline": "2030-03-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXK4MAP",
    "tag": "shokei",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1195,7 +1195,7 @@
    "deadline": "2031-01-21",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0W5h00000GMgXBEA1",
    "tag": "shokei",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1209,7 +1209,7 @@
    "deadline": "2031-06-12",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0W5h00000UbU66EAF",
    "tag": "shokei",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1223,7 +1223,7 @@
    "deadline": "2032-03-07",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ2000000qhOQMAY",
    "tag": "shokei",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1237,7 +1237,7 @@
    "deadline": "2032-10-29",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDQEJMA5",
    "tag": "shokei",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1251,7 +1251,7 @@
    "deadline": "2032-12-31",
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0W2x000007Cos5EAC",
    "tag": "nationwide",
-   "fetched_at": "2026-12-14 21:01",
+   "fetched_at": "2026-12-20 20:30",
    "status": "募集中"
   },
   {
@@ -1266,7 +1266,7 @@
    "source_url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1034726.html",
    "tag": "okinawa",
    "source": "沖縄県(産業・公募補助金)",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:31",
    "status": "要確認"
   },
   {
@@ -1281,7 +1281,7 @@
    "source_url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1023850.html",
    "tag": "okinawa",
    "source": "沖縄県(産業・公募補助金)",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:31",
    "status": "要確認"
   },
   {
@@ -1296,7 +1296,7 @@
    "source_url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1010151/index.html",
    "tag": "okinawa",
    "source": "沖縄県(産業・公募補助金)",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:31",
    "status": "要確認"
   },
   {
@@ -1311,7 +1311,7 @@
    "source_url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1010165.html",
    "tag": "okinawa",
    "source": "沖縄県(産業・公募補助金)",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:31",
    "status": "要確認"
   },
   {
@@ -1326,7 +1326,7 @@
    "source_url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1010146.html",
    "tag": "okinawa",
    "source": "沖縄県(産業・公募補助金)",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1341,7 +1341,7 @@
    "source_url": "https://www.pref.okinawa.lg.jp/shigoto/keizai/1009879/1010143/1029292.html",
    "tag": "okinawa",
    "source": "沖縄県(産業・公募補助金)",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1356,7 +1356,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-48.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1371,7 +1371,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-55.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1386,7 +1386,7 @@
    "source_url": "https://okinawa-ric.jp/service/logidigi.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1401,7 +1401,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-32-1.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1416,7 +1416,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-18.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1431,7 +1431,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-3.html",
    "tag": "shokei",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1446,7 +1446,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-53.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1461,7 +1461,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-58-1.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   },
   {
@@ -1476,7 +1476,7 @@
    "source_url": "https://okinawa-ric.jp/service/post-56.html",
    "tag": "okinawa",
    "source": "沖縄県産業振興公社",
-   "fetched_at": "2026-12-14 21:03",
+   "fetched_at": "2026-12-20 20:32",
    "status": "要確認"
   }
  ],

@@ -561,6 +561,21 @@ EXTRA_SEEDS = [{'id': 'fk-naha-kodomo-iryo',
   'verified': True,
   'verified_at': '2026-08-06',
   'verified_by': 'kensho(沖縄県 公式ページ照合WebSearch)+小柳さん同席確認 2026-08-06'},
+ {'id': 'fk-ken-muryo-juku',
+  'name': '沖縄県 小中学生の無料塾(子育て総合支援事業)',
+  'category': '教育',
+  'life_events': ['入園・入学', '子育て', '低所得・生活苦'],
+  'issuer': '沖縄県(こども未来部 こども家庭課)',
+  'area': '沖縄県',
+  # 2026-12-18 公式ページを取得して照合(更新日 2026-04-30・令和8年度): 対象「無料塾を設置している町村に居住する就学援助受給世帯の
+  # 小学1年生～中学3年生」、費用「入学金、授業料、教材費…すべて無料」、申込「申込書…に就学援助決定通知書…を添付の上、各学習塾まで」、
+  # 「各教室、定員に達した場合は募集を停止」「支援世帯の決定は…面接等により決定」。県内全域ではなく実施町村だけなので、対象の文に町村名を書く
+  'target_household': '無料塾のある町村(北部: 国頭村・東村・大宜味村・今帰仁村・本部町と名護市の広域型/中部: 恩納村・金武町・宜野座村・読谷村・北中城村・中城村・嘉手納町・北谷町/南部: 西原町・南風原町・八重瀬町・与那原町)に住み、就学援助を受けている世帯の小学1年生〜中学3年生が対象となる可能性があります',
+  'how_to_apply': '各教室で申込書を受け取り、就学援助の決定通知書(コピー可)を添えて教室へ申し込み(面接あり。問い合わせ: 沖縄県 こども家庭課)',
+  'source_url': 'https://www.pref.okinawa.jp/kyoiku/jido/1007994/1007960/1007964/1029940.html',
+  'deadline_type': '年度内',
+  'amount_note': '入学金・授業料・教材費など塾にかかる費用が無料になる場合があります(お金が支給される制度ではありません)。教室ごとに定員があり、定員に達すると募集が止まることがあります(要確認)',
+  'assume_reachable': True},
  {'id': 'fk-itoman-kodomo-iryo',
   'name': '糸満市 こども医療費助成',
   'category': '医療・健康',
@@ -705,7 +720,9 @@ EXTRA_SEEDS = [{'id': 'fk-naha-kodomo-iryo',
   'area': '与那原町',
   'target_household': '与那原町に住み健康保険に加入している18歳(高校生年代)までのお子さんがいる世帯が対象となる可能性があります(令和6年4月診療分〜拡充)',
   'how_to_apply': '与那原町役場 子育て支援課の窓口',
-  'source_url': 'https://www.town.yonabaru.okinawa.jp/soshiki/11/1535.html',
+  # 2026-12-17: 旧出典(soshiki/11/1535.html)は 404。同じ番号のページが子育てポータル(site/kosodate/1535.html)へ移っていた
+  # (2026-12-17 取得して照合: 「与那原町に住所を有する高校生（18歳到達後の最初の3月31日）までの子ども」・現物給付。更新日 2026-11-01)
+  'source_url': 'https://www.town.yonabaru.okinawa.jp/site/kosodate/1535.html',
   'deadline_type': '常時',
   'assume_reachable': True,
   'verified': True,
@@ -2170,18 +2187,7 @@ EXTRA_SEEDS += [
  'source_url': 'https://www.chatan.jp/smph/kenko_fukushi/seikatsushien/saigaiannnai/hisai.html',
  'deadline_type': '常時',
  'assume_reachable': True},
- {'id': 'fk-kuni-nenkin-shien-kyufukin',
- 'name': '年金生活者支援給付金(老齢・障害・遺族)',
- 'category': '生活支援',
- 'life_events': ['低所得・生活苦', '介護', '障がい'],
- 'issuer': '日本年金機構',
- 'area': '全国',
- 'target_household': '公的年金等の収入とその他の所得が一定基準以下の、老齢基礎年金・障害基礎年金・遺族基礎年金を受給している方の世帯が対象となる可能性があります',
- 'how_to_apply': '日本年金機構から届く請求書(ハガキ等)の返送、または年金事務所・市町村窓口での請求手続き(電子申請も案内されています)',
- 'source_url': 'https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/shienkyufukin/',
- 'deadline_type': '常時',
- 'assume_reachable': True,
- 'amount_note': '年金に上乗せして支給される給付金です(老齢・障害・遺族の3種類。給付額は年度ごとに改定されるため、令和8年度の月額は日本年金機構の案内でご確認ください。要確認)。請求手続きをしないと受け取れず、支給は原則として請求した月の翌月分からとされているため、請求書が届いたら早めの手続きが案内されています'},
+ # fk-kuni-nenkin-shien-kyufukin は 2026-12-18 に fk-kuni-nenkin-kyufukin へまとめた(同じ制度の重複。fg_merged.py)
  {'id': 'fk-okinawashi-block-bei',
  'name': '沖縄市 ブロック塀等撤去工事補助金',
  'category': '住まい',
@@ -2216,7 +2222,10 @@ EXTRA_SEEDS += [
  'how_to_apply': '与那原町教育委員会 学校教育課',
  # 2026-11-26: 旧出典(soshiki/16/8978.html)は 404(収集の点検 2026-11-26 03:55)。同じ番号のページが site/kosodate/8978.html へ移っていた
  # (検索結果のタイトル「与那原町高校生等学び応援通学支援事業」・本文の要旨が掲載と一致。本文は未取得)
- 'source_url': 'https://www.town.yonabaru.okinawa.jp/site/kosodate/8978.html',
+ # 2026-12-17: こんどは site/kosodate/8978.html が 404 で、soshiki/16/8978.html が開ける(HTTP 200)状態に戻っていた。
+ # 本文を取得して照合: 「バス通学定期券購入額の半額を与那原町が補助します。（100円未満切り捨て）」、担当は学校教育課、更新日 2026-03-30。
+ # 与那原町は同じページ番号のまま組織ページと子育てポータルの間で場所を移すことがある(リンク切れの点検で 404 が出たら、もう一方の場所も見る)
+ 'source_url': 'https://www.town.yonabaru.okinawa.jp/soshiki/16/8978.html',
  'deadline_type': '年度内',
  'assume_reachable': True,
  'amount_note': 'バス通学定期券購入額の半額補助(100円未満切り捨て)と案内されています(上限等の詳細は要確認)'},

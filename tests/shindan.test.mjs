@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { matchSeido, summarize, estimateAmounts, rangeText } = require("../site/fukugiiro/shindan/logic.js");
+const { matchSeido, summarize, estimateAmounts, rangeText, todayJST, deadlinePassed, deadlineText } = require("../site/fukugiiro/shindan/logic.js");
 
 const db = JSON.parse(readFileSync(new URL("../data/fukugiiro/seido.json", import.meta.url), "utf-8"));
 const items = db.items;
@@ -193,4 +193,143 @@ test("絞り込み: 子どもがいない世帯に、ひとり親向けの制度
 test("絞り込み: 子どもがいて失業を選んだ世帯には、ひとり親就労の支援も残る(入口を消さない)", () => {
   const rs = matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["小学生"], lifeEvents: ["失業"] });
   assert.ok(names(rs).some((n) => n.includes("ひとり親就労チャレンジ")));
+});
+
+// 締切の表示(2026-12-15): 収集が遅れても、締切を過ぎた制度に注意書きを添える
+test("締切: 日本時間の日付で判定する(UTC 14:59 は同じ日、15:00 で翌日)", () => {
+  assert.equal(todayJST(Date.UTC(2026, 11, 18, 14, 59)), "2026-12-18");
+  assert.equal(todayJST(Date.UTC(2026, 11, 18, 15, 0)), "2026-12-19");
+});
+
+test("締切: 当日は受付中、翌日から過ぎた扱い", () => {
+  const it = { deadline_type: "期限あり", deadline: "2026-12-18" };
+  assert.equal(deadlinePassed(it, "2026-12-17"), false);
+  assert.equal(deadlinePassed(it, "2026-12-18"), false, "締切日の当日は受付中");
+  assert.equal(deadlinePassed(it, "2026-12-19"), true);
+});
+
+test("締切: 期限のない制度・日付が読めない締切は過ぎた扱いにしない", () => {
+  assert.equal(deadlinePassed({ deadline_type: "常時", deadline: "2026-01-01" }, "2026-12-19"), false);
+  assert.equal(deadlinePassed({ deadline_type: "期限あり", deadline: null }, "2026-12-19"), false);
+  assert.equal(deadlinePassed({ deadline_type: "期限あり", deadline: "要確認" }, "2026-12-19"), false);
+  assert.equal(deadlineText("2026-12-18"), "2026年12月18日");
+});
+
+// ── 学びの制度の学校段階 議事_20261218_子どもの学びの入口と診断.md(固定データで試す) ──
+const EDU = [
+  { id: "t-shugaku", name: "テスト 就学援助", category: "教育", area: "全国", life_events: ["入園・入学", "子育て", "低所得・生活苦"], school_stages: ["小学生", "中学生"] },
+  { id: "t-koko", name: "テスト 高校生等奨学給付金", category: "教育", area: "全国", life_events: ["入園・入学", "低所得・生活苦"], school_stages: ["高校生"] },
+  { id: "t-old", name: "テスト 段階なし(古いデータ)", category: "教育", area: "全国", life_events: ["入園・入学", "子育て"] },
+];
+const eduNames = (a) => names(matchSeido(EDU, Object.assign({ municipality: "読谷村", children: 1, lifeEvents: [] }, a)));
+
+test("学び: 小学生の家庭には、入学を選ばなくても小・中学生向けの制度が出る", () => {
+  assert.deepEqual(eduNames({ childAges: ["小学生"], lifeEvents: ["低所得・生活苦"] }), ["テスト 就学援助"]);
+});
+
+test("学び: 小学生だけの家庭に、高校生向けの制度は出さない(入学を選んだときを除く)", () => {
+  assert.ok(!eduNames({ childAges: ["小学生"] }).includes("テスト 高校生等奨学給付金"));
+  assert.ok(eduNames({ childAges: ["小学生"], lifeEvents: ["入園・入学"] }).includes("テスト 高校生等奨学給付金"));
+});
+
+test("学び: 高校生の家庭に、小・中学生だけの制度は出さない", () => {
+  const n = eduNames({ childAges: ["高校生"] });
+  assert.ok(n.includes("テスト 高校生等奨学給付金"));
+  assert.ok(!n.includes("テスト 就学援助"));
+});
+
+test("学び: 段階の無い制度は従来どおり(高校生・大学等か入学のとき)", () => {
+  assert.ok(!eduNames({ childAges: ["小学生"] }).includes("テスト 段階なし(古いデータ)"));
+  assert.ok(eduNames({ childAges: ["高校生"] }).includes("テスト 段階なし(古いデータ)"));
+});
+
+test("学び: 子どもがいない世帯には出さない", () => {
+  assert.deepEqual(names(matchSeido(EDU, { municipality: "読谷村", children: 0, childAges: [], lifeEvents: ["低所得・生活苦"] })), []);
+});
+
+// ---- 2026-12-19 診断の取りこぼし点検(E): 子育ての制度の年齢と、障がいの制度 ----
+// 議事_20261219_診断の絞り込み_子育ての年齢と障がい.md
+const { CHILD_AGE_BANDS } = require("../site/fukugiiro/shindan/logic.js");
+const ids = (rs) => rs.map((r) => r.item.id);
+
+test("年齢の表: 載っている制度はすべて制度データにあり、子育ての制度である", () => {
+  const byId = Object.fromEntries(items.map((it) => [it.id, it]));
+  for (const id of Object.keys(CHILD_AGE_BANDS)) {
+    assert.ok(byId[id], `${id} が制度データに無い`);
+    assert.equal(byId[id].category, "子育て", `${id} は子育ての制度ではない`);
+  }
+});
+
+test("高校生だけの家庭に、乳幼児向けの制度(出産・子育て応援給付金・保育の無償化)が出ない", () => {
+  const rs = ids(matchSeido(items, { municipality: "宜野湾市", children: 1, childAges: ["高校生"], lifeEvents: [] }));
+  assert.ok(!rs.includes("fk-kuni-shussan-ouen"));
+  assert.ok(!rs.includes("fk-kuni-hoiku-mushoka"));
+  assert.ok(rs.includes("fk-kuni-jidoteate"), "児童手当は高校生年代まで出る");
+});
+
+test("大学生だけの家庭に、児童手当・多良間村のこども医療費(高校生まで)が出ない", () => {
+  const rs = ids(matchSeido(items, { municipality: "多良間村", children: 1, childAges: ["大学・専門"], lifeEvents: [] }));
+  assert.ok(!rs.includes("fk-kuni-jidoteate"));
+  assert.ok(!rs.includes("fk-tarama-kodomo-iryo"));
+});
+
+test("未就学の家庭には、出産・子育て応援給付金と保育の無償化が出る", () => {
+  const rs = ids(matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["未就学"], lifeEvents: [] }));
+  assert.ok(rs.includes("fk-kuni-shussan-ouen"));
+  assert.ok(rs.includes("fk-kuni-hoiku-mushoka"));
+});
+
+test("上の子が中学生でも、妊娠・出産を選べば妊娠・出産の制度は出る", () => {
+  const rs = ids(matchSeido(items, { municipality: "那覇市", children: 1, childAges: ["中学生"], lifeEvents: ["妊娠・出産"] }));
+  assert.ok(rs.includes("fk-kuni-shussan-ouen"));
+});
+
+test("年齢を答えていないときは、年齢で絞らない(今までどおり)", () => {
+  const rs = ids(matchSeido(items, { municipality: "那覇市", children: 1, childAges: [], lifeEvents: [] }));
+  assert.ok(rs.includes("fk-kuni-shussan-ouen"));
+});
+
+test("障がいの制度は、ほかの状況を持っていても診断に出ない(特別児童扶養手当・障害児福祉手当など)", () => {
+  for (const ages of [["未就学"], ["小学生"], ["中学生"], ["高校生"]]) {
+    for (const ev of [[], ["病気・けが"], ["入園・入学"]]) {
+      const rs = matchSeido(items, { municipality: "那覇市", children: 2, childAges: ages, lifeEvents: ev });
+      const bad = rs.filter((r) => (r.item.life_events || []).includes("障がい")).map((r) => r.item.name);
+      assert.deepEqual(bad, [], `${ages}/${ev}: ${bad}`);
+    }
+  }
+});
+
+// ---- 2026-12-19 #730 の取りこぼし: 年金生活者支援給付金を障がいで外さない ----
+// 子どものいない世帯が「介護」を選ぶと、結果が0件になっていた(#730 の前は1件)
+const { EXCLUDED_EVENTS_EXCEPT } = require("../site/fukugiiro/shindan/logic.js");
+const NENKIN = /年金生活者支援給付金/;
+
+test("障がいで外さない例外は、年金生活者支援給付金だけ", () => {
+  const byId = Object.fromEntries(items.map((it) => [it.id, it]));
+  const present = EXCLUDED_EVENTS_EXCEPT.filter((id) => byId[id]);
+  assert.ok(present.length >= 1, "例外の id が制度データに1件も無い");
+  for (const id of present) assert.match(byId[id].name, NENKIN, `${id} は年金生活者支援給付金ではない`);
+});
+
+test("子どものいない世帯が「介護」を選んでも0件にならず、年金生活者支援給付金が出る", () => {
+  for (const m of ["那覇市", "うるま市", "宮古島市", "県外"]) {
+    const rs = matchSeido(items, { municipality: m, children: 0, childAges: [], lifeEvents: ["介護"] });
+    assert.ok(rs.some((r) => NENKIN.test(r.item.name)), `${m}: 年金生活者支援給付金が出ない`);
+  }
+});
+
+test("重複をまとめた後(残る方が低所得・介護・障がいを持つ)でも、「介護」で年金生活者支援給付金が出る", () => {
+  const sim = items
+    .filter((it) => it.id !== "fk-kuni-nenkin-shien-kyufukin")
+    .map((it) => (it.id === "fk-kuni-nenkin-kyufukin" ? { ...it, life_events: ["低所得・生活苦", "介護", "障がい"] } : it));
+  const rs = matchSeido(sim, { municipality: "那覇市", children: 0, childAges: [], lifeEvents: ["介護"] });
+  assert.ok(ids(rs).includes("fk-kuni-nenkin-kyufukin"));
+});
+
+test("例外のほかの障がいの制度は、「介護」を選んでも出ない(#730 の絞り込みは保つ)", () => {
+  for (const kids of [{ children: 0, childAges: [] }, { children: 1, childAges: ["小学生"] }]) {
+    const rs = matchSeido(items, { municipality: "那覇市", lifeEvents: ["介護"], ...kids });
+    const bad = rs.filter((r) => (r.item.life_events || []).includes("障がい") && !EXCLUDED_EVENTS_EXCEPT.includes(r.item.id));
+    assert.deepEqual(bad.map((r) => r.item.name), []);
+  }
 });

@@ -1,67 +1,17 @@
 {
- "generated_at": "2026-12-14 21:03",
+ "generated_at": "2026-12-20 20:32",
  "alert_window": [
   7,
   29
  ],
  "soon_closed_count": 5,
- "count": 9,
+ "count": 4,
  "items": [
-  {
-   "id": "a0WfQ000003xRGzUAM",
-   "name": "【令和９年度・第１回】INPIT外国出願補助金",
-   "deadline": "2026-12-21",
-   "days_left": 7,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 3000000,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003xRGzUAM",
-   "tag": "nationwide"
-  },
-  {
-   "id": "a0WfQ000003cAFxUAM",
-   "name": "交通システムの省CO2 化に向けた設備整備事業（鉄道事業等におけるネットワーク型低炭素化促進事業）（三次公募）",
-   "deadline": "2026-12-23",
-   "days_left": 9,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 0,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003cAFxUAM",
-   "tag": "nationwide"
-  },
-  {
-   "id": "a0WfQ000003rYGLUA2",
-   "name": "令和８年度_グリーンスローモビリティ等導入促進事業（三次公募）",
-   "deadline": "2026-12-23",
-   "days_left": 9,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 0,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003rYGLUA2",
-   "tag": "nationwide"
-  },
-  {
-   "id": "a0WJ200000CDa1bMAD",
-   "name": "令和８年度 脱炭素成長型経済構造移行推進対策費補助金 （業務用建築物の脱炭素改修加速化事業）",
-   "deadline": "2026-12-24",
-   "days_left": 10,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 1000000000,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDa1bMAD",
-   "tag": "nationwide"
-  },
-  {
-   "id": "a0WJ200000CDderMAD",
-   "name": "令和8年度SDS電子化補助金",
-   "deadline": "2026-12-25",
-   "days_left": 11,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 1000000,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDderMAD",
-   "tag": "nationwide"
-  },
   {
    "id": "a0WJ200000CDVkeMAH",
    "name": "【経済産業省】ものづくり・商業・サービス生産性向上促進補助金（20次締切）",
    "deadline": "2026-12-28",
-   "days_left": 14,
+   "days_left": 8,
    "tier": "まもなく締切(7〜14日)",
    "max_amount": 35000000,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDVkeMAH",
@@ -71,7 +21,7 @@
    "id": "a0WJ200000CDHQZMA5",
    "name": "在宅人工呼吸器使用難病患者非常用電源設備整備事業補助金",
    "deadline": "2026-12-28",
-   "days_left": 14,
+   "days_left": 8,
    "tier": "まもなく締切(7〜14日)",
    "max_amount": 0,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDHQZMA5",
@@ -81,8 +31,8 @@
    "id": "a0WJ200000CDZ2OMAX",
    "name": "令和8年度　建築GX・DX推進事業",
    "deadline": "2026-12-31",
-   "days_left": 17,
-   "tier": "準備をはじめる(15〜29日)",
+   "days_left": 11,
+   "tier": "まもなく締切(7〜14日)",
    "max_amount": 0,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDZ2OMAX",
    "tag": "nationwide"
@@ -91,8 +41,8 @@
    "id": "a0WJ200000CDY7KMAX",
    "name": "建築ＧＸ・ＤX推進事業（令和８年度）【代表事業者及び事業者の登録】",
    "deadline": "2026-12-31",
-   "days_left": 17,
-   "tier": "準備をはじめる(15〜29日)",
+   "days_left": 11,
+   "tier": "まもなく締切(7〜14日)",
    "max_amount": 0,
    "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY7KMAX",
    "tag": "nationwide"

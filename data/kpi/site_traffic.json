@@ -1,7 +1,7 @@
 {
   "note": "サイトのアクセス総量(Plausible集計・Cookieなし)。KGI❶=もらいわすれ堂 月1万人。domain=ドメイン全体(企業のミカタ+もらいわすれ堂)、moradou=もらいわすれ堂ページのみ。",
   "kgi_target_monthly_users": 10000,
-  "last_checked": "2026-12-14 13:36",
+  "last_checked": "2026-12-18 17:46",
   "last_status": "ok(ga4)",
   "history": [
     {
@@ -619,6 +619,40 @@
         "bounce_rate": 50,
         "visit_duration": 384
       }
+    },
+    {
+      "date": "2026-12-17",
+      "period": "7d",
+      "source": "ga4",
+      "domain": {
+        "visitors": 19,
+        "pageviews": 33,
+        "bounce_rate": 61,
+        "visit_duration": 34
+      },
+      "moradou": {
+        "visitors": 13,
+        "pageviews": 17,
+        "bounce_rate": 77,
+        "visit_duration": 36
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "period": "7d",
+      "source": "ga4",
+      "domain": {
+        "visitors": 22,
+        "pageviews": 50,
+        "bounce_rate": 55,
+        "visit_duration": 57
+      },
+      "moradou": {
+        "visitors": 14,
+        "pageviews": 19,
+        "bounce_rate": 71,
+        "visit_duration": 68
+      }
     }
   ],
   "all_time": {
@@ -630,10 +664,10 @@
   },
   "all_time_ga4": {
     "since_measured": "GA4計測開始日以降のみ",
-    "as_of": "2026-12-14",
-    "domain_visitors": 647,
-    "moradou_visitors": 501,
-    "moradou_pageviews": 701
+    "as_of": "2026-12-18",
+    "domain_visitors": 663,
+    "moradou_visitors": 512,
+    "moradou_pageviews": 714
   },
   "monthly": {
     "2026-09": {
@@ -709,20 +743,20 @@
       "quality_note": "直帰率が高い(直帰86% / 滞在29秒)。実訪問は表示より少ない可能性"
     },
     "2026-12": {
-      "period": "2026-12-01..2026-12-14",
+      "period": "2026-12-01..2026-12-18",
       "confirmed": false,
-      "as_of": "2026-12-14",
+      "as_of": "2026-12-18",
       "domain": {
-        "visitors": 37,
-        "pageviews": 57,
-        "bounce_rate": 68,
-        "visit_duration": 135
+        "visitors": 53,
+        "pageviews": 97,
+        "bounce_rate": 65,
+        "visit_duration": 106
       },
       "moradou": {
-        "visitors": 18,
-        "pageviews": 32,
-        "bounce_rate": 62,
-        "visit_duration": 230
+        "visitors": 29,
+        "pageviews": 45,
+        "bounce_rate": 69,
+        "visit_duration": 172
       },
       "quality_note": null
     }

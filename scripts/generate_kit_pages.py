@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from fg_seo import HIDDEN_MUNIS, MUNI_SLUG, breadcrumb_jsonld, canonical_tag, faq_jsonld, ogp_tags
 import fg_madoguchi  # 窓口情報(役場住所・電話・開庁時間)2026-09-02
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
+from fg_merged import MERGED  # 重複をまとめた制度の旧ページを転送する(2026-12-18)
 import fg_online_apply as fgonline  # スマホ・パソコンからの申請の案内を先に出す(2026-12-14)
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -571,6 +572,24 @@ RESUME_JS = r"""<script>
 
 OPEN_NOW_DAYS = 90
 
+# 「いま受付中」の欄は、ページを作った日を基準に選んでいる。収集が遅れると、締切を過ぎても作り直されず
+# 「いま受付中」のまま残る(2026-12-15 定時実行の遅れで判明)。そこで端末の側でも、日本時間の日付が
+# 締切を過ぎた行の注意書きを書き換える。行は消さない(端末の時刻が狂っていても情報を隠さないため)。
+# 締切日の当日は受付中として扱う。全行が過ぎたら見出しから「いま受付中」を外す。
+OPEN_JS = """<script>
+(function(){
+  var sec = document.querySelector(".kitopen"); if (!sec) return;
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10), left = 0;
+  Array.prototype.forEach.call(sec.querySelectorAll("li[data-deadline]"), function(li){
+    var dl = li.getAttribute("data-deadline");
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dl) || dl >= today) { left++; return; }
+    var n = li.querySelector(".dlnote"), m = dl.split("-");
+    if (n) n.textContent = " 締切(" + (+m[0]) + "年" + (+m[1]) + "月" + (+m[2]) + "日)を過ぎています。受付は終了した可能性があります。公式ページでご確認ください";
+  });
+  var h = sec.querySelector("h2"); if (h && !left) h.textContent = "締切がある制度";
+})();
+</script>"""
+
 
 def _md(d):
     """2026-12-18 → 2026年12月18日(年を省くと、来年の締切か何年も先かが分からない)"""
@@ -627,12 +646,14 @@ def index_page(items, updated):
                        and today <= str(it.get("deadline") or "")[:10] <= horizon],
                       key=lambda it: str(it.get("deadline")))[:5]
     if open_now:
+        # data-deadline は表示側の判定用(OPEN_JS)。収集が遅れてページが作り直されないまま締切を過ぎても、
+        # 端末で日本時間の日付と比べて「受付は終了した可能性」に書き換える(2026-12-15)
         lis = "".join(
-            f'<li><a href="{esc(it["id"])}/">{esc(it["name"])}</a>'
-            f'<span class="note"> 締切 {esc(_md(it["deadline"]))}(最新は公式ページでご確認ください)</span></li>'
+            f'<li data-deadline="{esc(str(it["deadline"])[:10])}"><a href="{esc(it["id"])}/">{esc(it["name"])}</a>'
+            f'<span class="note dlnote"> 締切 {esc(_md(it["deadline"]))}(最新は公式ページでご確認ください)</span></li>'
             for it in open_now)
         open_html = (f'<section class="kitopen"><h2 style="font-size:1.05rem;margin-top:18px">いま受付中・締切がある制度</h2>'
-                     f'<div class="box"><ul class="kul">{lis}</ul></div></section>')
+                     f'<div class="box"><ul class="kul">{lis}</ul></div></section>{OPEN_JS}')
     else:
         open_html = ""
     body = f"""
@@ -700,7 +721,35 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(kit_page(it, updated))
-    print(f"生成完了: 申請準備シート{len(items)}ページ+一覧1ページ")
+    # 重複をまとめて消した制度の旧ページは、残した制度のページへ転送する(貼られたリンクを 404 にしない)
+    ids = {it["id"] for it in items}
+    n_redirect = 0
+    for old, v in MERGED.items():
+        if old in ids or v["into"] not in ids:
+            continue
+        d = os.path.join(OUT_DIR, old)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(redirect_page(v["into"]))
+        n_redirect += 1
+    print(f"生成完了: 申請準備シート{len(items)}ページ+一覧1ページ+転送{n_redirect}ページ")
+
+
+def redirect_page(into):
+    """重複をまとめた制度の旧URL用。検索には載せず、残した制度の準備シートへ移す。"""
+    to = f"../{into}/"
+    return (
+        '<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+        # viewport と description はサイト検査(check_lp_fukugiiro.py)の基本要件。
+        # 抜けていたため 2026-12-18〜19 の制度データの自動更新が4回続けて止まった
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="description" content="このページは移動しました。新しい申請準備シートへご案内します。">'
+        '<meta name="robots" content="noindex">'
+        f'<meta http-equiv="refresh" content="0; url={to}">'
+        + canonical_tag("kit/" + into + "/") +
+        '<title>このページは移動しました|もらいわすれ堂</title></head>'
+        f'<body><p>このページは移動しました。<a href="{to}">新しいページへ進む</a></p></body></html>\n'
+    )
 
 
 if __name__ == "__main__":
