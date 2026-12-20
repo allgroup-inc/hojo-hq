@@ -216,6 +216,17 @@ def test_issuer_label():
 
 # ---------------------------------------------------------------- post_social の通し(偽の Meta)
 
+_ORIG_CHECK_SEIDO = sns_safety.check_seido   # 読み込み時点の本物
+
+
+def _check_seido_at_now(md_text, subsidies, **kw):
+    """制度の確認を、この試験の固定の時刻 NOW で行う。
+    実際の時刻で照合すると、合成の制度の締切(_sub の 2026-12-15)を過ぎた日から
+    試験が落ちる(2026-12-16〜 sns-safety-tests が赤のままだった)。検査の中身は変えない。"""
+    kw.setdefault("now", NOW)
+    return _ORIG_CHECK_SEIDO(md_text, subsidies, **kw)
+
+
 @pytest.fixture
 def social(tmp_path, monkeypatch):
     import post_social as ps
@@ -227,7 +238,8 @@ def social(tmp_path, monkeypatch):
         encoding="utf-8")
     (tmp_path / "posts" / "images" / "01_seido.png").write_bytes(b"\x89PNG synthetic 01")
     subs = tmp_path / "data" / "subsidies.json"
-    subs.write_text(json.dumps({"items": [_sub(timestamp=datetime.now(JST).isoformat())]}), encoding="utf-8")
+    subs.write_text(json.dumps({"items": [_sub()]}), encoding="utf-8")   # 照合は NOW の10時間前
+    monkeypatch.setattr(sns_safety, "check_seido", _check_seido_at_now)
     monkeypatch.setattr(ps, "BASE", str(tmp_path))
     monkeypatch.setattr(ps, "SUBSIDIES_PATH", str(subs))
     monkeypatch.setattr(ps, "STATE_PATH", str(tmp_path / "data" / "state.json"))
@@ -310,7 +322,21 @@ def test_social_caption_changed_after_approval_blocks(social, monkeypatch, capsy
 def test_social_unverified_seido_blocks(social, monkeypatch, capsys):
     ps, root, calls = social
     (root / "data" / "subsidies.json").write_text(
-        json.dumps({"items": [_sub(status_match=None, timestamp=datetime.now(JST).isoformat())]}),
+        json.dumps({"items": [_sub(status_match=None)]}),
+        encoding="utf-8")
+    out = _preview(ps, monkeypatch, capsys)
+    assert out["seido"] == "ng"
+    _IMG[0] = (root / "posts" / "images" / "01_seido.png").read_bytes()
+    with pytest.raises(SystemExit):
+        _post(ps, monkeypatch, out["stem"], out["pkg_digest"], out["pkg_created"])
+    assert calls == []
+
+
+def test_social_past_deadline_blocks(social, monkeypatch, capsys):
+    """時刻を固定しても、締切を過ぎた制度は本物の経路で止まる(検査を緩めていないことの確認)。"""
+    ps, root, calls = social
+    (root / "data" / "subsidies.json").write_text(
+        json.dumps({"items": [_sub(deadline=(NOW - timedelta(days=1)).date().isoformat())]}),
         encoding="utf-8")
     out = _preview(ps, monkeypatch, capsys)
     assert out["seido"] == "ng"
