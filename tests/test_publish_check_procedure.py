@@ -32,6 +32,21 @@ class Procedure(unittest.TestCase):
         self.assertIn("リセットしない", text)
         self.assertIn("「不明」と書く", text)
 
+    def test_record_fields(self):
+        # 連携㊹(第三者レビュー)の統合前条件: 監視の起動率・履歴外・比較不能・キャッシュの状態を記録する欄
+        text = read(PROC)
+        self.assertIn("## 記録する欄", text)
+        rows = {ln.split("|")[1].strip(): ln for ln in text.splitlines() if ln.startswith("| ") and ln.count("|") == 3}
+        for field in ("確認時刻", "本番の取得", "本番の版", "組み立ての検査", "監視の起動率", "どこで止まっているか"):
+            with self.subTest(field=field):
+                self.assertIn(field, rows)
+        for word in ("履歴外", "下限", "比較不能", "一致"):
+            self.assertIn(word, rows["本番の版"])
+        self.assertIn("Age", rows["本番の取得"])
+        self.assertIn("不明", rows["監視の起動率"])
+        for code in ("OLDER", "SAME_TS_CHANGED", "OLD_UNREADABLE", "FIRST"):
+            self.assertIn(code, rows["組み立ての検査"])
+
     def test_doc_paths_resolve(self):
         # CLAUDE.md 再発防止メモ: 案内文書に書いた docs/*.md のパスがすべて実在すること(最短一致で取る)
         for doc in (PROC, DAICHO):
