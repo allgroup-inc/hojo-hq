@@ -146,6 +146,11 @@ def self_test():
     with open(GOLDEN, encoding="utf-8") as f:
         golden = json.load(f)
     failed = 0
+    # 期間: 「N daysAgo 〜 yesterday」は両端を含めてちょうど N 日(今日の途中の分を入れない)
+    start, end = ga4_range(7)
+    if (start, end) != ("7daysAgo", "yesterday"):
+        failed += 1
+        print(f"[SELFTEST FAIL] 期間が完了した7日間ではない: {start}..{end}")
     for case in golden["cases"]:
         fn = build_funnel(case["counts"])
         exp = case["expect"]
@@ -168,6 +173,17 @@ def self_test():
     return 0
 
 
+# 集計期間の定義(2026-12-21 PR-B。代表者承認: 連携 第53号-R §3)。GA4 の期間は両端を含むため、
+# 「7daysAgo〜today」は8日分(今日は途中)になっていた。完了した日だけの days 日間にする。
+DEF_VERSION = 2
+RANGE_RULE = "完了した7日間(7daysAgo〜yesterday。日付は GA4 プロパティの時間帯)"
+
+
+def ga4_range(days):
+    """完了した days 日間(days日前〜昨日)の GA4 の期間指定。"""
+    return f"{days}daysAgo", "yesterday"
+
+
 def fetch_counts_ga4(days):
     """GA4 Data API(もらいわすれ堂プロパティ)からイベント件数を取得する。"""
     import ga4_client  # noqa: PLC0415
@@ -175,7 +191,8 @@ def fetch_counts_ga4(days):
     prop = os.environ["GA4_PROPERTY_ID"]
     token = ga4_client.get_token()
     names = [k for k, _ in FUNNEL] + ENGAGEMENT_KEYS
-    ev = ga4_client.event_counts(token, prop, f"{days}daysAgo", "today", names)
+    start, end = ga4_range(days)
+    ev = ga4_client.event_counts(token, prop, start, end, names)
     return {n: ev.get(n, {}).get("events", 0) for n in names}
 
 
@@ -234,6 +251,8 @@ def main():
     fn = build_funnel(counts)
     out = {"schema_version": 1, "updated_at": datetime.now(timezone(timedelta(hours=9))).date().isoformat(),
            "period": period, "source": source}
+    if source == "ga4-data-api":
+        out["def_version"], out["range_rule"] = DEF_VERSION, RANGE_RULE
     if line_detail:
         out["line_detail"] = line_detail
     out.update(fn)

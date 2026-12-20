@@ -249,8 +249,18 @@ def north_star_section(jukyu):
             st = json.load(f)
         h = (st.get("history") or [])[-1]
         mo = h.get("moradou") or {}
-        if mo.get("visitors") is not None:
-            v1 = f"週{mo['visitors']}人({h.get('date','')}時点・7日間)"
+        status = (h.get("status") or {}).get("moradou")
+        week = None
+        if status == "ended":
+            week = "計測終了(旧URLのページの計測を終えた。0人ではない)"
+        elif status == "failed":
+            week = "今回は取得できなかった(0人ではない)"
+        elif mo.get("visitors") is not None:
+            # 期間の記録がある版(2026-12-21〜)は完了した7日間。無い記録は「7日前〜今日」の8日分
+            span = h.get("range") or f"{h.get('date','')}時点"
+            week = f"週{mo['visitors']}人({span}・7日間)"
+        if week:
+            v1 = week
         # KGI❶は「月1万人」なので、月次があればそちらを主に出す(7日値は併記)。
         # 7日ローリングしか無かったため目標と測り方がずれていた(2026-09-22 是正)
         monthly = st.get("monthly") or {}
@@ -261,9 +271,21 @@ def north_star_section(jukyu):
             if mm.get("visitors") is not None:
                 pct = mm["visitors"] / 10000 * 100
                 stamp = "確定" if m.get("confirmed") else f"{m.get('as_of','')}まで途中集計"
-                v1 = f"**{key} 月{mm['visitors']:,}人**(KGIの{pct:.1f}% / {stamp})/ 直近7日 {mo.get('visitors','?')}人"
+                v1 = f"**{key} 月{mm['visitors']:,}人**(KGIの{pct:.1f}% / {stamp})/ 直近7日 " + (
+                    (week or "?") if h.get("def_version") else f"{mo.get('visitors','?')}人")
                 if m.get("quality_note"):
                     v1 += f"<br>⚠ {m['quality_note']}"
+        # 月の確定値は別の欄(monthly_final)。途中集計の値は書き換えていない
+        fin = st.get("monthly_final") or {}
+        if fin:
+            fk = sorted(fin)[-1]
+            fv = (fin[fk].get("moradou") or {}).get("visitors")
+            if fv is not None:
+                v1 += f"<br>{fk} の確定値: 月{fv:,}人"
+        if st.get("definitions"):
+            v1 += "<br>※ 旧URLのページだけの数字(moradou.jp のページは含まない)"
+        if str(st.get("last_status", "")).startswith("partial"):
+            v1 += "<br>⚠ 前回の取得で一部が取れなかった(0人ではない)"
     except Exception:
         pass
     # ❸ IGフォロワー

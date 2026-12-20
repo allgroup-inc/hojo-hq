@@ -115,9 +115,184 @@ def run_report(token: str, prop: str, start: str, end: str, moradou_only: bool):
     }
 
 
+# ── 集計の定義(2026-12-21 PR-B。代表者承認: 連携 第53号-R §3) ─────────────────
+# 定義を変えたら版を上げ、前の版の説明は消さずに残す。記録の数字は書き換えない。
+# 版の無い記録(〜2026-12-20)は版1として読む。
+DEF_VERSION = 2
+APPLIED_FROM = "2026-12-21"
+# 月の確定値は、月末から2日以上たってから(翌月3日以降)取りにいく。
+# GA4 は処理に24〜48時間かかることがあるため。3日目でも Google が確定を保証する日ではない。
+FINAL_LAG_DAYS = 2
+# 計測を終えた系列(例: {"moradou": "2026-12-28"})。その日以降は数字を取らず「計測終了」と記録する。
+# 0件と区別するため。旧URLのページの計測を止める変更(PR-A)が本番に出た日をここに書く(別の変更で)。
+SERIES_ENDED = {}
+SERIES = ("domain", "moradou")
+
+
+def definitions():
+    return {
+        "1": {"range_7d": "7日前〜今日(8日分。今日は途中)", "used_until": "2026-12-20",
+              "moradou": "pagePath が /hojo-hq/fukugiiro で始まる(旧URLのページだけ)"},
+        str(DEF_VERSION): {
+            "applied_from": APPLIED_FROM,
+            "business": "もらいわすれ堂(GA4 プロパティ「もらいわすれ堂」)",
+            "range_7d": "完了した7日間(7日前〜昨日。日付は GA4 プロパティの時間帯)",
+            "domain": "プロパティ全体。moradou.jp と旧URLのもらいわすれ堂のページに、同じプロパティの"
+                      "転送ページ(ミカタ・GLOW の /go/ を含む)が入る。事業別の数字ではない",
+            "moradou": f"pagePath が {MORADOU_PREFIX} で始まる(旧URLのページだけ。moradou.jp は含まない)",
+            "monthly": "monthly は途中集計(上書きしない)。確定値は月末から"
+                       f"{FINAL_LAG_DAYS}日以上たってから monthly_final に別に足す",
+            "all_time_ga4": "GA4 計測開始日〜今日。取るたびにその時の定義で計算し直す",
+        },
+    }
+
+
+def week_range(today):
+    """完了した7日間(7日前〜昨日)。GA4 の期間は両端を含むので、7日前〜今日だと8日になる。"""
+    return (today - timedelta(days=7)).strftime("%Y-%m-%d"), (today - timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+def _month_end(key):
+    y, m = map(int, key.split("-"))
+    first = datetime(y, m, 1).date()
+    return (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+
+
+def final_candidates(state, today):
+    """確定値を取りにいく月。
+
+    - 月末から FINAL_LAG_DAYS 日より後(翌月3日以降)
+    - まだ monthly_final に無い(取れなかった月は次の通常実行でもう一度試す)
+    - 月末が APPLIED_FROM 以降(それより前の月の取り直しは別承認。ここでは取りにいかない)
+    """
+    applied = datetime.strptime(APPLIED_FROM, "%Y-%m-%d").date()
+    final = state.get("monthly_final") or {}
+    out = []
+    for key in sorted(state.get("monthly") or {}):
+        end = _month_end(key)
+        if key in final or end < applied:
+            continue
+        if (today - end).days > FINAL_LAG_DAYS:
+            out.append(key)
+    return out
+
+
+def pending_months(state, today):
+    """確定値がまだ無い、終わった月の一覧と理由(複数の月が残っていても分かるように)。"""
+    applied = datetime.strptime(APPLIED_FROM, "%Y-%m-%d").date()
+    final = state.get("monthly_final") or {}
+    out = {}
+    for key, rec in sorted((state.get("monthly") or {}).items()):
+        end = _month_end(key)
+        if end >= today or key in final or rec.get("confirmed"):
+            continue
+        if end < applied:
+            out[key] = "途中集計のまま。過去分の取り直しは別承認"
+        elif (today - end).days > FINAL_LAG_DAYS:
+            out[key] = "確定値の取得に失敗。次の実行で再試行"
+        else:
+            out[key] = f"月末から{FINAL_LAG_DAYS}日たつのを待っている"
+    return out
+
+
+def collect(state, report, now):
+    """GA4 から取った値を state に足す(report は (start, end, moradou_only) → dict。試験では偽物を渡す)。
+
+    取れなかった部分は部分失敗として名前を残す。計測を終えた系列は 0 と書かず ended にする。
+    過去の記録(history・monthly・all_time)は書き換えない。
+    """
+    today = now.date()
+    today_s = today.strftime("%Y-%m-%d")
+    errors = []
+
+    def fetch(series, start, end, label):
+        if series in SERIES_ENDED and today_s >= SERIES_ENDED[series]:
+            return None, "ended"
+        try:
+            return report(start, end, series == "moradou"), "ok"
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] {label} の取得に失敗: {type(e).__name__}")
+            errors.append(label)
+            return None, "failed"
+
+    w_start, w_end = week_range(today)
+    entry = {"date": today_s, "period": "7d", "range": f"{w_start}..{w_end}", "source": "ga4",
+             "def_version": DEF_VERSION, "fetched_at": now.strftime("%Y-%m-%d %H:%M"), "status": {}}
+    for series in SERIES:
+        entry[series], entry["status"][series] = fetch(series, w_start, w_end, f"7日間の{series}")
+
+    # 全期間累計。GA4はプロパティ作成日以降しか集計できないため、
+    # Plausible時代(7/23〜8/21)の累計90/53人は上書きせず、GA4分は別キーで持つ。
+    at_dom, st_dom = fetch("domain", LAUNCH_DATE, today_s, "全期間のdomain")
+    at_mor, st_mor = fetch("moradou", LAUNCH_DATE, today_s, "全期間のmoradou")
+    if "failed" not in (st_dom, st_mor):   # 片方でも取れなければ前の値を残す
+        state["all_time_ga4"] = {"since_measured": "GA4計測開始日以降のみ", "as_of": today_s,
+                                 "def_version": DEF_VERSION, "status": {"domain": st_dom, "moradou": st_mor},
+                                 "domain_visitors": (at_dom or {}).get("visitors"),
+                                 "moradou_visitors": (at_mor or {}).get("visitors"),
+                                 "moradou_pageviews": (at_mor or {}).get("pageviews")}
+
+    # 月次。KGI❶は「月1万人」なのに7日ローリングしか持っていなかったため、
+    # 目標と測り方がずれていた(2026-09-22 小柳さんの指摘で追加)。
+    monthly = state.setdefault("monthly", {})
+    targets = [today]
+    prev_last = today.replace(day=1) - timedelta(days=1)
+    if prev_last.strftime("%Y-%m") not in monthly:
+        targets.append(prev_last)   # 前月がまだ無ければ一度だけ埋める
+    for d in targets:
+        m_start, m_end, key = month_bounds(d)
+        m_dom, s1 = fetch("domain", m_start, m_end, f"{key}月次のdomain")
+        m_mor, s2 = fetch("moradou", m_start, m_end, f"{key}月次のmoradou")
+        if "failed" in (s1, s2):
+            continue   # 片方でも取れなければ前の値を残す(失敗は last_errors に出る)
+        monthly[key] = {
+            "period": f"{m_start}..{m_end}",
+            "confirmed": m_end != today_s,   # 月末まで揃っているか(当日取得は途中扱い)
+            "as_of": today_s, "def_version": DEF_VERSION, "status": {"domain": s1, "moradou": s2},
+            "domain": m_dom, "moradou": m_mor,
+            "quality_note": quality_note(m_mor),
+        }
+        print(f"recorded(ga4) {key} 月次: domain={(m_dom or {}).get('visitors')}人 / "
+              f"moradou={(m_mor or {}).get('visitors')}人 "
+              f"({'確定' if monthly[key]['confirmed'] else '途中集計'})")
+
+    # 月の確定値(別の欄)。monthly の途中集計は上書きしない。
+    final = state.setdefault("monthly_final", {})
+    for key in final_candidates(state, today):
+        first = f"{key}-01"
+        last = _month_end(key).strftime("%Y-%m-%d")
+        f_dom, s1 = fetch("domain", first, last, f"{key}確定値のdomain")
+        f_mor, s2 = fetch("moradou", first, last, f"{key}確定値のmoradou")
+        if "failed" in (s1, s2):
+            continue   # 片方でも取れなければ書かない。次の実行でもう一度試す
+        final[key] = {"period": f"{first}..{last}", "fetched_at": entry["fetched_at"],
+                      "def_version": DEF_VERSION, "status": {"domain": s1, "moradou": s2},
+                      "domain": f_dom, "moradou": f_mor, "quality_note": quality_note(f_mor)}
+        print(f"recorded(ga4) {key} 確定値(別欄): moradou={(f_mor or {}).get('visitors')}人")
+    state["monthly_pending"] = pending_months(state, today)
+
+    state["definitions"] = definitions()
+    state["history"] = [h for h in state.get("history", []) if h.get("date") != entry["date"]]
+    state["history"].append(entry)
+    state["history"] = state["history"][-104:]
+    state["last_checked"] = now.strftime("%Y-%m-%d %H:%M")
+    state["last_errors"] = errors
+    state["last_status"] = "ok(ga4)" if not errors else "partial(ga4): " + "・".join(errors) + " が取れなかった"
+    return state, entry
+
+
 def self_test():
-    """月境界の計算だけは外部依存なしで検証できる。ここが狂うと月次が全部ずれる。"""
+    """外部に通信しない・鍵を使わない・合成データだけの自己試験(CI の fukugiiro-ci で毎回走る)。"""
+    import copy
     from datetime import date
+    ok = True
+
+    def check(cond, label):
+        nonlocal ok
+        ok = ok and bool(cond)
+        print(("  ok   " if cond else "  NG   ") + label)
+
+    # 月境界。ここが狂うと月次が全部ずれる
     cases = [
         (date(2026, 9, 22), ("2026-09-01", "2026-09-22", "2026-09")),   # 当月・途中
         (date(2026, 9, 30), ("2026-09-01", "2026-09-30", "2026-09")),   # 当月・月末
@@ -126,22 +301,75 @@ def self_test():
         (date(2026, 12, 15), ("2026-12-01", "2026-12-15", "2026-12")),  # 年末
         (date(2026, 1, 1), ("2026-01-01", "2026-01-01", "2026-01")),    # 月初
     ]
-    ok = True
     for d, want in cases:
-        got = month_bounds(d)
-        good = got == want
-        ok = ok and good
-        print(("  ok   " if good else "  NG   ") + f"{d} → {got}")
-    q = [
-        ({"bounce_rate": 97, "visit_duration": 8}, "実訪問として読まないこと"),
-        ({"bounce_rate": 85, "visit_duration": 120}, "直帰率が高い"),
-        ({"bounce_rate": 19, "visit_duration": 607}, None),
-    ]
-    for rec, want in q:
+        check(month_bounds(d) == want, f"月の区切り {d} → {month_bounds(d)}")
+    for rec, want in [({"bounce_rate": 97, "visit_duration": 8}, "実訪問として読まないこと"),
+                      ({"bounce_rate": 85, "visit_duration": 120}, "直帰率が高い"),
+                      ({"bounce_rate": 19, "visit_duration": 607}, None)]:
         got = quality_note(rec)
-        good = (want is None and got is None) or (want and got and want in got)
-        ok = ok and good
-        print(("  ok   " if good else "  NG   ") + f"直帰{rec['bounce_rate']}% → {got}")
+        check((want is None and got is None) or (want and got and want in got), f"直帰{rec['bounce_rate']}% → {got}")
+
+    # 完了した7日間(両端を含めてちょうど7日。年またぎも)
+    for d, want in [(date(2026, 12, 21), ("2026-12-14", "2026-12-20")),
+                    (date(2027, 1, 3), ("2026-12-27", "2027-01-02")),
+                    (date(2027, 3, 1), ("2027-02-22", "2027-02-28"))]:
+        got = week_range(d)
+        days = (datetime.strptime(got[1], "%Y-%m-%d") - datetime.strptime(got[0], "%Y-%m-%d")).days + 1
+        check(got == want and days == 7, f"7日間 {d} → {got}({days}日)")
+
+    # 合成の記録: 9〜11月は途中集計のまま、12月も途中集計
+    base = {"history": [{"date": "2026-12-18", "period": "7d", "domain": {"visitors": 22}, "moradou": {"visitors": 14}}],
+            "monthly": {k: {"period": p, "confirmed": False, "moradou": {"visitors": v}} for k, p, v in [
+                ("2026-09", "2026-09-01..2026-09-28", 5), ("2026-10", "2026-10-01..2026-10-26", 6),
+                ("2026-11", "2026-11-01..2026-11-30", 7), ("2026-12", "2026-12-01..2026-12-18", 8)]}}
+    calls = []
+
+    def fake(start, end, moradou_only):
+        calls.append((start, end, moradou_only))
+        return {"visitors": 3 if moradou_only else 9, "pageviews": 1, "bounce_rate": 50, "visit_duration": 60}
+
+    def boom_moradou(start, end, moradou_only):
+        if moradou_only:
+            raise TimeoutError("synthetic")
+        return fake(start, end, moradou_only)
+
+    jst = timezone(timedelta(hours=9))
+    # 1/2: 12月はまだ月末から2日たっていない → 確定値を取りにいかない
+    st, entry = collect(copy.deepcopy(base), fake, datetime(2027, 1, 2, 10, 0, tzinfo=jst))
+    check("2026-12" not in st.get("monthly_final", {}), "月末から2日以内は確定値を取りにいかない")
+    check(st["monthly_pending"].get("2026-12", "").endswith("待っている"), "待っている月が一覧に出る")
+    check(entry["range"] == "2026-12-26..2027-01-01" and entry["def_version"] == DEF_VERSION, f"週の期間と版 {entry['range']}")
+    check(st["history"][0] == base["history"][0], "過去の週の記録を書き換えない")
+    # 1/3: 12月の確定値を別の欄に足す。12月の途中集計は上書きしない。9〜11月は取り直さない
+    calls.clear()
+    st, _ = collect(copy.deepcopy(base), fake, datetime(2027, 1, 3, 10, 0, tzinfo=jst))
+    fin = st.get("monthly_final", {}).get("2026-12")
+    check(fin and fin["period"] == "2026-12-01..2026-12-31", f"12月の確定値を別の欄に足す {fin and fin['period']}")
+    check(st["monthly"]["2026-12"] == base["monthly"]["2026-12"], "12月の途中集計を上書きしない")
+    check(not any(c[0][:7] in ("2026-09", "2026-10", "2026-11") for c in calls), "9〜11月の実データを取り直さない")
+    check(all(st["monthly_pending"].get(k, "").endswith("別承認") for k in ("2026-09", "2026-10", "2026-11")),
+          "9〜11月は「取り直しは別承認」として一覧に残す(複数の月を把握できる)")
+    check(st["last_status"] == "ok(ga4)" and st["last_errors"] == [], "全部取れたら ok")
+    # もらいわすれ堂の絞り込みだけ失敗 → 部分失敗。確定値は書かず、次の実行で再試行する
+    st, entry = collect(copy.deepcopy(base), boom_moradou, datetime(2027, 1, 4, 10, 0, tzinfo=jst))
+    check(st["last_status"].startswith("partial(ga4)") and "7日間のmoradou" in st["last_status"],
+          f"domain だけ取れても ok にしない: {st['last_status']}")
+    check(entry["status"] == {"domain": "ok", "moradou": "failed"} and entry["moradou"] is None, "系列ごとの状態")
+    check("2026-12" not in st.get("monthly_final", {}), "片方が取れなければ確定値を書かない")
+    check(st["monthly_pending"].get("2026-12", "").startswith("確定値の取得に失敗"), "失敗した月は再試行待ちとして出る")
+    st2, _ = collect(st, fake, datetime(2027, 1, 5, 10, 0, tzinfo=jst))
+    check("2026-12" in st2.get("monthly_final", {}), "次の通常実行で再試行して確定値を足す")
+    # 計測を終えた系列は 0 と書かず ended
+    saved = dict(SERIES_ENDED)
+    try:
+        SERIES_ENDED["moradou"] = "2027-01-01"
+        st, entry = collect(copy.deepcopy(base), fake, datetime(2027, 1, 2, 10, 0, tzinfo=jst))
+        check(entry["moradou"] is None and entry["status"]["moradou"] == "ended" and st["last_status"] == "ok(ga4)",
+              "計測を終えた系列は数字を入れず ended(失敗とも 0 とも区別)")
+    finally:
+        SERIES_ENDED.clear()
+        SERIES_ENDED.update(saved)
+    check("1" in definitions() and str(DEF_VERSION) in definitions(), "前の版の定義も残す")
     print("self-test:", "OK" if ok else "NG")
     return 0 if ok else 1
 
@@ -156,74 +384,15 @@ def main():
         return 0
 
     token = get_token(sa_json)
-    today = datetime.now(JST).strftime("%Y-%m-%d")
-    week_ago = (datetime.now(JST) - timedelta(days=7)).strftime("%Y-%m-%d")
-
     with open(OUT, encoding="utf-8") as f:
         state = json.load(f)
-
-    entry = {"date": today, "period": "7d", "source": "ga4"}
-    try:
-        entry["domain"] = run_report(token, prop, week_ago, today, moradou_only=False)
-    except Exception as e:  # noqa: BLE001
-        print(f"[warn] ドメイン全体の取得に失敗: {type(e).__name__}")
-        entry["domain"] = None
-    try:
-        entry["moradou"] = run_report(token, prop, week_ago, today, moradou_only=True)
-    except Exception as e:  # noqa: BLE001
-        print(f"[warn] もらいわすれ堂の絞り込み取得に失敗: {type(e).__name__}")
-        entry["moradou"] = None
-
-    # 全期間累計。GA4はプロパティ作成日以降しか集計できないため、
-    # Plausible時代(7/23〜8/21)の累計90/53人は上書きせず、GA4分は別キーで持つ。
-    try:
-        at_domain = run_report(token, prop, LAUNCH_DATE, today, moradou_only=False)
-        at_moradou = run_report(token, prop, LAUNCH_DATE, today, moradou_only=True)
-        state["all_time_ga4"] = {"since_measured": "GA4計測開始日以降のみ", "as_of": today,
-                                 "domain_visitors": at_domain.get("visitors"),
-                                 "moradou_visitors": at_moradou.get("visitors"),
-                                 "moradou_pageviews": at_moradou.get("pageviews")}
-    except Exception as e:  # noqa: BLE001
-        print(f"[warn] 全期間累計の取得に失敗(継続): {type(e).__name__}")
-
-    # 月次。KGI❶は「月1万人」なのに7日ローリングしか持っていなかったため、
-    # 目標と測り方がずれていた(2026-09-22 小柳さんの指摘で追加)。
-    now = datetime.now(JST)
-    monthly = state.setdefault("monthly", {})
-    targets = [now]
-    prev_first = now.replace(day=1) - timedelta(days=1)
-    if prev_first.strftime("%Y-%m") not in monthly:
-        targets.append(prev_first)   # 前月がまだ無ければ確定値として一度だけ埋める
-    for d in targets:
-        m_start, m_end, key = month_bounds(d)
-        try:
-            m_dom = run_report(token, prop, m_start, m_end, moradou_only=False)
-            m_mor = run_report(token, prop, m_start, m_end, moradou_only=True)
-        except Exception as e:  # noqa: BLE001
-            print(f"[warn] {key} の月次取得に失敗(継続): {type(e).__name__}")
-            continue
-        monthly[key] = {
-            "period": f"{m_start}..{m_end}",
-            "confirmed": m_end != now.strftime("%Y-%m-%d"),   # 月末まで揃っているか
-            "as_of": now.strftime("%Y-%m-%d"),
-            "domain": m_dom, "moradou": m_mor,
-            "quality_note": quality_note(m_mor),
-        }
-        print(f"recorded(ga4) {key} 月次: domain={m_dom.get('visitors')}人 / "
-              f"moradou={m_mor.get('visitors')}人 "
-              f"({'確定' if monthly[key]['confirmed'] else '途中集計'})")
-
-    state["history"] = [h for h in state.get("history", []) if h.get("date") != entry["date"]]
-    state["history"].append(entry)
-    state["history"] = state["history"][-104:]
-    state["last_checked"] = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
-    state["last_status"] = "ok(ga4)" if entry.get("domain") else "partial(ga4)"
-
+    state, entry = collect(state, lambda s, e, mo: run_report(token, prop, s, e, mo), datetime.now(JST))
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
     dv = (entry.get("domain") or {}).get("visitors")
     mv = (entry.get("moradou") or {}).get("visitors")
-    print(f"recorded(ga4) {today} (7d): domain visitors={dv}, moradou visitors={mv}")
+    print(f"recorded(ga4) {entry['date']} ({entry['range']}): domain visitors={dv}, moradou visitors={mv} "
+          f"/ {state['last_status']}")
     return 0
 
 
