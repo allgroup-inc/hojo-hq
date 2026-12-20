@@ -354,5 +354,94 @@ class Weekly(unittest.TestCase):
         self.assertIsNone(st["fetch"])              # 取得できない → None(0 ではない)
 
 
+class Hardening(unittest.TestCase):
+    """連携㊹の統合前条件(2026-12-20): 履歴不足・内容の戻り・連続更新・監視の空白・通知オフ時の書き込み防止。"""
+
+    def test_older_than_history_window_is_incident_not_unknown(self):
+        # 直近 window 版が全部そろっていて本番がどれでもない = それより古い版。下限の経過時間で障害にする(見逃さない)
+        v = [ver(i, NOW - (1 + i) * H) for i in range(5)]
+        r = mw.judge_publish(NOW, "blob-older", v, window=5)
+        self.assertEqual(r["state"], "DELAY_OK")   # 下限が5時間なら、まだ注意の手前(下限で判定している)
+        self.assertTrue(r["lower_bound"])
+        self.assertEqual(r["since"], NOW - 5 * H)
+        self.assertIn("下限", r["reason"])
+        v2 = [ver(i, NOW - (30 + i) * H) for i in range(5)]
+        self.assertEqual(mw.judge_publish(NOW, "blob-older", v2, window=5)["state"], "INCIDENT")
+
+    def test_not_in_full_history_stays_unknown(self):
+        v = [ver(i, NOW - (30 + i) * H) for i in range(5)]
+        r = mw.judge_publish(NOW, "blob-never-in-main", v, window=100)   # 全履歴(5版)に無い
+        self.assertEqual(r["state"], "UNKNOWN")
+        self.assertNotIn("elapsed_h", r)
+
+    def test_history_window_default_is_api_maximum(self):
+        self.assertEqual(mw.HISTORY_PAGE, 100)
+
+    def test_a_b_a_is_sync_by_content(self):
+        v = [{"sha": "a2", "at": NOW - 1 * H, "blob": "A"}, {"sha": "b", "at": NOW - 5 * H, "blob": "B"},
+             {"sha": "a1", "at": NOW - 9 * H, "blob": "A"}]
+        self.assertEqual(mw.judge_publish(NOW, "A", v)["state"], "SYNC")
+        v = [{"sha": "c", "at": NOW - 2 * H, "blob": "C"}] + v
+        r = mw.judge_publish(NOW, "A", v)
+        self.assertEqual(r["since"], NOW - 2 * H)      # 本番の内容(A)より新しい最初の版 C から数える
+
+    def test_reached_at_a_b_a_without_new_commit(self):
+        # moradou は集計の前から A。main が B → A と戻り、moradou は差分なしでコミットしない
+        served = [{"at": NOW - 100 * H, "blob": "A"}]
+        hv = [{"at": NOW - 10 * H, "blob": "B"}, {"at": NOW - 4 * H, "blob": "A"}]
+        self.assertEqual(mw.reached_at(hv[0], hv, served), NOW - 4 * H)   # B は2度目の A が入った時点で届いた
+        self.assertEqual(mw.reached_at(hv[1], hv[1:], served), NOW - 4 * H)  # 2度目の A は即時
+
+    def test_reached_at_continuous_updates_not_understated(self):
+        served = [{"at": NOW - 100 * H, "blob": "O"}, {"at": NOW - 1 * H, "blob": "V2"}]
+        hv = [{"at": NOW - 20 * H, "blob": "V1"}, {"at": NOW - 6 * H, "blob": "V2"}]
+        self.assertEqual(mw.reached_at(hv[0], hv, served) - hv[0]["at"], 19 * H)   # V1 は自分の時刻から数える
+        self.assertEqual(mw.reached_at(hv[1], hv[1:], served) - hv[1]["at"], 5 * H)
+
+    def test_reached_at_stale_is_pending(self):
+        served = [{"at": NOW - 100 * H, "blob": "A"}]
+        hv = [{"at": NOW - 10 * H, "blob": "B"}]
+        self.assertIsNone(mw.reached_at(hv[0], hv, served))
+        # moradou の古いコミットが同じ内容でも、版より前の時刻のものは届いたとみなさない
+        served = [{"at": NOW - 12 * H, "blob": "B"}, {"at": NOW - 11 * H, "blob": "A"}]
+        self.assertIsNone(mw.reached_at(hv[0], hv, served))
+
+    def test_max_gap_includes_edges(self):
+        start, end = NOW - 10 * H, NOW
+        rs = [{"created_at": dn.iso(start + 1 * H)}, {"created_at": dn.iso(start + 3 * H)}]
+        self.assertAlmostEqual(mw.max_gap_h(rs, start, end), 7.0)
+        self.assertAlmostEqual(mw.max_gap_h([], start, end), 10.0)   # 1回も起動しない = 全期間が空白
+
+    def test_markdown_shows_rate_and_gap(self):
+        s = {"planned": 168, "actual": 84, "success": 84, "failure": 0, "nodiff": None, "max_gap_h": 5.5}
+        md = mw.weekly_markdown({"fetch": None, "build": None, "watch": s, "latency": None, "open_issues": None})
+        self.assertIn("84回(50%)", md)
+        self.assertIn("約5.5時間", md)
+        self.assertIn("監視が黙っていた", md)
+
+    def test_fetch_prod_records_cache_headers(self):
+        class R:
+            headers = {"Age": "42", "Cache-Control": "max-age=600"}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b"{}"
+        meta = {}
+        with mock.patch.object(mw.urllib.request, "urlopen", return_value=R()):
+            body, err = mw.fetch_prod(url="https://example.invalid/seido.json", meta=meta)
+        self.assertEqual((body, err), (b"{}", ""))
+        self.assertEqual((meta["age"], meta["cache_control"]), ("42", "max-age=600"))
+
+    def test_watch_workflow_cannot_write_while_notify_off(self):
+        # 通知を有効にするには変数と権限の両方の変更が要る(有効化は別承認)。今は Issue へ書けない権限で動かす
+        import re
+        path = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "moradou-publish-watch.yml")
+        text = open(path, encoding="utf-8").read()
+        code = "\n".join(l.split("#", 1)[0] for l in text.splitlines())   # 説明文の中の語は数えない
+        self.assertEqual(re.findall(r"^\s*[\w-]+:\s*write\b", code, re.M), [])   # どのジョブにも書き込み権限が無い
+        self.assertRegex(code, r"(?m)^permissions:\n  contents: read\n")
+        self.assertRegex(code, r"(?m)^    permissions:\n      actions: read\s*\n      contents: read\s*\n    steps:")
+        self.assertNotIn("secrets.", open(path, encoding="utf-8").read())   # 鍵を使わない
+
+
 if __name__ == "__main__":
     unittest.main()

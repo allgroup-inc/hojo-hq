@@ -5,7 +5,7 @@ name: moradou-publish-watch
 # - 収集(fukugiiro-fetch)・組み立て(allgroup-inc/moradou の build)の未起動・実行失敗・検査での停止 / Pages の公開失敗
 # - 制度データの鮮度(24時間超で注意。30時間超の障害は既存の診断ページ監視・ヘルスチェックの基準のまま)
 # 取得できない・判定できないときは「監視できない」として扱い、正常とはしない。
-# 通知(Issue)は既定では出さない。リポジトリの変数 MORADOU_WATCH_NOTIFY=on のときだけ出す(有効化は別承認)。
+# 通知(Issue)は既定では出さない。変数 MORADOU_WATCH_NOTIFY=on と issues: write 権限の追加の両方がそろったときだけ出す(有効化は別承認)。
 # 既定では判定をジョブの要約に出すだけ。LINE・メールへ直接は送らない。
 # このワークフローもスケジュール起動のため遅れ・間引きがあり、検知までの時間は保証しない。
 # 経緯: 2026-12-20 代表者承認(H-2 B/E・H-3・H-4)。失敗台帳 FK-014〜FK-016。
@@ -47,10 +47,12 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    # 通知を出さない間は、Issue への書き込み権限を持たせない(2026-12-20 連携㊹: 既存権限の範囲で観測する)。
+    # 通知(Issue)を有効にするには、変数 MORADOU_WATCH_NOTIFY=on と、ここへの issues: write の追加の両方が要る(別承認)。
+    # 権限が無いまま変数だけ on にしても、Issue は書けず警告が出るだけ(判定と要約は続く)。
     permissions:
       actions: read     # 収集・組み立て・Pages の実行記録を読む
       contents: read
-      issues: write     # MORADOU_WATCH_NOTIFY=on のときだけ使う(既定では書かない)
     steps:
       - uses: actions/checkout@v7
         with:

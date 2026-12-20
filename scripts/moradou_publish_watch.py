@@ -18,8 +18,11 @@
   本番が i 番目の版なら、不一致の開始は「その次に新しい版(i-1 番目)が main に入った時刻」。
   - main が続けて更新されても開始時刻は動かない(リセットしない)
   - 本番が古い版に戻ったら、開始時刻はさらに前になる(経過時間が大きくなる)
-  - 本番の版が履歴に見つからない・取得できない → 「不明」「監視できない」として扱い、正常とはしない
+  - 本番の版が直近 HISTORY_PAGE 版より古い → 不一致は少なくとも最古の版の時刻から続いている。その下限で判定する
+    (「不明」に逃がすと、長く止まっているほど障害にならない見逃しになるため。2026-12-20 連携㊹)
+  - 本番の版が main の全履歴に無い・取得できない → 「不明」「監視できない」として扱い、正常とはしない
     (経過時間を小さく見積もらない)
+  - 同じ内容が A→B→A と戻ったとき、本番が A なら最新と同じ内容なので一致とする(内容で比べる)
 
 通知(Issue)は既定では出さない(MORADOU_WATCH_NOTIFY=on のときだけ)。既定では判定をジョブの要約に出すだけ。
 段階導入: 集計・表示だけで観測してから通知を有効にする(第三者評価㊴の提案。有効化は別承認)。
@@ -60,7 +63,7 @@ DATA_INCIDENT_H = 30  # H-4 制度データ: 30時間を「超え」たら障害
 FETCH_NOT_STARTED_H = 20  # 収集(cron 1日2回=12時間おき)が20時間起動しなければ未起動(数時間の遅れは通常起きる)
 BUILD_NOT_STARTED_H = 12  # 組み立てが12時間起動しなければ未起動
 COOLDOWN_H = 6       # 閉じてから6時間以内の再発は開き直す
-HISTORY_PAGE = 30    # main の seido.json の履歴を見る件数(約2週間分)
+HISTORY_PAGE = 100   # main の seido.json の履歴を見る件数(API の1回の上限。2026-11〜12 の更新頻度で約7週間分)
 
 NOTIFY = os.environ.get("MORADOU_WATCH_NOTIFY", "off") == "on"
 
@@ -120,9 +123,10 @@ def parse_updated_at(s):
 
 # ---------- 判定(副作用なし。試験はここを合成データで直接たたく) ----------
 
-def judge_publish(now, prod_blob, versions, moradou_blob=None):
+def judge_publish(now, prod_blob, versions, moradou_blob=None, window=HISTORY_PAGE):
     """本番の版と main の履歴から、公開の遅れを判定する。
     versions: main の seido.json の版(新しい順)。[{"sha", "at": datetime, "blob"}]
+    window: 取得した版の上限。版が window 件あって本番が見つからなければ、それより古い版として下限で判定する
     戻り値: {"state": SYNC|DELAY_OK|WARN|INCIDENT|UNKNOWN, "since", "elapsed_h", "served", "stage", "reason"}"""
     if not versions:
         return {"state": "UNKNOWN", "reason": "main の seido.json の履歴を読めませんでした"}
@@ -130,10 +134,16 @@ def judge_publish(now, prod_blob, versions, moradou_blob=None):
     if idx == 0:
         return {"state": "SYNC", "served": versions[0]["sha"], "elapsed_h": 0.0,
                 "reason": f"本番は main の最新({versions[0]['sha'][:10]})と同じです"}
+    lower_bound = False
     if idx is None:
-        return {"state": "UNKNOWN", "reason": f"本番の seido.json が main の直近{len(versions)}版のどれとも一致しません"
-                "(履歴より古い版・main に無い内容の可能性。経過時間は不明)"}
-    since = versions[idx - 1]["at"]
+        if len(versions) < window:
+            return {"state": "UNKNOWN", "reason": f"本番の seido.json が main の全履歴({len(versions)}版)のどれとも一致しません"
+                    "(main に無い内容。経過時間は不明)"}
+        # 直近 window 版のどれでもない = それより古い版(か main に無い内容)。不一致は最古の版の時刻より前から続いている
+        idx, lower_bound = len(versions), True
+        since = versions[-1]["at"]
+    else:
+        since = versions[idx - 1]["at"]
     elapsed = (now - since).total_seconds() / 3600
     if elapsed >= INCIDENT_H:
         state = "INCIDENT"
@@ -150,6 +160,11 @@ def judge_publish(now, prod_blob, versions, moradou_blob=None):
             stage = "組み立てが未反映(moradou のリポジトリも本番と同じ古い版)"
         elif mi is None:
             stage = "moradou のリポジトリの版が main の履歴に無い"
+    if lower_bound:
+        return {"state": state, "since": since, "elapsed_h": elapsed, "served": None, "stage": stage,
+                "behind": idx, "lower_bound": True,
+                "reason": f"本番は main の直近{idx}版のどれよりも古い(か main に無い内容)。最新との違いは少なくとも "
+                          f"{dn.iso(since)} から約{elapsed:.1f}時間(下限。段階: {stage})"}
     return {"state": state, "since": since, "elapsed_h": elapsed, "served": versions[idx]["sha"], "stage": stage,
             "behind": idx,
             "reason": f"本番は main の {idx} 版前({versions[idx]['sha'][:10]})。最新との違いは "
@@ -219,14 +234,18 @@ class Api(dn.GitHub):
         return base64.b64decode(r["content"])
 
 
-def fetch_prod(url=PROD_URL, attempts=3, waits=(5, 20)):
-    """本番の seido.json の中身(bytes)と、失敗理由。キャッシュを避けるため問い合わせ文字列を付ける。"""
+def fetch_prod(url=PROD_URL, attempts=3, waits=(5, 20), meta=None):
+    """本番の seido.json の中身(bytes)と、失敗理由。キャッシュを避けるため問い合わせ文字列を付ける。
+    meta(dict)を渡すと、キャッシュの状態(Age・Cache-Control・取得時刻)を書き込む(判定のぶれを後で確かめるため)。"""
     err = ""
     for i in range(attempts):
         req = urllib.request.Request(f"{url}?watch={int(time.time())}",
                                      headers={"Cache-Control": "no-cache", "User-Agent": "moradou-publish-watch (allgroup-inc/hojo-hq)"})
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
+                if meta is not None:
+                    meta.update({"age": r.headers.get("Age"), "cache_control": r.headers.get("Cache-Control"),
+                                 "fetched_at": dn.iso(datetime.now(timezone.utc))})
                 return r.read(), ""
         except urllib.error.HTTPError as e:
             err = f"HTTP {e.code}"
@@ -237,11 +256,13 @@ def fetch_prod(url=PROD_URL, attempts=3, waits=(5, 20)):
     return None, err
 
 
-def load_versions(api, repo, path, ref="main", since=None, limit=HISTORY_PAGE, stop_blob=None):
+def load_versions(api, repo, path, ref="main", since=None, limit=HISTORY_PAGE, stop_blob=None, until=None):
     """ファイルの版(新しい順)。各版の blob sha は trees API で求める。stop_blob が見つかったらそこで止める。"""
     q = f"repos/{repo}/commits?path={path}&sha={ref}&per_page={limit}"
     if since:
         q += f"&since={dn.iso(since)}"
+    if until:
+        q += f"&until={dn.iso(until)}"
     out = []
     d, name = (path.rsplit("/", 1) + [""])[:2] if "/" in path else ("", path)
     for c in api.get(q):
@@ -319,7 +340,8 @@ def run_check(api, now, prod=None, run_url=""):
     """全体の判定。prod: (bytes, err) を外から渡せる(試験用)。戻り値: (results, lines)"""
     results, lines = {}, []
     # 公開の遅れ(B・H-3)
-    body, err = prod if prod is not None else fetch_prod()
+    meta = {}
+    body, err = prod if prod is not None else fetch_prod(meta=meta)
     if body is None:
         results[WATCH] = ("UNAVAILABLE_PROD", f"本番の seido.json を取得できません({err})。公開の状態は不明です", True)
         results[LAG] = (None, "", False)
@@ -348,6 +370,8 @@ def run_check(api, now, prod=None, run_url=""):
                 results[LAG] = ({"WARN": "PUBLISH_LAG_WARN", "INCIDENT": "PUBLISH_LAG_INCIDENT"}.get(st), pub["reason"], True)
             mark = {"SYNC": "✅", "DELAY_OK": "🕒", "WARN": "🟡 注意", "INCIDENT": "🔴 障害", "UNKNOWN": "❓ 不明"}[st]
             lines.append(f"- 公開の遅れ: {mark} {pub['reason']}")
+        if meta:
+            lines.append(f"  - 本番の取得: {meta.get('fetched_at')} / Age={meta.get('age')} / Cache-Control={meta.get('cache_control')}")
     # 収集・組み立て・公開の失敗(E)
     for label, repo, wf, nsh, what in ((FETCH, HOJO, FETCH_WF, FETCH_NOT_STARTED_H, "収集(fukugiiro-fetch)"),
                                        (BUILD, MORADOU, BUILD_WF, BUILD_NOT_STARTED_H, "組み立て(moradou build)")):
@@ -429,6 +453,27 @@ def crons_of(text):
     return re.findall(r"cron:\s*[\"']([^\"']+)[\"']", text or "")
 
 
+def reached_at(v, later, served):
+    """main の版 v の内容(か、それより新しい版の内容)が moradou に届いた時刻。届いていなければ None。
+    later: v を含む、v 以降の版(古い順)。served: moradou の版(古い順。集計の始まりより前の1版を含めてよい)。
+    ある時刻 t に moradou が持っている内容が、t までに main に入った v 以降の版のどれかと同じなら、届いたとみなす。
+    A→B→A のように内容が戻ったとき、moradou が A のまま(差分なしでコミットが無い)でも、2度目の A が main に
+    入った時点で届いたと数える(まだ届いていない版として数え続けて、遅れを大きく見せない)。"""
+    times = sorted({m["at"] for m in served if m["at"] >= v["at"]} | {w["at"] for w in later})
+    for t in times:
+        cur = next((m["blob"] for m in reversed(served) if m["at"] <= t), None)
+        if cur is not None and cur in {w["blob"] for w in later if w["at"] <= t}:
+            return t
+    return None
+
+
+def max_gap_h(rs, start, end):
+    """起動の間の最長の空白(時間)。集計の始まり・終わりとの間も含める(監視が黙っていた時間を見せる)。"""
+    ts = sorted(parse_iso(r["created_at"]) for r in rs)
+    pts = [start] + ts + [end]
+    return max((b - a).total_seconds() / 3600 for a, b in zip(pts, pts[1:]))
+
+
 def weekly_stats(api, now, days=7):
     """週次レポート用の数字。取得できなかった項目は None(=「取得できず」と書く。0 と書かない)。"""
     start = now - timedelta(days=days)
@@ -449,12 +494,12 @@ def weekly_stats(api, now, days=7):
     try:
         hv = list(reversed(load_versions(api, HOJO, SEIDO_PATH, since=start, limit=100)))   # 古い順
         mv = list(reversed(load_versions(api, MORADOU, MORADOU_SEIDO, since=start, limit=100)))
+        before = load_versions(api, MORADOU, MORADOU_SEIDO, until=start, limit=1)  # 集計の始まりに公開していた版
         lat, pending = [], []
         for i, v in enumerate(hv):
-            newer = {x["blob"] for x in hv[i:]}
-            hit = next((m for m in mv if m["at"] >= v["at"] and m["blob"] in newer), None)
-            if hit:
-                lat.append((hit["at"] - v["at"]).total_seconds() / 3600)
+            t = reached_at(v, hv[i:], before + mv)
+            if t is not None:
+                lat.append((t - v["at"]).total_seconds() / 3600)
             else:
                 pending.append((now - v["at"]).total_seconds() / 3600)
         out["latency"] = {"n": len(hv), "reached": len(lat), "pending": pending, "values": sorted(lat),
@@ -475,7 +520,8 @@ def weekly_stats(api, now, days=7):
                 a, b = parse_iso(r["created_at"]), parse_iso(r["updated_at"]) + timedelta(minutes=slack_min)
                 return any(a <= c["at"] <= b for c in commits)
             nodiff = sum(1 for r in ok if not committed(r))
-        return {"actual": len(rs), "success": len(ok), "failure": len(fail), "nodiff": nodiff}
+        return {"actual": len(rs), "success": len(ok), "failure": len(fail), "nodiff": nodiff,
+                "max_gap_h": max_gap_h(rs, start, now)}
 
     for key, repo, wf, path, commits in (("fetch", HOJO, FETCH_WF, f".github/workflows/{FETCH_WF}", commits_hojo),
                                          ("build", MORADOU, BUILD_WF, f".github/workflows/{BUILD_WF}", commits_moradou),
@@ -504,10 +550,12 @@ def weekly_markdown(stats):
     for key, name in (("fetch", "収集(fukugiiro-fetch)"), ("build", "組み立て(moradou build)"), ("watch", "公開の遅れの監視")):
         s = stats.get(key)
         if s is None:
-            rows.append(f"| {name} | 取得できず | | | | |")
+            rows.append(f"| {name} | 取得できず | | | | | |")
         else:
-            rows.append(f"| {name} | {_n(s['planned'])} | {s['actual']}回 | {s['success']}回 | {s['failure']}回 | "
-                        f"{'—' if key == 'watch' else _n(s['nodiff'])} |")
+            rate = f"({s['actual'] / s['planned']:.0%})" if s.get("planned") else ""
+            gap = f"約{s['max_gap_h']:.1f}時間" if s.get("max_gap_h") is not None else "取得できず"
+            rows.append(f"| {name} | {_n(s['planned'])} | {s['actual']}回{rate} | {s['success']}回 | {s['failure']}回 | "
+                        f"{'—' if key == 'watch' else _n(s['nodiff'])} | {gap} |")
     lat = stats.get("latency")
     if lat is None:
         lat_line = "- 公開までの時間: 取得できず"
@@ -523,9 +571,11 @@ def weekly_markdown(stats):
     oi_line = "- 未解決の問題(開いているIssue): 取得できず" if oi is None else \
         "- 未解決の問題(開いているIssue): " + " / ".join(f"{k} {v}件" for k, v in oi.items())
     return ("### 収集・組み立て・公開の稼働(自動集計・直近7日)\n\n"
-            "| 処理 | 予定 | 実際の起動 | 成功 | 失敗 | 差分なし |\n|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n\n"
+            "| 処理 | 予定 | 実際の起動(予定比) | 成功 | 失敗 | 差分なし | 起動の最長の空白 |\n|---|---|---|---|---|---|---|\n"
+            + "\n".join(rows) + "\n\n"
             + lat_line + "\n" + oi_line + "\n"
             "- 予定の回数は cron からの計算。GitHub の定時起動は遅れ・間引きがあるため、予定と実際の差は失敗とは限りません。\n"
+            "- 「公開の遅れの監視」の起動の最長の空白は、監視が黙っていた(判定していない)時間です。この間の状態は不明です。\n"
             "- 通知(Issue)は MORADOU_WATCH_NOTIFY=on のときだけ出します(既定は集計・表示のみ)。\n")
 
 
