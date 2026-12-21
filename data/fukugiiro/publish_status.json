@@ -1,11 +1,22 @@
 {
- "checked_at": "2026-12-21 09:03",
- "publish": true,
- "reasons": [],
+ "checked_at": "2026-12-22 03:28",
+ "publish": false,
+ "reasons": [
+  "前回の公開データに載っている制度の取得に失敗しました(1件)",
+  "必須制度(国の制度)が理由なく消えました(1件)"
+ ],
  "previous_count": 267,
- "new_count": 267,
- "failed": [],
- "unexplained_lost": [],
+ "new_count": 266,
+ "failed": [
+  {
+   "id": "fk-kuni-kogaku-kaigo-service",
+   "reason": "一時的な取得失敗が7日を超えました(2026-12-14 12:01から・HTTP 503)",
+   "in_previous_public": true
+  }
+ ],
+ "unexplained_lost": [
+  "fk-kuni-kogaku-kaigo-service"
+ ],
  "legit_removed": [],
  "required_missing": [],
  "assumed_dead": {
@@ -70,10 +81,5 @@
    "reason": "URL到達不可(HTTP 404)"
   }
  },
- "transient_carried": {
-  "fk-kuni-kogaku-kaigo-service": {
-   "since": "2026-12-14 12:01",
-   "reason": "HTTP 503"
-  }
- }
+ "transient_carried": {}
 }
