@@ -14,7 +14,17 @@ IG投稿案(ig_neta.json)を、**照合済みの制度だけ**から作る。
   3. 本文に**日付と金額を書かない**。制度DBの金額欄はほとんどが「要確認」で、
      書いた時点で断定になる。金額は公式ページへ誘導する
   4. 案に seido_id を持たせる。URLの一致ではなくIDで裏づけをたどれるようにする
-  5. 前回までに使った制度は選ばない(毎週入れ替わる)
+  5. 遥さんが投稿した制度は選ばない(投稿台帳 data/kpi/ig_posts.json の posted=True)
+
+2026-12-21 遥さん編集型に切り替え(議事: docs/議事_20261221_IG運用を遥さん編集型に切り替え.md):
+  遥さんはテーマ選び・公式ページでの確認・画像づくりを自分でしている。こちらの毎週の案は
+  市町村だけの制度に偏り(遥さんは市町村だけの制度を保留にしている)、「忘れていませんか」など
+  遥さんが避けている言い方も残っていた。そこで次のように変える。
+  - 国と沖縄県全体の制度だけを候補にする(市町村だけの制度は入れない)
+  - 一度渡した案を永久に外す方式をやめ、投稿された制度だけを外す
+    (渡しただけの案を外し続けた結果、国・県の候補が尽きて市町村だけになっていた)
+  - 候補の並びは月ごとに入れ替える(同じ月のあいだは同じ。投稿された分だけ抜ける)
+  - 見出しは急かさない・あおらない言い方だけにする(check_ig_neta.py が検査する)
 
 使い方:
   python scripts/generate_ig_neta.py            # 次の5案を作る
@@ -23,6 +33,7 @@ IG投稿案(ig_neta.json)を、**照合済みの制度だけ**から作る。
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -44,15 +55,17 @@ except Exception:
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SEIDO = os.path.join(BASE, "data", "fukugiiro", "seido.json")
 NETA = os.path.join(BASE, "data", "fukugiiro", "ig_neta.json")
+POSTS = os.path.join(BASE, "data", "kpi", "ig_posts.json")
 
 N_ITEMS = 5
 OK_DEADLINE_TYPES = ("常時", "年度内")
-MAX_MUNI = 1  # 市町村限定の制度は1件まで(県全体に向けたアカウントのため)
+MAX_MUNI = 0  # 市町村だけの制度は入れない(遥さんの方針・2026-12-21 案A)
+NATIONWIDE = ("全国", "沖縄県")
 
 # ライフイベントごとの入り方。全部が同じ書き出しにならないようにする
 OPENERS = {
-    "妊娠・出産": "赤ちゃんを迎える準備のなかで、見落とされがちな制度です。",
-    "子育て": "子育て中のご家庭に、知らないままの方が多い制度です。",
+    "妊娠・出産": "赤ちゃんを迎える準備のなかで、知っておきたい制度です。",
+    "子育て": "子育て中のご家庭に向けた制度です。",
     "入園・入学": "進学や入園のタイミングで使える制度です。",
     "病気・けが": "治療が続くときに、負担を軽くする制度があります。",
     "低所得・生活苦": "家計が苦しいとき、相談できる窓口と制度があります。",
@@ -62,14 +75,14 @@ OPENERS = {
     "介護": "介護がはじまったときに使える制度です。",
     "住宅取得・引越": "住まいのことで困ったときに使える制度です。",
 }
-DEFAULT_OPENER = "知らないままの方が多い制度です。"
+DEFAULT_OPENER = "知っておきたい制度です。"
 
 # 相談窓口・案内ページは「申請してもらうもの」ではない。同じ言い方をすると嘘になる
 WINDOW_WORDS = ("窓口", "相談", "案内", "入口", "センター")
 # 同じ書き出し・同じ見出しが1セットに並ぶと定型が透ける。制度IDで散らす
 WINDOW_OPENERS = [
     "ひとりで抱えなくて大丈夫です。相談できる窓口があります。",
-    "どこに聞けばいいか分からない、がいちばん多い困りごとです。",
+    "どこに聞けばいいか分からないときの相談先です。",
     "制度を探す前に、まとめて相談できる場所があります。",
 ]
 WINDOW_TITLES = [
@@ -77,20 +90,23 @@ WINDOW_TITLES = [
     "「{name}」、どこに聞けばいいか迷ったら",
     "「{name}」、まとめて相談できます",
 ]
+# 見出しは急かさない・あおらない・根拠のない断定をしない(遥さんの指摘 2026-10-27・11-10)。
+# 「忘れていませんか」「手続きをしないと始まりません」「使える人が使えていません」と、
+# 根拠のない「知らないままの方が多い」「見落とされがち」は外した(check_ig_neta.py が検査する)
 APPLY_TITLES = [
-    "「{name}」、手続きをしないと始まりません",
+    "「{name}」という制度があります",
     "「{name}」、使っていますか?",
-    "「{name}」、申し込みを忘れていませんか",
+    "「{name}」、知っていますか?",
 ]
 HARD_TITLES = [
     "「{name}」、ひとりで抱えないでください",
-    "「{name}」、使える人が使えていません",
+    "「{name}」、相談できます",
     "「{name}」、遠慮しなくて大丈夫です",
 ]
 PLAIN_TITLES = [
     "「{name}」、知っていますか?",
-    "「{name}」、見落とされがちです",
-    "「{name}」、名前だけでも覚えてください",
+    "「{name}」のご紹介",
+    "「{name}」、こんな制度です",
 ]
 
 CLOSER = "「うちは対象かな?」と思ったら、まず公式ページを見てみてください。"
@@ -211,19 +227,19 @@ def candidates(seido, used_ids, used_urls):
     return out
 
 
-def pick(cands, n=N_ITEMS):
-    """ライフイベントが重ならないように選ぶ。全国・県を優先し、市町村限定は1件まで。"""
+def pick(cands, n=N_ITEMS, month=""):
+    """ライフイベントが重ならないように選ぶ。国・県全体だけ(MAX_MUNI=0)。
+    並びは月ごとに入れ替える(同じ月なら同じ結果)。"""
     def rank(s):
-        area = s.get("area")
-        return (0 if area == "全国" else 1 if area == "沖縄県" else 2,
-                s.get("id") or "")
+        key = f"{month}:{s.get('id') or ''}".encode("utf-8")
+        return (hashlib.sha1(key).hexdigest(), s.get("id") or "")
 
     chosen, seen_ev, muni = [], set(), 0
     for s in sorted(cands, key=rank):
         ev = (s.get("life_events") or [None])[0]
         if ev in seen_ev:
             continue
-        is_muni = s.get("area") not in ("全国", "沖縄県")
+        is_muni = s.get("area") not in NATIONWIDE
         if is_muni and muni >= MAX_MUNI:
             continue
         chosen.append(s)
@@ -235,7 +251,8 @@ def pick(cands, n=N_ITEMS):
 
 
 def build(seido, used_ids, used_urls, today):
-    picks = pick(candidates(seido, used_ids, used_urls))
+    month = today.strftime("%Y-%m")
+    picks = pick(candidates(seido, used_ids, used_urls), month=month)
     items = []
     for i, s in enumerate(picks, 1):
         items.append({
@@ -253,10 +270,25 @@ def build(seido, used_ids, used_urls, today):
     return {
         "updated_at": today.isoformat(),
         "week": f"{week[0]}-W{week[1]:02d}",
-        "note": "照合済み(verified=True)かつ締切の無い制度だけから "
-                "scripts/generate_ig_neta.py が生成。日付・金額は本文に書かない。",
+        "month": month,
+        "note": "遥さんへのテーマの候補。国と沖縄県全体の制度のうち、照合済み(verified=True)"
+                "かつ締切の無いものだけから scripts/generate_ig_neta.py が生成。"
+                "投稿された制度は外す。日付・金額は本文に書かない。",
         "items": items,
     }
+
+
+def posted(ledger):
+    """投稿台帳(data/kpi/ig_posts.json)で投稿済みの制度ID・出典URL。"""
+    ids, urls = set(), set()
+    for p in (ledger or {}).get("posts", []):
+        if not p.get("posted"):
+            continue
+        if p.get("seido_id"):
+            ids.add(p["seido_id"])
+        if p.get("source_url"):
+            urls.add(p["source_url"])
+    return ids, urls
 
 
 def previous_ids(neta):
@@ -313,7 +345,7 @@ def self_test():
     muni = [it for it in d["items"]
             if next(p for p in seido["items"]
                     if p["id"] == it["seido_id"])["area"] not in ("全国", "沖縄県")]
-    check("市町村限定は1件まで", len(muni) <= MAX_MUNI)
+    check("市町村だけの制度は入れない", len(muni) == 0)
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from check_ig_neta import asserted
@@ -321,8 +353,33 @@ def self_test():
     check("本文に日付を書かない", all(not c[0] for c in claims))
     check("本文に金額を書かない", all(not c[1] for c in claims))
 
-    check("前回使った制度は選ばない",
+    check("投稿済みの制度は選ばない",
           all(it["seido_id"] != "p1" for it in build(seido, {"p1"}, set(), today)["items"]))
+    led = {"posts": [{"posted": True, "seido_id": "p1", "source_url": "u1"},
+                     {"posted": False, "seido_id": "p2", "source_url": "u2"}]}
+    check("投稿台帳から投稿済みだけを拾う", posted(led) == ({"p1"}, {"u1"}))
+    check("投稿台帳が無くても動く", posted({}) == (set(), set()))
+    check("同じ月なら同じ候補",
+          build(seido, set(), set(), dt.date(2026, 9, 1))["items"]
+          == build(seido, set(), set(), dt.date(2026, 9, 28))["items"])
+    big = {"items": [prog(i, ev) for i, ev in enumerate(
+        ["子育て", "病気・けが", "失業", "介護", "障がい", "妊娠・出産", "入園・入学",
+         "就職・転職", "住宅取得・引越", "低所得・生活苦"] * 2, 1)]}
+    months = {tuple(it["seido_id"] for it in build(big, set(), set(), dt.date(2026, m, 1))["items"])
+              for m in range(1, 13)}
+    check("月が変われば候補が入れ替わる", len(months) > 1)
+    check("月を記録する", d.get("month") == "2026-09")
+    every = [title_of(dict(p, id=f"t{i}", life_events=[ev]))
+             for i, p in enumerate(big["items"])
+             for ev in ("子育て", "低所得・生活苦", "介護")]
+    from check_ig_neta import pressure_words
+    check("見出しに急かす・あおる言い方を使わない",
+          all(not pressure_words({"title": t, "caption": ""}) for t in every))
+    caps = [build_caption(dict(p, id=f"c{i}", life_events=[ev]))
+            for i, p in enumerate(big["items"])
+            for ev in list(OPENERS) + ["その他"]]
+    check("本文に急かす・根拠のない言い方を使わない",
+          all(not pressure_words({"title": "", "caption": c}) for c in caps))
     check("前回のURLでも除ける",
           all(it["seido_id"] != "p2"
               for it in build(seido, set(), {"https://example.go.jp/2"}, today)["items"]))
@@ -341,6 +398,10 @@ def self_test():
               "how_to_apply": "自立相談支援機関",
               "source_url": "https://example.go.jp/w"}
     check("相談窓口を見分ける", is_window(window))
+    wins = [build_caption(dict(window, id=f"w{i}")) + title_of(dict(window, id=f"w{i}"))
+            for i in range(12)]
+    check("相談窓口の書き出し・見出しも同じ検査を通る",
+          all(not pressure_words({"title": "", "caption": c}) for c in wins))
     check("相談窓口に『手続きをしないと始まりません』と付けない",
           "始まりません" not in title_of(window))
     w2 = dict(window, id="w2")
@@ -389,19 +450,16 @@ def main():
 
     with open(SEIDO, encoding="utf-8") as f:
         seido = json.load(f)
-    prev = {}
-    if os.path.exists(NETA):
-        with open(NETA, encoding="utf-8") as f:
-            prev = json.load(f)
-
-    d = build(seido, previous_ids(prev), previous_urls(prev), today_jst())
+    ledger = {}
+    if os.path.exists(POSTS):
+        with open(POSTS, encoding="utf-8") as f:
+            ledger = json.load(f)
+    done_ids, done_urls = posted(ledger)
+    d = build(seido, done_ids, done_urls, today_jst())
     if len(d["items"]) < N_ITEMS:
         print(f"::warning::候補が足りず {len(d['items'])}案しか作れませんでした"
-              f"(照合済み・締切なしの制度を増やしてください)")
-    # 次回に同じ制度を選ばないよう、使った分を積む
-    d["used_ids"] = sorted(set(prev.get("used_ids", []))
-                           | previous_ids(prev)
-                           | {it["seido_id"] for it in d["items"]})
+              f"(国・県全体の照合済み・締切なしの制度を増やしてください)")
+    # 2026-12-21 から「一度渡した案を永久に外す」(used_ids)はやめた。外すのは投稿された制度だけ
 
     for it in d["items"]:
         print(f"案{it['no']} [{it['seido_id']}] {it['title']}")

@@ -155,6 +155,9 @@ def self_test():
                                 "2026-09-24", 9, "a", True, seido_id="y")["posts"]]
           == [9, 1])
 
+    check("案0(本人が選んだテーマ)も記録できる",
+          add(fresh(), "2026-10-05", 0, "本人のテーマ", True, seido_id="x")["posts"][0]["no"] == 0)
+
     # 実ファイルが読めて、形が期待どおりか
     real = load()
     check("台帳が読める", isinstance(real.get("posts"), list))
@@ -189,7 +192,8 @@ def main():
             print(f"  {p['date']} 案{p['no']} [{mark}] {p['title']} {p.get('why','')}")
         print(summary(d))
         return 0
-    if not (a.date and a.no):
+    # 案0 = 遥さんが自分で選んだテーマ(当方の案番号なし)。0 を「未指定」と取り違えない
+    if not a.date or a.no is None:
         ap.error("--date と --no を指定してください(または --list / --self-test)")
     save(add(d, a.date, a.no, a.title, not a.skipped, a.why,
              a.seido_id, a.source_url, a.verified_at, a.status))

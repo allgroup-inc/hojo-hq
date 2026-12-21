@@ -1,7 +1,7 @@
 {
  "note": "もらいわすれ堂 Instagram(@moradou.okinawa)の投稿実績。2026-09-24 小柳さん決裁(案A: メール返信を記録先にする)。遥さんからの投稿報告メールを読んで、こちらで追記する。フォロワー数の台帳は moradou_ig_followers.json で別。個人情報(氏名・連絡先)は書かない。",
  "source": "遥さんからの投稿案メールへの返信",
- "updated_at": "2026-12-14",
+ "updated_at": "2026-12-21",
  "posts": [
   {
    "date": "2026-08-14",
@@ -40,6 +40,18 @@
    "source": "遥さんからのメール返信"
   },
   {
+   "date": "2026-10-05",
+   "no": 0,
+   "title": "生活困窮者自立支援制度",
+   "posted": true,
+   "why": "",
+   "seido_id": "fk-kuni-seikatsu-konkyu",
+   "source_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000055454.html",
+   "verified_at": "",
+   "status": "本人の報告(メール)による。Instagram上の投稿は当方では未確認。テーマは本人が選び、公式情報は本人が確認して作成(当方の案番号なし=案0)。source_url は当方の制度データの出典で、本人が見たページと同じかは未確認。2026-12-21 に台帳の抜けとして追記",
+   "source": "遥さんからのメール返信"
+  },
+  {
    "date": "2026-10-13",
    "no": 0,
    "title": "住居確保給付金",
@@ -61,6 +73,18 @@
    "source_url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html",
    "verified_at": "",
    "status": "本人の報告(メール)による。Instagram上の投稿は当方では未確認。テーマは本人が選び、公式情報は本人が確認して作成(当方の案番号なし=案0)。source_url は当方の制度データの出典で、本人が見たページと同じかは未確認",
+   "source": "遥さんからのメール返信"
+  },
+  {
+   "date": "2026-10-27",
+   "no": 0,
+   "title": "軽度・中等度難聴児の補聴器購入費等の助成",
+   "posted": true,
+   "why": "",
+   "seido_id": "fk-naha-nancho-hochoki",
+   "source_url": "https://www.city.naha.okinawa.jp/fukusi/syougai/hosougu/nantyoujihotyouki.html",
+   "verified_at": "",
+   "status": "本人の報告(メール)による。Instagram上の投稿は当方では未確認。本人がどの自治体・どのページを見て作ったかは未確認で、制度IDは当方が以前の案で出した那覇市の制度を仮に付けた(市町村ごとに制度がある)。2026-12-21 に台帳の抜けとして追記",
    "source": "遥さんからのメール返信"
   },
   {

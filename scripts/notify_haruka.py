@@ -29,7 +29,7 @@ SEIDO = os.path.join(os.path.dirname(__file__), "..", "data", "fukugiiro", "seid
 
 # 照合の状態を1文字で。遥さんは「投稿前の情報確認に時間がかかる」と言っているので、
 # ボードを開く前に「どれが自分で確認しなくていい案か」が分かるようにする(2026-09-24)
-MARK = {"ok": "✅", "warn": "⚠️", "unknown": "❓"}
+MARK = {"ok": "✅", "old": "🕰", "warn": "⚠️", "unknown": "❓"}
 
 
 def _seido_index():
@@ -43,11 +43,17 @@ def _seido_index():
     return idx
 
 
-def check_state(it, idx):
+def check_state(it, idx, today=None):
+    """ok=照合ずみ(30日以内) / old=照合が古い / warn=未照合 / unknown=制度DBに無い。
+    2026-12-21: 146日前の照合も「確認し直さずに使えます」と書いていたため、ボードと同じ線で分ける。"""
+    from generate_haruka_board import VERIFY_FRESH_DAYS, today_jst, verify_age
     s = idx.get(it.get("seido_id")) or idx.get((it.get("source_url") or "").rstrip("/"))
     if not s:
         return "unknown"
-    return "ok" if s.get("verified") else "warn"
+    if not s.get("verified"):
+        return "warn"
+    age = verify_age(s, today or today_jst())
+    return "ok" if age is not None and age <= VERIFY_FRESH_DAYS else "old"
 
 
 def build_text():
@@ -57,19 +63,20 @@ def build_text():
         idx = _seido_index()
         items = d.get("items", [])[:5]
         # 照合ずみを先に。ボードの並びと揃える(2026-09-24)
-        order = {"ok": 0, "warn": 1, "unknown": 2}
+        order = {"ok": 0, "old": 1, "warn": 2, "unknown": 3}
         items = sorted(items, key=lambda it: (order[check_state(it, idx)], it.get("no", 0)))
         titles = "\n".join(
             f"{MARK[check_state(it, idx)]} 案{it['no']}: {it['title']}" for it in items)
         n_ok = sum(1 for it in items if check_state(it, idx) == "ok")
-        week = d.get("week", "")
+        week = d.get("month") or d.get("week", "")
     except Exception:
         titles, week, n_ok = "(データ読込不可)", "", 0
-    return (f"🌈 今週のIG投稿案({week})が届きました\n\n{titles}\n\n"
-            f"✅=原文と照合ずみ(確認し直さずに使えます・{n_ok}件) "
+    # 2026-12-21 遥さん編集型(議事_20261221_IG運用を遥さん編集型に切り替え)。「今週の投稿案」ではなく候補
+    return (f"🌈 テーマの候補({week})を更新しました\n\n{titles}\n\n"
+            f"✅=原文と照合ずみ・30日以内({n_ok}件) 🕰=照合が古いので公式ページでご確認ください "
             f"⚠️=金額や期限は断定しないでください ❓=未照合なので出典をご確認ください\n\n"
-            f"キャプションのコピー・画像の方向性・注意点はこちら👇\n{BOARD_URL}\n\n"
-            "投稿したら、毎週の投稿案メールに返信で「案1 投稿した」と一言ください。\n"
+            f"候補の一覧と注意点はこちら👇\n{BOARD_URL}\n\n"
+            "投稿したら、メールの返信でテーマ・投稿日・形式を教えてください。\n"
             "※LINEはこちらから送る専用で、返信を受け取る仕組みがありません"
             "(2026-09-24 修正。それまで受け取れないLINEへの報告をお願いしていました)。")
 
