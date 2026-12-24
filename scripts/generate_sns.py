@@ -272,8 +272,15 @@ def main():
 
     _take(sorted([it for it in non_shokei if _okinawa_only(it)],
                  key=lambda x: x["deadline"]), 2, "okinawa")
+    # 2026-12-24: 金額は「原文照合で一致が確認された制度」だけに出す(CLAUDE.md 絶対ルール1)。
+    # 照合結果 verified.claude_verified が True でない制度は金額フックに使わない。
+    # 現状 data の verified は全件 null(照合未実行)のため、金額枠は照合が走るまで空になる。
+    def _verified_ok(it):
+        v = it.get("verified")
+        return isinstance(v, dict) and v.get("claude_verified") is True and not v.get("conflict")
+
     def _amount_fit(it):
-        return AMT_MIN <= (it.get("max_amount") or 0) < AMT_MAX
+        return AMT_MIN <= (it.get("max_amount") or 0) < AMT_MAX and _verified_ok(it)
 
     _take(sorted([it for it in non_shokei if _amount_fit(it)],
                  key=lambda x: -x["max_amount"]), 2, "amount")
