@@ -68,11 +68,11 @@ def build_text():
         titles = "\n".join(
             f"{MARK[check_state(it, idx)]} 案{it['no']}: {it['title']}" for it in items)
         n_ok = sum(1 for it in items if check_state(it, idx) == "ok")
-        week = d.get("month") or d.get("week", "")
+        week = d.get("week", "")
     except Exception:
         titles, week, n_ok = "(データ読込不可)", "", 0
     # 2026-12-21 遥さん編集型(議事_20261221_IG運用を遥さん編集型に切り替え)。「今週の投稿案」ではなく候補
-    return (f"🌈 テーマの候補({week})を更新しました\n\n{titles}\n\n"
+    return (f"🌈 今週のテーマの候補({week})を更新しました\n\n{titles}\n\n"
             f"✅=原文と照合ずみ・30日以内({n_ok}件) 🕰=照合が古いので公式ページでご確認ください "
             f"⚠️=金額や期限は断定しないでください ❓=未照合なので出典をご確認ください\n\n"
             f"候補の一覧と注意点はこちら👇\n{BOARD_URL}\n\n"

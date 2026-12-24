@@ -18,13 +18,19 @@ IG投稿案(ig_neta.json)を、**照合済みの制度だけ**から作る。
 
 2026-12-21 遥さん編集型に切り替え(議事: docs/議事_20261221_IG運用を遥さん編集型に切り替え.md):
   遥さんはテーマ選び・公式ページでの確認・画像づくりを自分でしている。こちらの毎週の案は
-  市町村だけの制度に偏り(遥さんは市町村だけの制度を保留にしている)、「忘れていませんか」など
-  遥さんが避けている言い方も残っていた。そこで次のように変える。
-  - 国と沖縄県全体の制度だけを候補にする(市町村だけの制度は入れない)
+  市町村だけの制度に偏り、「忘れていませんか」など遥さんが避けている言い方も残っていた。
   - 一度渡した案を永久に外す方式をやめ、投稿された制度だけを外す
     (渡しただけの案を外し続けた結果、国・県の候補が尽きて市町村だけになっていた)
-  - 候補の並びは月ごとに入れ替える(同じ月のあいだは同じ。投稿された分だけ抜ける)
   - 見出しは急かさない・あおらない言い方だけにする(check_ig_neta.py が検査する)
+
+2026-12-22 遥さんの答え(12/14 の5つの質問)と、送った返信の約束に合わせて直す:
+  - 候補は**週1回**入れ替える(同じ週のあいだは同じ。前の週と同じ候補はなるべく避ける)
+  - 市町村だけの制度も候補に入れてよい。ただし**対象の市町村と申請先を必ず書く**
+    (申請先が分からない市町村の制度は入れない。国・県を中心にするため1回2件まで)
+  - **新しく載った制度・内容が変わった制度を先に並べる**(締切・金額・対象・申請先・出典)。
+    前の週の記録(fingerprints)と比べるので、変化は次の週から分かる
+  - **投稿済みの制度の変化**(posted_watch)を毎週まとめる。期限・内容・受付の終了・
+    出典が開けない、をこちらの制度データの範囲で拾う(本人が見たページと同じかは未確認)
 
 使い方:
   python scripts/generate_ig_neta.py            # 次の5案を作る
@@ -59,8 +65,22 @@ POSTS = os.path.join(BASE, "data", "kpi", "ig_posts.json")
 
 N_ITEMS = 5
 OK_DEADLINE_TYPES = ("常時", "年度内")
-MAX_MUNI = 0  # 市町村だけの制度は入れない(遥さんの方針・2026-12-21 案A)
+# 市町村だけの制度は、対象の市町村と申請先を書けば候補に入れてよい(遥さん 2026-12-22)。
+# 国・県の制度を中心にするため、1回の候補のうち2件まで
+MAX_MUNI = 2
 NATIONWIDE = ("全国", "沖縄県")
+
+# 前の週と比べる項目のまとまり。(記録の名前, 遥さんに見せる言葉, 制度データの欄)
+FP_GROUPS = (
+    ("dl", "締切", ("deadline_type", "deadline")),
+    ("am", "金額", ("amount_note",)),
+    ("tg", "対象", ("name", "target_household")),
+    ("ap", "申請先", ("how_to_apply",)),
+    ("src", "出典ページ", ("source_url", "source_unavailable")),
+    ("vf", "照合の結果", ("verified",)),
+)
+# 候補を前に出す変化(照合の結果だけが変わったものは、内容の変化とは言えないので入れない)
+CONTENT_GROUPS = ("dl", "am", "tg", "ap", "src")
 
 # ライフイベントごとの入り方。全部が同じ書き出しにならないようにする
 OPENERS = {
@@ -148,6 +168,11 @@ def _variant(key, options):
     return options[sum(ord(c) for c in (key or "")) % len(options)]
 
 
+def is_muni(s):
+    """市町村だけの制度かどうか。"""
+    return (s.get("area") or "") not in NATIONWIDE
+
+
 def is_window(s):
     """相談窓口・案内ページかどうか(申請して受け取る制度ではない)。"""
     blob = (s.get("name") or "") + (s.get("target_household") or "")
@@ -179,6 +204,8 @@ def build_caption(s):
     target = _clean(s.get("target_household"))
     how = _clean(s.get("how_to_apply"))
     parts = [opener, f"「{s.get('name')}」。"]
+    if is_muni(s) and s.get("area") not in (s.get("name") or ""):
+        parts.append(f"{s.get('area')}の制度です。")
     if target:
         parts.append(_sentence(target))
     if how:
@@ -199,15 +226,16 @@ def build_caution(s):
 def title_of(s):
     name = re.sub(r"[(（].*?[)）]", "", s.get("name") or "").strip()
     ev = (s.get("life_events") or [None])[0]
+    head = f"【{s.get('area')}】" if is_muni(s) and s.get("area") not in name else ""
     if is_window(s):
-        return _variant(s.get("id"), WINDOW_TITLES).format(name=name)
+        return head + _variant(s.get("id"), WINDOW_TITLES).format(name=name)
     if ev in ("低所得・生活苦", "失業"):
         pool = HARD_TITLES
     elif ev in ("妊娠・出産", "子育て", "入園・入学"):
         pool = APPLY_TITLES
     else:
         pool = PLAIN_TITLES
-    return _variant(s.get("id"), pool).format(name=name)
+    return head + _variant(s.get("id"), pool).format(name=name)
 
 
 def candidates(seido, used_ids, used_urls):
@@ -223,41 +251,186 @@ def candidates(seido, used_ids, used_urls):
             continue  # 公式ページが無い(404/410)と確かめた出典は、投稿の出典にできない(fg_source_status.py)
         if not (s.get("name") and s.get("source_url")):
             continue
+        if is_muni(s) and not (s.get("area") and (s.get("how_to_apply") or "").strip()):
+            continue  # 市町村の制度は、市町村と申請先を書けるものだけ(遥さん 2026-12-22)
         out.append(s)
     return out
 
 
-def pick(cands, n=N_ITEMS, month=""):
-    """ライフイベントが重ならないように選ぶ。国・県全体だけ(MAX_MUNI=0)。
-    並びは月ごとに入れ替える(同じ月なら同じ結果)。"""
+def week_of(today):
+    w = today.isocalendar()
+    return f"{w[0]}-W{w[1]:02d}"
+
+
+def topic(text):
+    """制度名・投稿のテーマから、地名と括弧書きを外した呼び名(同じテーマかを見るため)。"""
+    t = re.sub(r"[(（].*?[)）]", "", text or "")
+    t = re.sub(r"^\S+?[市町村]\s+", "", t.strip())
+    return re.sub(r"(制度|事業)$", "", t.strip())
+
+
+def posted_topics(ledger):
+    """投稿済みのテーマの呼び名(4文字以上だけ。短いと別の制度まで巻き込む)。"""
+    out = set()
+    for p in (ledger or {}).get("posts", []):
+        if p.get("posted"):
+            tp = topic(p.get("title"))
+            if len(tp) >= 4:
+                out.add(tp)
+    return out
+
+
+def same_topic(s, topics):
+    name = topic(s.get("name"))
+    return any(tp in name or name in tp for tp in topics if name)
+
+
+def pick(cands, n=N_ITEMS, week="", changed=None, avoid=None, topics=None):
+    """ライフイベントが重ならないように選ぶ。市町村だけの制度は MAX_MUNI 件まで。
+    並びは週ごとに入れ替える(同じ週なら同じ結果)。
+    changed: 新しく載った・内容が変わった制度ID(先に並べる)
+    avoid: 前の週の候補(なるべく続けて出さない。足りなければ使う)"""
+    changed, avoid, topics = changed or {}, avoid or set(), topics or set()
+
     def rank(s):
-        key = f"{month}:{s.get('id') or ''}".encode("utf-8")
-        return (hashlib.sha1(key).hexdigest(), s.get("id") or "")
+        sid = s.get("id") or ""
+        key = f"{week}:{sid}".encode("utf-8")
+        # 投稿済みのテーマと同じ呼び名の制度(例: 国の就学援助を投稿したあとの市町村の就学援助)は
+        # 後ろに回す。内容が変わったものは先に出す(期限の延長などは知らせたいため)
+        return (0 if sid in changed else 1, 1 if same_topic(s, topics) else 0,
+                1 if sid in avoid else 0, hashlib.sha1(key).hexdigest(), sid)
 
     chosen, seen_ev, muni = [], set(), 0
     for s in sorted(cands, key=rank):
         ev = (s.get("life_events") or [None])[0]
         if ev in seen_ev:
             continue
-        is_muni = s.get("area") not in NATIONWIDE
-        if is_muni and muni >= MAX_MUNI:
+        if is_muni(s) and muni >= MAX_MUNI:
             continue
         chosen.append(s)
         seen_ev.add(ev)
-        muni += 1 if is_muni else 0
+        muni += 1 if is_muni(s) else 0
         if len(chosen) == n:
             break
     return chosen
 
 
-def build(seido, used_ids, used_urls, today):
-    month = today.strftime("%Y-%m")
-    picks = pick(candidates(seido, used_ids, used_urls), month=month)
+# ── 前の週との比較 ────────────────────────────────────────────
+def fingerprint(s):
+    """制度ごとの短い記録。まとまり(締切・金額…)ごとに4桁のハッシュを持つ。"""
+    out = []
+    for key, _label, fields in FP_GROUPS:
+        raw = json.dumps([bool(s.get(f)) if f == "source_unavailable" else s.get(f)
+                          for f in fields], ensure_ascii=False, sort_keys=True)
+        out.append(f"{key}:{hashlib.sha1(raw.encode('utf-8')).hexdigest()[:4]}")
+    return "|".join(out)
+
+
+def fingerprints(seido):
+    return {s["id"]: fingerprint(s) for s in seido.get("items", []) if s.get("id")}
+
+
+def diff_groups(old, new):
+    """変わったまとまりの名前(締切・金額…)。"""
+    a = dict(x.split(":", 1) for x in (old or "").split("|") if ":" in x)
+    b = dict(x.split(":", 1) for x in (new or "").split("|") if ":" in x)
+    return [k for k, _l, _f in FP_GROUPS if a.get(k) != b.get(k)]
+
+
+LABEL = {k: label for k, label, _f in FP_GROUPS}
+
+
+def changes(prev_fp, now_fp):
+    """前の週から変わった制度。{id: "新しく載った制度" または "締切・金額が変わりました"}。
+    前の週の記録が無ければ何も言わない(全部が『新しい』に見えるため)。"""
+    if not prev_fp:
+        return {}
+    out = {}
+    for sid, fp in now_fp.items():
+        if sid not in prev_fp:
+            out[sid] = "新しく載った制度です"
+            continue
+        groups = [g for g in diff_groups(prev_fp[sid], fp) if g in CONTENT_GROUPS]
+        if groups:
+            out[sid] = "・".join(LABEL[g] for g in groups) + "が変わりました"
+    return out
+
+
+def _deadline_passed(s, today):
+    try:
+        return dt.date.fromisoformat(s.get("deadline") or "") < today
+    except ValueError:
+        return False
+
+
+def posted_watch(ledger, seido, prev_fp, now_fp, today):
+    """投稿済みの制度が、こちらの制度データの上でどうなっているか。
+    遥さんが見た公式ページと同じとは限らない(台帳の source_url は当方の出典)。"""
+    idx = {s.get("id"): s for s in seido.get("items", []) if s.get("id")}
+    out = []
+    for p in (ledger or {}).get("posts", []):
+        if not p.get("posted"):
+            continue
+        sid = p.get("seido_id") or ""
+        notes, info = [], []  # notes=変化(知らせること) / info=状態の説明
+        s = idx.get(sid)
+        if not sid:
+            info.append("制度データとつながっていない投稿です(こちらでは変化を確かめられません)")
+        elif s is None:
+            notes.append("制度データから外れています(受付の終了・統合などの可能性。公式ページで確認が必要)")
+        else:
+            if s.get("source_unavailable"):
+                su = s["source_unavailable"]
+                why = su.get("reason", "") if isinstance(su, dict) else ""
+                notes.append(f"公式ページが開けなくなっています{('(' + why + ')') if why else ''}")
+            if not s.get("verified"):
+                info.append("こちらの照合がまだ済んでいない制度です")
+            if _deadline_passed(s, today):
+                notes.append(f"制度データの締切({s.get('deadline')})を過ぎています")
+            if prev_fp and sid in prev_fp:
+                groups = diff_groups(prev_fp[sid], now_fp.get(sid))
+                if groups:
+                    notes.append("前の週から" + "・".join(LABEL[g] for g in groups) + "が変わりました")
+        out.append({
+            "date": p.get("date"),
+            "date_note": p.get("date_note") or "",
+            "title": p.get("title"),
+            "seido_id": sid,
+            "source_url": (s or {}).get("source_url") or p.get("source_url") or "",
+            "verified_at": (s or {}).get("verified_at") or "",
+            "changed": bool(notes),
+            "notes": notes,
+            "info": info,
+        })
+    return out
+
+
+def build(seido, used_ids, used_urls, today, prev=None, ledger=None):
+    prev = prev or {}
+    week = week_of(today)
+    now_fp = fingerprints(seido)
+    # 同じ週に作り直したときは、その週の最初の比較を保つ(2回目で変化が消えないように)
+    if prev.get("week") == week and prev.get("fingerprints_prev") is not None:
+        base_fp = prev.get("fingerprints_prev") or {}
+    else:
+        base_fp = prev.get("fingerprints") or {}
+    changed = changes(base_fp, now_fp)
+    # 前の週の候補はなるべく続けない。同じ週に作り直すときは、その週の最初に避けたものを使う
+    # (作り直しのたびに避ける対象が変わると、同じ週なのに候補が入れ替わる)
+    if prev.get("week") == week:
+        avoid = set(prev.get("avoid_ids") or [])
+    else:
+        avoid = previous_ids({"items": prev.get("items", [])})
+    picks = pick(candidates(seido, used_ids, used_urls), week=week,
+                 changed=changed, avoid=avoid, topics=posted_topics(ledger))
     items = []
     for i, s in enumerate(picks, 1):
         items.append({
             "no": i,
             "seido_id": s["id"],
+            "area": s.get("area") or "",
+            "apply_to": (s.get("how_to_apply") or "").strip(),
+            "change": changed.get(s["id"], ""),
             "title": title_of(s),
             "caption": build_caption(s),
             "hashtags": hashtags(s),
@@ -266,15 +439,19 @@ def build(seido, used_ids, used_urls, today):
             "image_hint": f"{(s.get('life_events') or ['くらし'])[0]}のやさしいイラスト"
                           f"+「{re.sub(r'[(（].*?[)）]', '', s['name']).strip()[:12]}」",
         })
-    week = today.isocalendar()
     return {
         "updated_at": today.isoformat(),
-        "week": f"{week[0]}-W{week[1]:02d}",
-        "month": month,
-        "note": "遥さんへのテーマの候補。国と沖縄県全体の制度のうち、照合済み(verified=True)"
-                "かつ締切の無いものだけから scripts/generate_ig_neta.py が生成。"
-                "投稿された制度は外す。日付・金額は本文に書かない。",
+        "week": week,
+        "note": "遥さんへの今週のテーマの候補。照合済み(verified=True)かつ締切の無い制度だけから "
+                "scripts/generate_ig_neta.py が生成。市町村の制度は市町村と申請先を書けるものを2件まで。"
+                "新しく載った・内容が変わった制度を先に並べる。投稿された制度は外す。"
+                "日付・金額は本文に書かない。posted_watch は投稿済みの制度の変化(こちらの制度データの範囲)。",
         "items": items,
+        "posted_watch": posted_watch(ledger, seido, base_fp, now_fp, today),
+        "changes_known": bool(base_fp),
+        "avoid_ids": sorted(avoid),
+        "fingerprints_prev": base_fp,
+        "fingerprints": now_fp,
     }
 
 
@@ -342,10 +519,21 @@ def self_test():
     evs = [next(p for p in seido["items"] if p["id"] == it["seido_id"])["life_events"][0]
            for it in d["items"]]
     check("ライフイベントが重ならない", len(evs) == len(set(evs)))
-    muni = [it for it in d["items"]
-            if next(p for p in seido["items"]
-                    if p["id"] == it["seido_id"])["area"] not in ("全国", "沖縄県")]
-    check("市町村だけの制度は入れない", len(muni) == 0)
+    muni_seido = {"items": [prog(i, ev, area="那覇市") for i, ev in enumerate(
+        ["子育て", "病気・けが", "失業", "介護", "障がい"], 1)]
+        + [prog(10 + i, ev) for i, ev in enumerate(
+            ["妊娠・出産", "入園・入学", "就職・転職", "住宅取得・引越", "低所得・生活苦"], 1)]}
+    md = build(muni_seido, set(), set(), today)
+    muni = [it for it in md["items"] if it["area"] not in ("全国", "沖縄県")]
+    check("市町村の制度は2件まで", 0 < len(muni) <= MAX_MUNI and len(md["items"]) == N_ITEMS)
+    check("市町村の制度は市町村と申請先を書く",
+          all(it["area"] == "那覇市" and it["apply_to"] and "那覇市" in it["title"]
+              and "那覇市の制度です" in it["caption"] for it in muni))
+    no_apply = dict(prog(30, "子育て", area="浦添市"), how_to_apply="")
+    check("申請先が分からない市町村の制度は入れない",
+          all(x["id"] != "p30" for x in candidates({"items": [no_apply]}, set(), set())))
+    check("国・県の制度には市町村名を付けない",
+          all("【" not in it["title"] for it in md["items"] if it["area"] in ("全国", "沖縄県")))
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from check_ig_neta import asserted
@@ -359,16 +547,90 @@ def self_test():
                      {"posted": False, "seido_id": "p2", "source_url": "u2"}]}
     check("投稿台帳から投稿済みだけを拾う", posted(led) == ({"p1"}, {"u1"}))
     check("投稿台帳が無くても動く", posted({}) == (set(), set()))
-    check("同じ月なら同じ候補",
-          build(seido, set(), set(), dt.date(2026, 9, 1))["items"]
-          == build(seido, set(), set(), dt.date(2026, 9, 28))["items"])
+    check("同じ週なら同じ候補",
+          build(seido, set(), set(), dt.date(2026, 9, 21))["items"]
+          == build(seido, set(), set(), dt.date(2026, 9, 27))["items"])
     big = {"items": [prog(i, ev) for i, ev in enumerate(
         ["子育て", "病気・けが", "失業", "介護", "障がい", "妊娠・出産", "入園・入学",
          "就職・転職", "住宅取得・引越", "低所得・生活苦"] * 2, 1)]}
-    months = {tuple(it["seido_id"] for it in build(big, set(), set(), dt.date(2026, m, 1))["items"])
-              for m in range(1, 13)}
-    check("月が変われば候補が入れ替わる", len(months) > 1)
-    check("月を記録する", d.get("month") == "2026-09")
+    weeks = {tuple(it["seido_id"] for it in build(big, set(), set(),
+                                                  dt.date(2026, 9, 7) + dt.timedelta(weeks=w))["items"])
+             for w in range(8)}
+    check("週が変われば候補が入れ替わる", len(weeks) > 1)
+    w1 = build(big, set(), set(), dt.date(2026, 9, 21))
+    w2 = build(big, set(), set(), dt.date(2026, 9, 28), prev=w1)
+    check("前の週と同じ候補をなるべく続けない",
+          not ({it["seido_id"] for it in w1["items"]} & {it["seido_id"] for it in w2["items"]}))
+    again = build(big, set(), set(), dt.date(2026, 9, 21), prev=w1)
+    check("同じ週に作り直しても候補は変わらない",
+          [it["seido_id"] for it in again["items"]] == [it["seido_id"] for it in w1["items"]])
+    again2 = build(big, set(), set(), dt.date(2026, 10, 1), prev=w2)
+    check("前の週を避けた週に作り直しても候補は変わらない",
+          [it["seido_id"] for it in again2["items"]] == [it["seido_id"] for it in w2["items"]])
+    check("前の週の記録が無ければ変化は言わない",
+          not w1["changes_known"] and all(not it["change"] for it in w1["items"]))
+
+    # 前の週と比べて、新しく載った・内容が変わった制度を先に出す
+    base = {"items": [prog(i, ev) for i, ev in enumerate(
+        ["子育て", "病気・けが", "失業", "介護", "障がい", "妊娠・出産", "入園・入学",
+         "就職・転職", "住宅取得・引越", "低所得・生活苦"], 1)]}
+    lw = build(base, set(), set(), dt.date(2026, 9, 21))
+    nxt = json.loads(json.dumps(base))
+    tgt = next(s for s in nxt["items"] if s["id"] not in {it["seido_id"] for it in lw["items"]})
+    tgt["how_to_apply"] = "県の窓口(変更後)"
+    nxt["items"].append(prog(99, "その他"))
+    tw = build(nxt, set(), set(), dt.date(2026, 9, 28), prev=lw)
+    ch = {it["seido_id"]: it["change"] for it in tw["items"] if it["change"]}
+    check("内容が変わった制度を先に出す", ch.get(tgt["id"]) == "申請先が変わりました")
+    check("新しく載った制度に印を付ける",
+          changes({"p1": fingerprint(base["items"][0])},
+                  {"p1": fingerprint(base["items"][0]), "p99": "x"}) == {"p99": "新しく載った制度です"})
+    check("照合日だけの変化は変化と言わない",
+          not changes({"p1": fingerprint(base["items"][0])},
+                      {"p1": fingerprint(dict(base["items"][0], verified_at="2026-12-01"))}))
+    check("週を記録する", d.get("week") == "2026-W39" and "month" not in d)
+
+    check("地名と括弧を外して呼び名をそろえる",
+          topic("うるま市 就学援助制度") == "就学援助" and topic("就学援助") == "就学援助"
+          and topic("女性相談支援センター(困難な問題)") == "女性相談支援センター")
+    tled = {"posts": [{"posted": True, "title": "就学援助", "seido_id": "kuni"},
+                      {"posted": True, "title": "動画", "seido_id": ""}]}
+    check("短いテーマ名は呼び名に使わない", posted_topics(tled) == {"就学援助"})
+    ts = {"items": [dict(prog(i, ev), name=nm) for i, (ev, nm) in enumerate(
+        [("子育て", "那覇市 就学援助"), ("子育て", "児童扶養手当"), ("病気・けが", "高額療養費")], 1)]}
+    tp = build(ts, set(), set(), today, ledger=tled)
+    check("投稿済みのテーマと同じ呼び名の制度は後ろに回す",
+          [it["seido_id"] for it in tp["items"]][0] != "p1"
+          and "p1" not in [it["seido_id"] for it in tp["items"]])
+
+    # 投稿済みの制度の変化
+    led2 = {"posts": [
+        {"posted": True, "date": "2026-09-01", "title": "制度1", "seido_id": "p1"},
+        {"posted": True, "date": "2026-09-02", "title": "消えた制度", "seido_id": "gone"},
+        {"posted": True, "date": "2026-09-03", "title": "動画", "seido_id": ""},
+        {"posted": False, "date": "2026-09-04", "title": "未投稿", "seido_id": "p2"}]}
+    chg = json.loads(json.dumps(base))
+    chg["items"][0]["deadline_type"] = "期限あり"
+    chg["items"][0]["deadline"] = "2026-09-01"
+    chg["items"][0]["source_unavailable"] = {"reason": "HTTP 404"}
+    pw = posted_watch(led2, chg, fingerprints(base), fingerprints(chg), dt.date(2026, 9, 28))
+    check("投稿済みだけを見る", [w["title"] for w in pw] == ["制度1", "消えた制度", "動画"])
+    n1 = " ".join(pw[0]["notes"])
+    check("投稿済みの制度の変化を拾う",
+          "締切" in n1 and "開けなく" in n1 and "過ぎています" in n1 and pw[0]["changed"])
+    check("制度データから外れた投稿を拾う", "外れています" in " ".join(pw[1]["notes"]))
+    check("制度データとつながらない投稿はそう書く(変化とは数えない)",
+          "つながっていない" in " ".join(pw[2]["info"]) and not pw[2]["changed"])
+    unv = json.loads(json.dumps(base))
+    unv["items"][0]["verified"] = False
+    pu = posted_watch(led2, unv, fingerprints(unv), fingerprints(unv), dt.date(2026, 9, 28))
+    check("未照合は状態として書き、変化とは数えない",
+          "照合がまだ" in " ".join(pu[0]["info"]) and not pu[0]["changed"])
+    check("日付が未確認の投稿は、その書き方を残す",
+          posted_watch({"posts": [dict(led2["posts"][0], date_note="8月ごろ")]}, base,
+                       {}, fingerprints(base), dt.date(2026, 9, 28))[0]["date_note"] == "8月ごろ")
+    quiet = posted_watch(led2, base, fingerprints(base), fingerprints(base), dt.date(2026, 9, 28))
+    check("変化が無ければ何も書かない", quiet[0]["notes"] == [] and not quiet[0]["changed"])
     every = [title_of(dict(p, id=f"t{i}", life_events=[ev]))
              for i, p in enumerate(big["items"])
              for ev in ("子育て", "低所得・生活苦", "介護")]
@@ -454,15 +716,28 @@ def main():
     if os.path.exists(POSTS):
         with open(POSTS, encoding="utf-8") as f:
             ledger = json.load(f)
+    prev = {}
+    if os.path.exists(NETA):
+        try:
+            with open(NETA, encoding="utf-8") as f:
+                prev = json.load(f)
+        except ValueError:
+            prev = {}
     done_ids, done_urls = posted(ledger)
-    d = build(seido, done_ids, done_urls, today_jst())
+    d = build(seido, done_ids, done_urls, today_jst(), prev=prev, ledger=ledger)
     if len(d["items"]) < N_ITEMS:
         print(f"::warning::候補が足りず {len(d['items'])}案しか作れませんでした"
-              f"(国・県全体の照合済み・締切なしの制度を増やしてください)")
+              f"(照合済み・締切なしの制度を増やしてください)")
     # 2026-12-21 から「一度渡した案を永久に外す」(used_ids)はやめた。外すのは投稿された制度だけ
+    if not d["changes_known"]:
+        print("(前の週の記録が無いため、制度の変化は次の週から分かります)")
+    for w in d["posted_watch"]:
+        if w["notes"]:
+            print(f"投稿済み {w['date']} {w['title']}: {' / '.join(w['notes'])}")
 
     for it in d["items"]:
-        print(f"案{it['no']} [{it['seido_id']}] {it['title']}")
+        print(f"案{it['no']} [{it['seido_id']}] {it['title']}"
+              + (f"  ★{it['change']}" if it.get("change") else ""))
         print(f"   {it['caption'][:100]}…")
         print(f"   {it['hashtags']}")
     if a.dry_run:

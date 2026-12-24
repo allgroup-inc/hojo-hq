@@ -62,8 +62,9 @@ def add(ledger, date, no, title, posted, why="", seido_id="", source_url="",
     except ValueError:
         raise ValueError(f"日付の形式が違います: {date}(YYYY-MM-DD)")
     for p in ledger["posts"]:
-        if p["date"] == date and p["no"] == no:
-            raise ValueError(f"{date} の案{no}は既に記録されています")
+        # 案0(本人が選んだテーマ)は同じ日に何本あってもよいので、テーマ名まで見て弾く
+        if p["date"] == date and p["no"] == no and (no != 0 or p["title"] == title):
+            raise ValueError(f"{date} の案{no}({title})は既に記録されています")
     if posted and not (seido_id or source_url):
         raise ValueError("投稿済みの記録には seido_id か source_url のどちらかが必要です"
                          "(照合記録と紐づかない投稿を台帳に残さない)")
@@ -157,6 +158,14 @@ def self_test():
 
     check("案0(本人が選んだテーマ)も記録できる",
           add(fresh(), "2026-10-05", 0, "本人のテーマ", True, seido_id="x")["posts"][0]["no"] == 0)
+    two = add(fresh(), "2026-08-01", 0, "児童手当", True, seido_id="a")
+    two = add(two, "2026-08-01", 0, "出産育児一時金", True, seido_id="b")
+    check("案0は同じ日に別のテーマを記録できる", len(two["posts"]) == 2)
+    try:
+        add(two, "2026-08-01", 0, "児童手当", True, seido_id="a")
+        check("案0でも同じ日・同じテーマは二重に記録しない", False)
+    except ValueError:
+        check("案0でも同じ日・同じテーマは二重に記録しない", True)
 
     # 実ファイルが読めて、形が期待どおりか
     real = load()

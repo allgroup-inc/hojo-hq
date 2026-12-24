@@ -21,8 +21,9 @@ IG投稿案(ig_neta.json)が「断定してよいことだけを断定してい�
   - ネタ自体・照合そのものが古くなっていないか
   - 見出し・本文に急かす・あおる言い方が無いか(2026-12-21 追加。遥さんが 10/27・11/10 に
     「忘れていませんか」等を避けたいと伝えてくれていたのに、こちらの案に残り続けていた)
-  - 市町村だけの制度が入っていないか(2026-12-21 追加。遥さんは県全体に向けて投稿するため
-    市町村だけの制度は保留にしている。候補は国と沖縄県全体だけにする)
+  - 市町村だけの制度に、対象の市町村と申請先が書いてあるか(2026-12-22 改定。12/21 は
+    市町村だけの制度を一律NGにしたが、遥さんの答えは「対象の市町村と申請先を明記すれば
+    候補に含めてよい」だった。見出しか本文に市町村名、案に申請先が無ければNG。1回2件まで)
   - --online: 出典ページを実際に取得し、断定した日付がいまもそのページに書いてあるか
     (取得失敗と不一致は必ず分けて報告する。通信失敗は掲載が誤っている証拠ではない)
 
@@ -63,6 +64,7 @@ PRESSURE_WORDS = (
     "知らないままの方が多い", "見落とされがち", "いちばん多い",
 )
 NATIONWIDE = ("全国", "沖縄県")
+MAX_MUNI = 2  # 1回の候補に入れる市町村だけの制度の上限(generate_ig_neta.py と同じ)
 
 DATE_RE = re.compile(r"(?:\d{4}年)?\d{1,2}月\d{1,2}日")
 MONEY_RE = re.compile(r"\d[\d,]*\s*円")
@@ -122,6 +124,7 @@ def audit(neta, seido, today):
         warn.append(f"ネタ全体が{age}日前({neta.get('updated_at')})のままです。"
                     f"使う前に作り直してください")
 
+    muni = 0
     for it in neta.get("items", []):
         no = it.get("no")
         dates, moneys = asserted(it)
@@ -132,8 +135,14 @@ def audit(neta, seido, today):
             ng.append(f"案{no}: 急かす・あおる言い方があります(「{'」「'.join(words)}」)。"
                       f"言い換えてください")
         if s is not None and s.get("area") and s["area"] not in NATIONWIDE:
-            ng.append(f"案{no}: 市町村だけの制度({s.get('area')})です。"
-                      f"候補は国と沖縄県全体の制度だけにしてください")
+            muni += 1
+            area = s["area"]
+            text = f"{it.get('title') or ''}\n{it.get('caption') or ''}"
+            if area not in text:
+                ng.append(f"案{no}: 市町村だけの制度ですが、見出し・本文に対象の市町村"
+                          f"({area})が書いてありません")
+            if not (it.get("apply_to") or "").strip():
+                ng.append(f"案{no}: 市町村だけの制度({area})ですが、申請先がありません")
 
         if not (dates or moneys):
             continue  # 断定していないので裏づけは要らない
@@ -165,6 +174,9 @@ def audit(neta, seido, today):
                               f"({s['deadline']})と違います")
             except ValueError:
                 pass
+    if muni > MAX_MUNI:
+        ng.append(f"市町村だけの制度が{muni}件あります。国・県の制度を中心にするため"
+                  f"{MAX_MUNI}件までにしてください")
     return ng, warn
 
 
@@ -370,7 +382,21 @@ def self_test():
     n3 = neta_of("締切なし")
     n3["items"][0]["seido_id"] = "x"
     ng, _w = audit(n3, seido_of(area="糸満市"), today)
-    check("市町村だけの制度はNG", len(ng) == 1 and "市町村" in ng[0])
+    check("市町村名も申請先も無い市町村の制度はNG",
+          len(ng) == 2 and all("市町村" in x for x in ng))
+    n4 = json.loads(json.dumps(n3))
+    n4["items"][0].update(title="【糸満市】T", apply_to="糸満市 教育委員会")
+    ng, _w = audit(n4, seido_of(area="糸満市"), today)
+    check("市町村名と申請先があればNG無し", ng == [])
+    n5 = json.loads(json.dumps(n4))
+    n5["items"][0]["apply_to"] = ""
+    ng, _w = audit(n5, seido_of(area="糸満市"), today)
+    check("申請先が無ければNG", len(ng) == 1 and "申請先" in ng[0])
+    n6 = {"updated_at": "2026-09-20", "items": [
+        dict(n4["items"][0], no=k, seido_id=f"m{k}") for k in range(1, 4)]}
+    s6 = {"items": [dict(seido_of(area="糸満市")["items"][0], id=f"m{k}") for k in range(1, 4)]}
+    ng, _w = audit(n6, s6, today)
+    check("市町村だけの制度が3件以上ならNG", any("3件" in x for x in ng))
     ng, _w = audit(n3, seido_of(area="全国"), today)
     check("全国の制度はNG無し", ng == [])
     ng, _w = audit(n3, seido_of(area="沖縄県"), today)
