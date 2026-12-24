@@ -169,8 +169,9 @@ def _variant(key, options):
 
 
 def is_muni(s):
-    """市町村だけの制度かどうか。"""
-    return (s.get("area") or "") not in NATIONWIDE
+    """市町村だけの制度かどうか。地域が空のものは市町村扱いしない(check_ig_neta と同じ)。"""
+    area = s.get("area") or ""
+    return bool(area) and area not in NATIONWIDE
 
 
 def is_window(s):
@@ -532,6 +533,8 @@ def self_test():
     no_apply = dict(prog(30, "子育て", area="浦添市"), how_to_apply="")
     check("申請先が分からない市町村の制度は入れない",
           all(x["id"] != "p30" for x in candidates({"items": [no_apply]}, set(), set())))
+    check("地域が空の制度は市町村扱いしない",
+          not is_muni({"area": ""}) and not is_muni({}) and is_muni({"area": "那覇市"}))
     check("国・県の制度には市町村名を付けない",
           all("【" not in it["title"] for it in md["items"] if it["area"] in ("全国", "沖縄県")))
 
