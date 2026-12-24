@@ -261,9 +261,10 @@ def main():
             if got >= n:
                 return
 
-    # 金額枠は「1社あたりの上限」として現実的な帯(100万〜10億円)に絞る。
-    # 数十億〜数百億は制度全体の予算枠であることが多く、フックに使うと誇大に見える
-    AMT_MIN, AMT_MAX = 1_000_000, 1_000_000_000
+    # 金額枠は「1社あたりの上限」として現実的な帯(100万円以上1億円未満)に絞る。
+    # 2026-12-24: 上限を1億円未満に引き下げ。1億円以上は data の max_amount が制度全体の予算額の
+    # ことが多く(休廃止鉱山の工事費 約22億円など)、「1社あたりの上限」として見せると誇大になるため。
+    AMT_MIN, AMT_MAX = 1_000_000, 100_000_000
     # 沖縄枠: tag=okinawa は全国制度も混ざるため使わない(2026-09-11 検証で確認)。
     # 「対象は沖縄県内」とキャプションで言い切る以上、target_area が正確に沖縄県のみの制度に限る
     def _okinawa_only(it):
@@ -271,8 +272,10 @@ def main():
 
     _take(sorted([it for it in non_shokei if _okinawa_only(it)],
                  key=lambda x: x["deadline"]), 2, "okinawa")
-    _take(sorted([it for it in non_shokei
-                  if AMT_MIN <= (it.get("max_amount") or 0) <= AMT_MAX],
+    def _amount_fit(it):
+        return AMT_MIN <= (it.get("max_amount") or 0) < AMT_MAX
+
+    _take(sorted([it for it in non_shokei if _amount_fit(it)],
                  key=lambda x: -x["max_amount"]), 2, "amount")
     _take(sorted(non_shokei, key=lambda x: x["deadline"]), 1, "deadline")
 
@@ -307,7 +310,7 @@ def main():
             "上限は{amt}。この規模の募集は、そう多くありません。",
         ],
         "deadline": [
-            "📣 締切まで残り{dl}日。いまなら準備が間に合います。",
+            "📣 締切まで残り{dl}日。準備はお早めに。",
         ],
     }
     seido_closers = [
