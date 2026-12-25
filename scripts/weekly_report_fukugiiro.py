@@ -368,6 +368,18 @@ def pick_bottleneck(db, jukyu, keisai, funnel=None):
     )
 
 
+def ops_section():
+    """収集・組み立て・公開の稼働(予定と実際の起動・成功/失敗/差分なし・公開までの時間・未解決の問題・監視の稼働)。
+    scripts/moradou_publish_watch.py の集計を使う(2026-12-20 代表者承認 H-2 E)。GitHub API が使えないときは
+    「取得できず」と書き、0 とは書かない。どんな失敗でもレポートの生成は止めない。"""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import moradou_publish_watch as mw
+        return mw.weekly_section()
+    except Exception as e:
+        return f"### 収集・組み立て・公開の稼働(自動集計)\n\n- 集計できませんでした({type(e).__name__})。数字は 0 ではなく不明です。\n"
+
+
 def main():
     now = datetime.now(JST)
     week_tag = now.strftime("%G-W%V")  # ISO週(例: 2026-W30)
@@ -410,6 +422,7 @@ def main():
     funnel_section = render_funnel_section(funnel)
     ns_section = north_star_section(jukyu)
     bottleneck, nextaction = pick_bottleneck(db, jukyu, keisai, funnel)
+    ops = ops_section()
 
     daicho_txt = (
         f"記録{daicho['記録']} / 監視中{daicho['監視中']} / クローズ{daicho['クローズ']} / **再発{daicho['再発']}**"
@@ -463,6 +476,7 @@ def main():
 
 {_sc_todos}
 
+{ops}
 ## 4. 品質・統制(ニドナシ機構 / eval)
 
 - 失敗台帳: {daicho_txt}
