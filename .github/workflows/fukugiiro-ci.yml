@@ -192,6 +192,7 @@ jobs:
           python scripts/check_ig_neta.py
           python scripts/generate_ig_neta.py --self-test
           python scripts/fukugiiro_weekly_done.py --self-test
+          python scripts/fetch_ga4_traffic.py --self-test
           python scripts/audit_ig_history.py --self-test
           python scripts/record_ig_post.py --self-test
           python scripts/quote_source.py --self-test
