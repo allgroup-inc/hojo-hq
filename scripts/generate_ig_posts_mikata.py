@@ -316,6 +316,11 @@ def eligible(item, today, recent_ids):
         return False, "直近5週間に投稿済み"
     if _verified_ng(item):
         return False, "照合で不一致"
+    # 正確性最優先(絶対ルール1): 原文の照合が「一致」と記録されたものだけ案にする。
+    # 未照合を通すと、金額・締切が原文と確かめられないまま投稿案に載る。
+    v = item.get("verified")
+    if not (isinstance(v, dict) and v.get("claude_verified") is True):
+        return False, "未照合(原文との一致が未記録)"
     days = days_to_deadline(item, today)
     if days is None:
         if tpl not in UNKNOWN_DEADLINE_OK:
