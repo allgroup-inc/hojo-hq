@@ -128,10 +128,55 @@ def funnel_stale_warning(updated_at, today):
     return None
 
 
+def _ended(funnel):
+    """計測を終えたイベント名の集合(fetch_plausible_funnel.py の measurement)。古い funnel.json は空。"""
+    return set(((funnel or {}).get("measurement") or {}).get("ended") or [])
+
+
+_ENDED_LABELS = [("shindan_start", "診断の開始"), ("shindan_step_q2", "Q2到達"), ("shindan_step_q3", "Q3到達"),
+                 ("shindan_step_q4", "Q4到達"), ("shindan_step_q5", "Q5到達"),
+                 ("shindan_complete", "診断完了"), ("shindan_zero", "0件"), ("kit_click", "準備シート"),
+                 ("seido_done_mark", "受給ずみ"), ("jukyu_report_click", "報告の送信"),
+                 ("jukyu_report_link_top", "報告ページへ(トップ)"),
+                 ("jukyu_report_link_shindan", "報告ページへ(診断)"),
+                 ("jukyu_report_link_kit", "報告ページへ(シート)"),
+                 ("jukyu_report_link_area", "報告ページへ(市町村)"),
+                 ("jukyu_report_link_life", "報告ページへ(ライフ)"),
+                 ("manabi_entry_click", "トップの学び入口")]
+
+
+def render_entry_section(funnel):
+    """計測終了の後の週次(2026-12-21〜)。終えた項目は 0 と書かず「計測終了」と出す。"""
+    eng = funnel.get("engagement", {})
+    line_n = next((s["count"] for s in funnel.get("stages", []) if s["key"] == "line_add_click"), 0)
+    ms = funnel.get("measurement") or {}
+    ended = _ended(funnel)
+    residual = ms.get("residual_before_end") or {}
+    warn = funnel_stale_warning(funnel.get("updated_at"), datetime.now(JST).date())
+    warn_line = f"\n{warn}\n" if warn else ""
+    ended_rows = "\n".join(
+        f"| {label} | 計測終了 | {residual[k] if k in residual else '—'} |"
+        for k, label in _ENDED_LABELS if k in ended)
+    return (
+        f"## 2. 入口の計測(自動取得 — {_src_label(funnel.get('source'))} / 直近{funnel.get('period','7d')})\n\n"
+        f"更新: {funnel.get('updated_at','-')}。集計値のみ(個人識別子なし)。\n{warn_line}\n"
+        "| 入口 | 件数 |\n|---|---|\n"
+        f"| トップの LINE 登録ボタン | {line_n} |\n"
+        f"| トップの診断ボタン | {eng.get('shindan_cta_click', 0)} |\n"
+        f"| Instagram プロフィール→診断 | {eng.get('shindan_redirect', 0)} |\n\n"
+        f"**計測を終えた項目**: {ms.get('note', '')}\n"
+        "「計測終了」は 0件という意味ではありません。利用者の回答や使った経路を外部に送らないために、数えるのをやめました。\n\n"
+        "| 項目 | 状態 | 終了前の残り(反映前の分) |\n|---|---|---|\n"
+        f"{ended_rows}\n"
+    )
+
+
 def render_funnel_section(funnel):
     """funnel あれば自動集計セクション、無ければ手動フォールバックを返す。"""
     if not funnel or not funnel.get("stages"):
         return _MANUAL_FUNNEL
+    if "shindan_start" in _ended(funnel):
+        return render_entry_section(funnel)
     rows = "\n".join(
         f"| {s['label']} | {s['count']} | {_pct(s['cvr_from_prev'])} | {_pct(s['drop_rate'])} |"
         for s in funnel["stages"]
@@ -353,6 +398,14 @@ def pick_bottleneck(db, jukyu, keisai, funnel=None):
             f"掲載制度数 {keisai}件がKPI(常時{KPI_KEISAI}件)に未達。診断の当たりが薄く、"
             "特に市町村独自制度が空で『自分の街の制度』が出せていない。",
             "沖縄県・市町村の制度を収集対象に追加する(自治体の規約確認が前提。沖縄市・うるま市へ架電中)。",
+        )
+    if "shindan_start" in _ended(funnel):
+        # 診断の流れは計測を終えたので、離脱段や転換率でボトルネックを決めない
+        return (
+            "主要ゲートは通過。診断の流れ(開始〜完了)は 2026-12-21 から計測していないため、"
+            "離脱段や診断→LINE登録率では判断しない。",
+            "受給報告の件数と、トップの入口(LINE 登録ボタン・診断ボタン・Instagram からの転送)の数を見て、"
+            "入口の文言・位置を1つだけ変更し、みがきの会で効果を確かめる。",
         )
     wd = (funnel or {}).get("worst_drop")
     line_cvr = ((funnel or {}).get("key_rates") or {}).get("line_cvr")
