@@ -134,3 +134,24 @@ DNSを設定した直後に確かめたい場合は、hojo-hq の Actions →
   **前回の正しい内容が公開されたまま残ります**（壊れたものは出ません）
 - `moradou` リポジトリを直接編集しないでください。次の配信で上書きされます
 - すぐ反映したいときは、`moradou` の Actions → build → Run workflow
+
+### 更新の直後に組み立てを起こす(2026-12-17 追加・鍵の登録が要る)
+
+GitHub の定時実行は遅れ・間引きがあり、2026-12-15 は moradou の定時の組み立てが
+1回も動きませんでした。鍵を1本登録すると、hojo-hq の統合や制度データの更新の直後に、
+hojo-hq の `moradou-deploy` が検査に通ったうえで `build.yml` を起こします
+(議事: `docs/議事_20261217_moradou組み立ての即時起動.md`)。
+
+**鍵の作り方(5分)**
+
+1. GitHub の Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
+2. Resource owner: **allgroup-inc** / Repository access: **Only select repositories → moradou だけ**
+3. Repository permissions: **Actions → Read and write**(ほかは触らない。Metadata の Read は自動で付きます)
+4. Expiration: 1年以内で選ぶ(期限の前に作り直す。切れると hojo-hq の `moradou-deploy` が赤になって知らせます)
+5. 組織の設定で承認が要る場合は、組織の管理画面で承認する
+6. hojo-hq の Settings → Secrets and variables → Actions → New repository secret
+   - Name: `MORADOU_BUILD_TRIGGER_TOKEN` / Secret: 作った鍵
+
+**鍵を登録しないとき**は、これまでどおり定時の組み立てを待ちます(何も壊れません)。
+**この鍵で出来ること**は moradou のワークフローを起こす・止める・実行記録を消すまでで、
+moradou の中身(公開ページ)は書き換えられません。

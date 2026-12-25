@@ -2,12 +2,16 @@
 # 議事: docs/議事_20260828_独自ドメインmoradou.md / docs/議事_20260923_独自ドメイン配信範囲.md
 #
 # **このworkflowは配信しない。** 配信は allgroup-inc/moradou 側の build.yml が
-# 自分で hojo-hq(Public)を読んで行う。そのため hojo-hq には moradou への
-# 書き込みトークンを置かない(Publicリポジトリに長期の越境トークンを置かない)。
+# 自分で hojo-hq(Public)を読んで行う。moradou への書き込み(Contents)の鍵は置かない。
 #
-# ここでやるのは「いつでも正しく組み立てられる状態か」の検査だけ。
-# 旧URLの書き換え漏れ・別ブランドの混入・未知のURL基底があれば赤で止まり、
-# 壊れた状態が main に入らない。
+# ここでやるのは次の2つ:
+# 1. 「いつでも正しく組み立てられる状態か」の検査。旧URLの書き換え漏れ・別ブランドの混入・
+#    未知のURL基底があれば赤で止まり、壊れた状態が main に入らない。
+# 2. 検査に通ったら、moradou の build.yml を起こす(2026-12-17 追加)。
+#    moradou 側の定時の組み立ては遅れ・間引きがあり、12/15 は1回も動かなかったため。
+#    鍵は moradou の Actions だけを動かせる最小権限(MORADOU_BUILD_TRIGGER_TOKEN)。
+#    未登録なら起こさず、これまでどおり定時の組み立てを待つ。
+#    議事: docs/議事_20261217_moradou組み立ての即時起動.md
 name: moradou-deploy
 on:
   push:
@@ -23,15 +27,32 @@ on:
   pull_request:
     paths:
       - "scripts/deploy_moradou.py"
+      - "scripts/trigger_moradou_build.py"
       - "deploy/moradou/**"
       - ".github/workflows/moradou-deploy.yml"
+  # 制度データの自動更新(fukugiiro-fetch)は GITHUB_TOKEN で push するため、上の push では起きない。
+  # 収集が終わったときにも検査して起こす
+  workflow_run:
+    workflows: ["fukugiiro-fetch"]
+    types: [completed]
   workflow_dispatch:
 concurrency:
   group: moradou-deploy
   cancel-in-progress: false
 jobs:
   verify:
+    # 収集が失敗した回・main 以外の回は、検査も起動もしない
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      # 鍵の値ではなく「登録されているか」だけ(手順の if で使う。step の env は自分の if から見えない)
+      HAS_TRIGGER_TOKEN: ${{ secrets.MORADOU_BUILD_TRIGGER_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -94,7 +115,55 @@ jobs:
           print(f"OK: {p} は正しいYAMLで、{len(steps)}工程すべて揃っています")
           PY
 
-      - name: 現状の案内
+      - name: 起動スクリプトの自己テスト
+        run: python scripts/trigger_moradou_build.py --self-test
+
+      # 検査に通ったときだけ起こす。PR では起こさない(鍵も渡さない)
+      - name: moradou の組み立てを起こす
+        id: trigger
+        if: github.event_name != 'pull_request'
+        env:
+          MORADOU_BUILD_TRIGGER_TOKEN: ${{ secrets.MORADOU_BUILD_TRIGGER_TOKEN }}
+        run: python scripts/trigger_moradou_build.py
+
+      # 起こせなかったとき(鍵の失効・権限不足など)。push と収集後の実行は、
+      # workflow-failure-watch(定時実行だけを見る)に載らないため、ここで Issue にする
+      - name: 起こせなかったことを Issue に残す
+        if: failure() && steps.trigger.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "::notice::配信先 allgroup-inc/moradou が未作成の間、公開は始まりません。"
-          echo "::notice::残りの手順は docs/決裁キュー.md の #5 を参照してください。"
+          set -e
+          gh label create moradou-build-trigger --color B60205 \
+            --description "moradou.jp の組み立てを起こせなかった(鍵の失効など)" 2>/dev/null || true
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          {
+            echo "自動検知: hojo-hq の更新のあと、moradou の build.yml を起こせませんでした。"
+            echo "moradou.jp は、moradou 側の定時の組み立てが動くまで更新されません(遅れ・間引きあり)。"
+            echo ""
+            echo "- 理由は実行ログの「moradou の組み立てを起こす」に出ています(鍵の失効・権限不足・対象違いを分けて表示)"
+            echo "- 実行: $run_url"
+            echo "- 日時(UTC): $(date -u '+%Y-%m-%d %H:%M')"
+            echo "- 鍵の作り直し: deploy/moradou/README.md の「更新の直後に組み立てを起こす」"
+          } > issue_body.md
+          existing=$(gh issue list --state open --label moradou-build-trigger \
+            --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file issue_body.md
+          else
+            gh issue create --label moradou-build-trigger \
+              --title "moradou.jp の組み立てを起こせませんでした" \
+              --body-file issue_body.md
+          fi
+
+      - name: 起こせたら Issue を閉じる
+        if: success() && steps.trigger.outcome == 'success' && env.HAS_TRIGGER_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --state open --label moradou-build-trigger \
+            --json number --jq '.[].number' 2>/dev/null || true)
+          for n in $open; do
+            gh issue comment "$n" --body "moradou の build.yml を起こせるようになりました。閉じます(公開の確認は moradou.jp の最終更新時刻で別に行ってください)。"
+            gh issue close "$n"
+          done
