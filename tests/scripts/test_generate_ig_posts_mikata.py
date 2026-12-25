@@ -49,6 +49,8 @@ def _item(sid, template, priority, deadline="2026-12-31", max_amount=10_000_000,
         "ig_before_amount": before,
         "ig_after_amount": after,
         "ig_exclude": exclude,
+        # 原文と照合済み(一致)の記録。未照合は投稿案に載せない(生成側のルール)
+        "verified": {"claude_verified": True, "gemini_verified": None, "conflict": False},
     }
     d.update(extra)
     return d
@@ -241,7 +243,23 @@ def test_real_data_smoke():
     """実データで落ちずに動き、断定を書かない。"""
     drafts = generate_ig_posts(subsidies_json=REAL_DATA, max_posts=5,
                                history_json=os.devnull, today=TODAY)
-    assert 1 <= len(drafts) <= 5
+    # 照合が済むまで案は0件でよい(未照合は載せない)。件数の下限ではなく不変条件を見る。
+    assert 0 <= len(drafts) <= 5
+    by_id = {str(x.get("id")): x for x in json.load(open(REAL_DATA, encoding="utf-8"))["items"]}
     for d in drafts:
         assert d["days_to_deadline"] is None or d["days_to_deadline"] >= 30
         assert gen.forbidden_findings(d["caption"] + " ".join(d["hashtags"])) == []
+        v = by_id[str(d["seido_id"])].get("verified") or {}
+        assert v.get("claude_verified") is True and not v.get("conflict")
+
+
+def test_unverified_item_is_not_drafted():
+    """照合の記録が無い制度は、締切・金額が原文と確かめられていないので案に載せない。"""
+    import generate_ig_posts_mikata as g
+    today = dt.date(2026, 12, 25)
+    it = _item("U1", "template1", 1, deadline="2027-03-31")
+    it["verified"] = None
+    ok, why = g.eligible(it, today, set())
+    assert not ok and "未照合" in why
+    it["verified"] = {"claude_verified": True, "gemini_verified": None, "conflict": False}
+    assert g.eligible(it, today, set())[0]

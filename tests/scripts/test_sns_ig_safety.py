@@ -227,7 +227,10 @@ def social(tmp_path, monkeypatch):
         encoding="utf-8")
     (tmp_path / "posts" / "images" / "01_seido.png").write_bytes(b"\x89PNG synthetic 01")
     subs = tmp_path / "data" / "subsidies.json"
-    subs.write_text(json.dumps({"items": [_sub(timestamp=datetime.now(JST).isoformat())]}), encoding="utf-8")
+    # 締切は実行時点の未来日にする(固定日だと時が経つと「締切を過ぎています」で落ちる)
+    future_deadline = (datetime.now(JST) + timedelta(days=60)).date().isoformat()
+    subs.write_text(json.dumps({"items": [_sub(timestamp=datetime.now(JST).isoformat(),
+                                               deadline=future_deadline)]}), encoding="utf-8")
     monkeypatch.setattr(ps, "BASE", str(tmp_path))
     monkeypatch.setattr(ps, "SUBSIDIES_PATH", str(subs))
     monkeypatch.setattr(ps, "STATE_PATH", str(tmp_path / "data" / "state.json"))

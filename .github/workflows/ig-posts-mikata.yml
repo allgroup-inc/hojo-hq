@@ -34,8 +34,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      # 依存インストールなし: generate_ig_posts_mikata.py / verify_mikata_seido.py は
-      # 標準ライブラリのみ(urllib)で動く。requirements.txt はリポジトリに存在しない。
+      # 2026-12-24: verify_mikata_seido.py は Claude 照合で anthropic を使う(キー設定時)。
+      # 2026-11-08 の失敗(ModuleNotFoundError: anthropic)の修正。版はハッシュ固定の正本
+      # .github/requirements/verify-sources.txt に従う(verify-sources.yml と同じ)。
+      - name: Install verify dependencies (hash-pinned)
+        run: python -m pip install --require-hashes --no-cache-dir -r .github/requirements/verify-sources.txt
 
       - name: Verify accuracy (Claude + Gemini dual-check)
         # 生成より先に照合する: 生成側は verified が NG の制度を候補から外す(_verified_ng)ため、
