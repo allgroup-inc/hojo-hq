@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-フクギイロ 実受給額カウンター 生成/検証(ソロバン×ケンショウ ゲート)
+フクギイロ 受給報告カウンター 生成/検証(ソロバン×ケンショウ ゲート)
 
-北極星・第0階層(受給実感 = 実受給額累計・受給世帯数)を可視化するための集計器。
+北極星・第0階層(受給実感 = 受給できた世帯数)を可視化するための集計器。
 data/fukugiiro/jukyu_reports.json の reports を検証し、
 「検証済み(verified=true)かつ status=計上」の報告だけを summary に積み上げる。
 
-方針(docs/フクギイロ_計測レポート設計.md §3・絶対ルール1「正確性最優先」):
-- 未検証・保留・対象外の報告は絶対に金額へ計上しない(誇張防止)
-- 金額はすべて利用者の自己申告。summary には検証部が突合できたぶんのみ。
-- 個人が特定される項目は台帳に持たない(氏名・住所・電話・生年月日は禁止フィールド)
+方針(絶対ルール1「正確性最優先」・docs/議事_20261214_もらいわすれ堂_受給報告の個人情報の扱い.md):
+- 未検証・保留・対象外の報告は計上しない(誇張防止)
+- 台帳は公開リポジトリにあるため、1件ずつの行には「制度・月・検証の状態」だけを持つ。
+  市町村・金額・世帯の種類・日付(日単位)は持たない(禁止フィールド)。
+  人口の少ない村では「市町村+制度+日付+金額」で人が絞れるため(2026-12-14 小柳さん判断)。
+- 報告の原文(市町村・ひとこと等)は LINE 公式アカウントの管理画面の外へ書き写さない。
+- 受け取った金額は聞かない(2026-12-14 小柳さん判断)。カウンターは世帯数・制度数で表す。
 
 使い方:
   python scripts/generate_jukyu_counter.py            # 検証して summary を再計算し書き戻す
@@ -31,15 +34,18 @@ SEIDO_PATH = os.path.join(BASE, "data", "fukugiiro", "seido.json")
 GOLDEN_PATH = os.path.join(BASE, "tests", "golden_jukyu.json")
 
 REQUIRED_REPORT = [
-    "id", "reported_at", "seido_id", "seido_name", "area",
-    "amount_type", "amount_yen", "source", "verified", "status",
+    "id", "reported_month", "seido_id", "seido_name", "source", "verified", "status",
 ]
-AMOUNT_TYPES = {"継続", "一時金"}
 STATUSES = {"計上", "保留", "対象外"}
 SOURCES = {"自己申告"}
-# 個人が特定される情報は台帳に持たない(守り部・個人情報最小化)
-FORBIDDEN_FIELDS = {"name", "氏名", "address", "住所", "tel", "phone", "電話", "birth", "生年月日", "email"}
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# 個人が特定される情報・人を絞り込める組み合わせは台帳に持たない(守り部・個人情報最小化)
+FORBIDDEN_FIELDS = {
+    "name", "氏名", "address", "住所", "tel", "phone", "電話", "birth", "生年月日", "email",
+    # 2026-12-14 追加: 公開台帳では人が絞れる・聞かないと決めた項目
+    "area", "市町村", "amount_yen", "amount_type", "金額", "cost_yen",
+    "household_type", "世帯", "reported_at", "comment", "ひとこと",
+}
+MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 def _load_seido_ids():
@@ -76,30 +82,21 @@ def validate(ledger, seido_ids=None):
         # 個人情報の混入禁止
         for bad in FORBIDDEN_FIELDS:
             if bad in r:
-                errors.append(f"{label}: 禁止フィールド '{bad}'(個人情報は台帳に持たない)")
+                errors.append(f"{label}: 禁止フィールド '{bad}'(個人情報・人が絞れる項目は公開台帳に持たない)")
 
         rid = r.get("id")
         if rid in seen_ids:
             errors.append(f"{label}: id が重複")
         seen_ids.add(rid)
 
-        for df in ("reported_at", "verified_at"):
-            if r.get(df) and not DATE_RE.match(str(r[df])):
-                errors.append(f"{label}: {df} は YYYY-MM-DD 形式(値: {r[df]})")
+        for df in ("reported_month", "verified_month"):
+            if r.get(df) and not MONTH_RE.match(str(r[df])):
+                errors.append(f"{label}: {df} は YYYY-MM 形式(日単位は持たない・値: {r[df]})")
 
-        if r.get("amount_type") and r["amount_type"] not in AMOUNT_TYPES:
-            errors.append(f"{label}: amount_type '{r['amount_type']}' は語彙外")
         if r.get("status") and r["status"] not in STATUSES:
             errors.append(f"{label}: status '{r['status']}' は語彙外")
         if r.get("source") and r["source"] not in SOURCES:
             errors.append(f"{label}: source '{r['source']}' は語彙外")
-
-        amt = r.get("amount_yen")
-        if not isinstance(amt, int) or isinstance(amt, bool) or amt < 0:
-            errors.append(f"{label}: amount_yen は0以上の整数(値: {amt})")
-        cost = r.get("cost_yen")
-        if cost is not None and (not isinstance(cost, int) or isinstance(cost, bool) or cost < 0):
-            errors.append(f"{label}: cost_yen は0以上の整数(値: {cost})")
 
         if not isinstance(r.get("verified"), bool):
             errors.append(f"{label}: verified は真偽値")
@@ -117,23 +114,23 @@ def validate(ledger, seido_ids=None):
 
 def aggregate(ledger):
     """検証済み・計上ぶんだけを積算した summary を返す(updated_at 以外)。"""
-    total = 0
     households = set()
     seido = set()
+    seido_counts = {}
     counted = 0
     for i, r in enumerate(ledger.get("reports", [])):
         if r.get("verified") is True and r.get("status") == "計上":
-            total += int(r.get("amount_yen", 0))
             # 匿名の世帯キー(あれば)で重複排除。無ければ報告単位で数える。
             hk = r.get("household_key") or f"__report_{r.get('id', i)}"
             households.add(hk)
             if r.get("seido_id"):
                 seido.add(r["seido_id"])
+                seido_counts[r["seido_id"]] = seido_counts.get(r["seido_id"], 0) + 1
             counted += 1
     return {
-        "total_amount_yen": total,
         "household_count": len(households),
         "seido_count": len(seido),
+        "seido_counts": dict(sorted(seido_counts.items())),
         "counted_reports": counted,
     }
 
@@ -152,6 +149,7 @@ def run(write=True):
     agg = aggregate(ledger)
     counted = agg.pop("counted_reports")
     summary = ledger.get("summary", {})
+    summary.pop("total_amount_yen", None)  # 金額は聞かない(2026-12-14)。旧キーは残さない
     summary.update(agg)
     if counted > 0:
         summary["updated_at"] = date.today().isoformat()
@@ -170,7 +168,7 @@ def run(write=True):
 
     print(
         "受給報告台帳 OK: "
-        f"計上{counted}件 / 累計{summary['total_amount_yen']:,}円 / "
+        f"計上{counted}件 / "
         f"{summary['household_count']}世帯 / {summary['seido_count']}制度"
     )
     return 0
