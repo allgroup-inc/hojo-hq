@@ -19,6 +19,11 @@ IG投稿案(ig_neta.json)が「断定してよいことだけを断定してい�
 この検査がやること:
   - 断定された日付・金額が、照合済みの制度(verified=True)に裏づけられているか
   - ネタ自体・照合そのものが古くなっていないか
+  - 見出し・本文に急かす・あおる言い方が無いか(2026-12-21 追加。遥さんが 10/27・11/10 に
+    「忘れていませんか」等を避けたいと伝えてくれていたのに、こちらの案に残り続けていた)
+  - 市町村だけの制度に、対象の市町村と申請先が書いてあるか(2026-12-22 改定。12/21 は
+    市町村だけの制度を一律NGにしたが、遥さんの答えは「対象の市町村と申請先を明記すれば
+    候補に含めてよい」だった。見出しか本文に市町村名、案に申請先が無ければNG。1回2件まで)
   - --online: 出典ページを実際に取得し、断定した日付がいまもそのページに書いてあるか
     (取得失敗と不一致は必ず分けて報告する。通信失敗は掲載が誤っている証拠ではない)
 
@@ -49,6 +54,17 @@ NETA_STALE_DAYS = 14      # ネタ自体がこれ以上古ければ使う前に�
 VERIFY_STALE_DAYS = 30    # 照合からこれ以上経った日付は断定させない
 TIMEOUT = 20
 UA = "moradou-neta-check/1.0 (+https://github.com/allgroup-inc/hojo-hq)"
+
+# 急かす・あおる・根拠のない断定(遥さんが避けている言い方)。足すときは正例・負例を自己テストに足す
+PRESSURE_WORDS = (
+    "忘れていませんか", "忘れずに", "始まりません", "お早めに", "急いで", "今すぐ",
+    "お申し込みください", "損をして", "損します", "もらわないと", "使える人が使えていません",
+    "見逃さないで", "見逃していませんか",
+    # 根拠のない断定(どれだけの人が知らないか・見落としているかは、こちらでは数えていない)
+    "知らないままの方が多い", "見落とされがち", "いちばん多い",
+)
+NATIONWIDE = ("全国", "沖縄県")
+MAX_MUNI = 2  # 1回の候補に入れる市町村だけの制度の上限(generate_ig_neta.py と同じ)
 
 DATE_RE = re.compile(r"(?:\d{4}年)?\d{1,2}月\d{1,2}日")
 MONEY_RE = re.compile(r"\d[\d,]*\s*円")
@@ -92,6 +108,12 @@ def days_since(date_str, today):
     return (today - d).days
 
 
+def pressure_words(it):
+    """見出し・本文に含まれる、急かす・あおる言い方。"""
+    text = f"{it.get('title') or ''}\n{it.get('caption') or ''}"
+    return [w for w in PRESSURE_WORDS if w in text]
+
+
 def audit(neta, seido, today):
     """(NGの一覧, WARNの一覧) を返す。"""
     idx = seido_index(seido)
@@ -102,10 +124,25 @@ def audit(neta, seido, today):
         warn.append(f"ネタ全体が{age}日前({neta.get('updated_at')})のままです。"
                     f"使う前に作り直してください")
 
+    muni = 0
     for it in neta.get("items", []):
         no = it.get("no")
         dates, moneys = asserted(it)
         s = lookup(idx, it)
+
+        words = pressure_words(it)
+        if words:
+            ng.append(f"案{no}: 急かす・あおる言い方があります(「{'」「'.join(words)}」)。"
+                      f"言い換えてください")
+        if s is not None and s.get("area") and s["area"] not in NATIONWIDE:
+            muni += 1
+            area = s["area"]
+            text = f"{it.get('title') or ''}\n{it.get('caption') or ''}"
+            if area not in text:
+                ng.append(f"案{no}: 市町村だけの制度ですが、見出し・本文に対象の市町村"
+                          f"({area})が書いてありません")
+            if not (it.get("apply_to") or "").strip():
+                ng.append(f"案{no}: 市町村だけの制度({area})ですが、申請先がありません")
 
         if not (dates or moneys):
             continue  # 断定していないので裏づけは要らない
@@ -137,6 +174,9 @@ def audit(neta, seido, today):
                               f"({s['deadline']})と違います")
             except ValueError:
                 pass
+    if muni > MAX_MUNI:
+        ng.append(f"市町村だけの制度が{muni}件あります。国・県の制度を中心にするため"
+                  f"{MAX_MUNI}件までにしてください")
     return ng, warn
 
 
@@ -314,6 +354,53 @@ def self_test():
     ng, _u = online_check(neta_of("2026年9月30日まで"),
                           fetcher=lambda u: ("<p>9月30日まで</p>", None))
     check("表記ゆれなら修正不要と判定する", ng == [])
+
+    # 急かす言い方(正例・負例)
+    check("「忘れていませんか」を拾う",
+          pressure_words({"title": "「児童手当」、申し込みを忘れていませんか", "caption": ""})
+          == ["忘れていませんか"])
+    check("本文の「お早めに」も拾う",
+          pressure_words({"title": "T", "caption": "締切が近いのでお早めに"}) == ["お早めに"])
+    check("ふつうの日本語は拾わない(正例)",
+          pressure_words({"title": "「児童手当」という制度があります",
+                          "caption": "子育て中の家庭が対象になることがあります。"
+                                     "くわしくは公式ページでご確認ください。"
+                                     "相談は窓口へ。早めの準備が役に立つこともあります"}) == [])
+    check("根拠のない「多い」を拾う",
+          pressure_words({"title": "T", "caption": "知らないままの方が多い制度です。"})
+          == ["知らないままの方が多い"])
+    check("「知っていますか?」は拾わない",
+          pressure_words({"title": "「高額療養費制度」、知っていますか?", "caption": ""}) == [])
+    ng, _w = audit(neta_of("締切なし"), {"items": []}, today)
+    check("急かす言い方が無ければNG無し", ng == [])
+    n2 = neta_of("締切なし")
+    n2["items"][0]["title"] = "申し込みを忘れていませんか"
+    ng, _w = audit(n2, {"items": []}, today)
+    check("見出しで急かしたらNG", len(ng) == 1 and "急かす" in ng[0])
+
+    # 市町村だけの制度
+    n3 = neta_of("締切なし")
+    n3["items"][0]["seido_id"] = "x"
+    ng, _w = audit(n3, seido_of(area="糸満市"), today)
+    check("市町村名も申請先も無い市町村の制度はNG",
+          len(ng) == 2 and all("市町村" in x for x in ng))
+    n4 = json.loads(json.dumps(n3))
+    n4["items"][0].update(title="【糸満市】T", apply_to="糸満市 教育委員会")
+    ng, _w = audit(n4, seido_of(area="糸満市"), today)
+    check("市町村名と申請先があればNG無し", ng == [])
+    n5 = json.loads(json.dumps(n4))
+    n5["items"][0]["apply_to"] = ""
+    ng, _w = audit(n5, seido_of(area="糸満市"), today)
+    check("申請先が無ければNG", len(ng) == 1 and "申請先" in ng[0])
+    n6 = {"updated_at": "2026-09-20", "items": [
+        dict(n4["items"][0], no=k, seido_id=f"m{k}") for k in range(1, 4)]}
+    s6 = {"items": [dict(seido_of(area="糸満市")["items"][0], id=f"m{k}") for k in range(1, 4)]}
+    ng, _w = audit(n6, s6, today)
+    check("市町村だけの制度が3件以上ならNG", any("3件" in x for x in ng))
+    ng, _w = audit(n3, seido_of(area="全国"), today)
+    check("全国の制度はNG無し", ng == [])
+    ng, _w = audit(n3, seido_of(area="沖縄県"), today)
+    check("沖縄県全体の制度はNG無し", ng == [])
 
     check("NGがあれば終了コード1", report(["x"], []) == 1)
     check("NGが無ければ終了コード0", report([], ["y"]) == 0)
