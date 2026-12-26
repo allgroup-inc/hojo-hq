@@ -83,6 +83,7 @@
 @keyframes pre{0%{opacity:0}18%{opacity:1}66%{opacity:1}100%{opacity:0}}
 .s1 .stmt{transition-delay:2.5s}
 .s1 .sub{transition-delay:3.1s!important}
+@media (max-width:480px){.s1 .sub{letter-spacing:.1em!important}}
 /* ビジョンの光 */
 .sunburst{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:90vmin;height:90vmin;border-radius:50%;z-index:1;
   background:radial-gradient(circle,rgba(246,203,116,.5) 0%,rgba(246,203,116,.22) 34%,rgba(246,203,116,0) 66%);

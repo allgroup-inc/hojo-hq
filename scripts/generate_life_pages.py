@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from fg_seo import HIDDEN_MUNIS, breadcrumb_jsonld, canonical_tag, faq_jsonld, ogp_tags
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
 from fg_school_stages import school_stages  # 学びの制度の学校段階(収集と同じ決め方)
+from fg_typeset import keep_tail  # 文末の数文字だけが次の行に落ちないようにする(2026-12-26)
 
 JST = timezone(timedelta(hours=9))
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -93,6 +94,7 @@ TECHO_REQUIRED = {
 }
 
 STYLE = """
+.nw{white-space:nowrap}
 h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:600;word-break:auto-phrase;overflow-wrap:anywhere}
 .wrap{max-width:680px;margin:0 auto;padding:28px 20px 64px}
 h1{font-size:1.4rem;margin-bottom:8px;line-height:1.5}
@@ -284,7 +286,7 @@ def card_html(it, extra=""):
         '<div class="card">'
         f"<h2>{esc(it['name'])}{badge}</h2>"
         f"{extra}"
-        f'<p class="note">{esc(it["target_household"])}</p>'
+        f'<p class="note">{keep_tail(it["target_household"], esc)}</p>'
         # 窓口行は載せない(準備シート側に地図・電話つきの窓口情報あり。
         # 2026-09-08 掲載97件でサイズ予算超過したため一覧は対象+リンクに絞る)
         f'<p class="acts">'
@@ -480,7 +482,7 @@ def manabi_page(items, updated):
                 body.append(
                     '<div class="card">'
                     f"<h2>{esc(it['name'])}{badge}</h2>"
-                    f'<p class="note">{who}の制度。{esc(it["target_household"])}</p>'
+                    f'<p class="note">{who}の制度。{keep_tail(it["target_household"], esc)}</p>'
                     f'<p class="acts">{fgsrc.link(it, "公式ページで確認する")}'
                     f'<a class="kitlink" href="../../kit/{esc(it["id"])}/">申請準備シート</a></p>'
                     "</div>")

@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from fg_seo import HIDDEN_MUNIS, MUNI_SLUG, VISIBLE_MUNIS, breadcrumb_jsonld, canonical_tag, ogp_tags
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
 import fg_online_apply as fgonline  # スマホ・パソコンからの申請の案内を先に出す(2026-12-14)
+from fg_typeset import keep_tail  # 文末の数文字だけが次の行に落ちないようにする(2026-12-26)
 
 JST = timezone(timedelta(hours=9))
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -27,6 +28,7 @@ DATA = os.path.join(BASE, "data", "fukugiiro", "seido.json")
 OUT_DIR = os.path.join(BASE, "site", "fukugiiro", "area")
 
 STYLE = """
+.nw{white-space:nowrap}
 h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:600;word-break:auto-phrase;overflow-wrap:anywhere}
 .wrap{max-width:680px;margin:0 auto;padding:28px 20px 64px}
 h1{font-size:1.4rem;margin-bottom:8px;line-height:1.5}
@@ -196,10 +198,10 @@ def muni_page(muni, items, updated):
             body.append(
                 '<div class="card">'
                 f"<h2>{esc(it['name'])}{badge}</h2>"
-                f'<p class="note">{esc(it["target_household"])}</p>'
-                + (f'<p class="note online-apply" style="color:#2E7D5B;font-weight:700">📱 {fgonline.LABEL}</p>'
+                f'<p class="note">{keep_tail(it["target_household"], esc)}</p>'
+                + (f'<p class="note online-apply" style="color:#2E7D5B;font-weight:700">📱 {keep_tail(fgonline.LABEL, esc)}</p>'
                    if fgonline.online_apply(it) else "")
-                + f'<p class="note">窓口: {esc(it["how_to_apply"])}</p>'
+                + f'<p class="note">窓口: {keep_tail(it["how_to_apply"], esc)}</p>'
                 f'<p class="acts">'
                 f'{fgsrc.link(it, "公式ページで確認する")}'
                 f'<a class="kitlink" href="../../kit/{esc(it["id"])}/">申請準備シート</a></p>'
