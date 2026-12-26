@@ -249,7 +249,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -289,7 +289,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -345,7 +345,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -433,7 +433,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -489,7 +489,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": true,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -534,7 +534,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": true,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -579,7 +579,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": true,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -624,7 +624,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": true,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -669,7 +669,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -725,7 +725,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -798,7 +798,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -838,7 +838,7 @@
    "verified": {
     "claude_verified": false,
     "gemini_verified": false,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": true,
     "details": {
      "amount_match": true,
@@ -966,7 +966,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1006,7 +1006,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1046,7 +1046,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1086,7 +1086,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1126,7 +1126,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1166,7 +1166,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1206,7 +1206,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1246,7 +1246,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1286,7 +1286,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1342,7 +1342,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1382,7 +1382,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1422,7 +1422,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1462,7 +1462,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1502,7 +1502,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1542,7 +1542,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1582,7 +1582,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1622,7 +1622,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1662,7 +1662,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1702,7 +1702,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1742,7 +1742,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1782,7 +1782,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1822,7 +1822,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -1926,7 +1926,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -1966,7 +1966,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -2004,23 +2004,23 @@
    "ig_template": "template1",
    "ig_priority": 35,
    "verified": {
-    "claude_verified": true,
+    "claude_verified": false,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
      "deadline_match": true,
      "source_reachable": true,
      "error_msg": null,
-     "area_match": true,
+     "area_match": false,
      "dual_check": "claude_only",
      "conflict_fields": [],
-     "needs_manual_review": false,
+     "needs_manual_review": true,
      "claude_extracted": {
       "deadline": "2027-03-31",
       "amount": 100000000,
-      "area": "全国",
+      "area": "京都府",
       "is_free": true
      },
      "gemini_extracted": null,
@@ -2046,7 +2046,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2086,7 +2086,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2174,7 +2174,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2262,7 +2262,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2302,7 +2302,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2342,7 +2342,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2382,7 +2382,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2422,7 +2422,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": true,
@@ -2463,7 +2463,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -2504,7 +2504,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -2545,7 +2545,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -2586,7 +2586,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -2627,7 +2627,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
@@ -2668,7 +2668,7 @@
    "verified": {
     "claude_verified": true,
     "gemini_verified": null,
-    "timestamp": "2026-12-26T13:55:03Z",
+    "timestamp": "2026-12-26T14:31:29Z",
     "conflict": false,
     "details": {
      "amount_match": null,
