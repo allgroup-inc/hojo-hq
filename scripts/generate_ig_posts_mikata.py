@@ -387,12 +387,15 @@ def caption_template1(item):
     else:
         hook = f"「{industry}の{theme}に使える補助金があります。」"
 
-    support = f"【上限{mx}】" if mx else "（上限額は公式ページで確認。要確認）"
+    _who = f"{area_label(item.get('target_area'))}{name_in_brackets(item.get('name'))}"
+    # 上限額が出せないときは「で支援されます」と続けると不自然になるため、別の文にする
+    support_line = (f"実は、{_who}なら【上限{mx}】で支援されます。" if mx
+                    else f"実は、{_who}の補助が受けられる可能性があります（上限額は公式ページで確認。要確認）。")
     lines = [
         "【1行フック】", hook, "",
         "【本文】",
         f"{theme}は「高い」と思ってませんか？",
-        f"実は、{area_label(item.get('target_area'))}{name_in_brackets(item.get('name'))}なら{support}で支援されます。",
+        support_line,
         "（補助率・対象条件は公式ページで確認してください。要確認）",
     ]
     if before:

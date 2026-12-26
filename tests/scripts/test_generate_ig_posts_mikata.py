@@ -277,3 +277,13 @@ def test_cap_at_or_above_1oku_is_not_shown():
     text = "\n".join(cap) if isinstance(cap, list) else cap
     assert "72億" not in text and "7297" not in text
     assert "上限額は公式ページで確認" in text
+
+
+def test_cap_hidden_sentence_reads_naturally():
+    """上限額を出さないときも、本文が「なら（…）で支援されます」と崩れない。"""
+    from scripts.generate_ig_posts_mikata import caption_template1
+    cap = caption_template1({"id": "x", "name": "テスト補助金", "max_amount": 7_297_000_000,
+                             "deadline": "2027-02-15"})
+    text = "\n".join(cap) if isinstance(cap, list) else cap
+    assert "なら（上限額" not in text
+    assert "受けられる可能性があります（上限額は公式ページで確認。要確認）" in text
