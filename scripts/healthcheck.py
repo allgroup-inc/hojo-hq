@@ -260,7 +260,7 @@ def check_fukugiiro():
         warnings.append(f"[フクギイロ] LPが未デプロイまたは取得不可 — status={status}")
         return
     notes.append(f"[フクギイロ] LP OK (200, {len(body)} bytes)")
-    for token in ("もらい忘れ", "フクギイロ"):
+    for token in ("もらい忘れ", "もらいわすれ堂"):
         if token not in body:
             errors.append(f"[フクギイロ] LPに想定要素 '{token}' が見当たりません")
 

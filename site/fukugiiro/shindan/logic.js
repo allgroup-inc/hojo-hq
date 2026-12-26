@@ -1,4 +1,4 @@
-/* フクギイロ 世帯診断ロジック v1(ミチビキ)
+/* もらいわすれ堂 世帯診断ロジック v1(ミチビキ)
  * - ブラウザ(window.FGShindan)とNode(module.exports)の両方で動くUMD形式。
  *   Node側は tests/shindan.test.mjs のトラジェクトリevalで検証される(CI必須)。
  * - 方針(診断フロー設計v1・守り部):
