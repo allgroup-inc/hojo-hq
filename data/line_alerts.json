@@ -1,31 +1,10 @@
 {
- "generated_at": "2026-12-24 22:08",
+ "generated_at": "2026-12-26 22:53",
  "alert_window": [
   7,
   29
  ],
  "soon_closed_count": 4,
- "count": 2,
- "items": [
-  {
-   "id": "a0WJ200000CDZ2OMAX",
-   "name": "令和8年度　建築GX・DX推進事業",
-   "deadline": "2026-12-31",
-   "days_left": 7,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 0,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDZ2OMAX",
-   "tag": "nationwide"
-  },
-  {
-   "id": "a0WJ200000CDY7KMAX",
-   "name": "建築ＧＸ・ＤX推進事業（令和８年度）【代表事業者及び事業者の登録】",
-   "deadline": "2026-12-31",
-   "days_left": 7,
-   "tier": "まもなく締切(7〜14日)",
-   "max_amount": 0,
-   "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY7KMAX",
-   "tag": "nationwide"
-  }
- ]
+ "count": 0,
+ "items": []
 }
