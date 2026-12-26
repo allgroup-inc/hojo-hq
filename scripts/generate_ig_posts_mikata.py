@@ -146,6 +146,20 @@ def format_yen(yen):
     return f"{man}万円"
 
 
+# 対外文面に出す上限額は1億円未満だけ(generate_sns.py の AMT_MAX と同じ基準)。
+# 1億円以上の max_amount は制度全体の予算額の可能性があり、1社あたりの上限と誤読されるため
+# 原文で確認できるまで金額を書かない。2026-12-26 議事: docs/議事_20261226_IG投稿の上限額表示を1億円未満に.md
+CAP_SHOW_MAX_YEN = 100_000_000
+
+
+def _cap_text(item):
+    """投稿に出す上限額(1億円未満のみ)。1億円以上・表せない額は None(断定しない)。"""
+    v = item.get("max_amount")
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= CAP_SHOW_MAX_YEN:
+        return None
+    return format_yen(v)
+
+
 def clean_name(name):
     """表示用の制度名。全角スペースだけ詰め、文言は変えない。"""
     return re.sub(r"[\s　]+", " ", (name or "")).strip()
@@ -362,7 +376,7 @@ def caption_template1(item):
     """仕様 §テンプレート1(数字と限定感)。"""
     theme, _ = theme_of(item.get("name"))
     industry = item.get("ig_example_industry") or "中小企業"
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     before, after = _example_amounts(item)
     key = item.get("id")
     if before:
@@ -425,7 +439,7 @@ def caption_template3(item):
     """仕様 §テンプレート3(季節キャンペーン)。事業転換でない制度に「事業転換」と書かない。"""
     theme = _t3_theme(item)
     purpose = theme_of(item.get("name"))[0]
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     if mx:
         hook = _variant(item.get("id"), T3_HOOKS).format(theme=theme, max=mx)
         cap_line = f"✓ 最大{mx}の補助（上限額。要件あり）"
@@ -473,7 +487,7 @@ def build_caption(item, hashtags):
 
 def image_placeholders(item):
     tpl = item["ig_template"]
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     deadline = item.get("deadline")
     if tpl == "template1":
         before, after = _example_amounts(item)
@@ -522,7 +536,7 @@ def image_placeholders(item):
 
 def verification_notes(item, days):
     notes = []
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     if item["ig_template"] == "template2":
         notes.append("締切・金額・費用が要確認。公式ページで締切を確かめるまで本番投稿不可(締切3層ルール判定不能)")
     else:

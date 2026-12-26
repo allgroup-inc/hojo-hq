@@ -216,7 +216,7 @@ def test_output_shape_and_gate(tmp_path):
     assert "#設備投資" not in tags["t2-a"]  # 相談窓口に既定の分野タグを付けない
     assert ph["t2-a"]["phone"] is None
     assert ph["t2-a"]["qr"].endswith("/go/ig/")
-    assert ph["t3-a"]["p1_amount"] == "最大15億円"
+    assert ph["t3-a"]["p1_amount"] == "要確認"  # 1億円以上は金額を出さない(_cap_text)
     assert ph["t3-b"]["p1_title"] == "事業転換を検討していますか？"
     assert ph["t3-a"]["p1_title"] != "事業転換を検討していますか？"  # 設備投資の制度に「事業転換」と書かない
 
@@ -263,3 +263,17 @@ def test_unverified_item_is_not_drafted():
     assert not ok and "未照合" in why
     it["verified"] = {"claude_verified": True, "gemini_verified": None, "conflict": False}
     assert g.eligible(it, today, set())[0]
+
+
+def test_cap_at_or_above_1oku_is_not_shown():
+    """1億円以上は予算額の可能性があるため、本文・画像に金額を書かない(2026-12-26 議事)。"""
+    from scripts.generate_ig_posts_mikata import _cap_text, caption_template1
+    assert _cap_text({"max_amount": 7_297_000_000}) is None
+    assert _cap_text({"max_amount": 100_000_000}) is None
+    assert _cap_text({"max_amount": 99_990_000}) == "9999万円"
+    assert _cap_text({"max_amount": 5_000_000}) == "500万円"
+    cap = caption_template1({"id": "x", "name": "テスト補助金", "max_amount": 7_297_000_000,
+                             "deadline": "2027-02-15"})
+    text = "\n".join(cap) if isinstance(cap, list) else cap
+    assert "72億" not in text and "7297" not in text
+    assert "上限額は公式ページで確認" in text
