@@ -30,7 +30,7 @@
   --coral-deep:#B9502F;  /* 琉球赤瓦(継承・押下時) */
   --sun:#F2C14E;         /* 沖縄の日差し */
   --sea:#6FAEA4;         /* 島の海(くすみティール) */
-  --leaf:#7E9B79;        /* フクギの葉 */
+  --leaf:#7E9B79;        /* 葉の緑 */
   --blush:#F3D7C7;       /* やわらかい珊瑚のもや */
   --line:#EEE1D0;        /* 温かい罫 */
   /* 影は最小限(0 1px 2px .04)に統一 */
@@ -108,6 +108,7 @@ strong{font-weight:700}
 .badge{display:inline-block;background:#fff;color:var(--coral-deep);border:1px solid var(--blush);
   font-weight:700;border-radius:999px;padding:5px 16px;font-size:.84rem;margin-bottom:16px;box-shadow:var(--shadow-sm)}
 .hero h1{font-size:1.95rem;margin-bottom:.55em;color:var(--ink);letter-spacing:.01em}
+.nw{white-space:nowrap}
 .hero h1 strong{color:var(--coral);font-weight:700}
 .hero .sub{margin-bottom:1.5em;color:#5c5148}
 #resume-link{margin-top:10px}
@@ -351,8 +352,8 @@ footer .fwrap p{margin-bottom:6px}
     <div class="mote" style="width:7px;height:7px;top:26%;left:20%"></div>
     <div class="mote" style="width:5px;height:5px;top:56%;left:76%;animation-delay:1.4s"></div>
     <div class="copy">
-      <p class="rise q1">そんな沖縄に、いま。<br>まだ眠っている“ささえ”があります。</p>
-      <p class="rise d2 q2">国や県、市町村が用意した給付金や手当が——<br>「知らなかった」というだけで、<br>届かないまま終わることがある。</p>
+      <p class="rise q1">そんな沖縄に、いま。<br>まだ眠っている<span class="nw">“ささえ”があります。</span></p>
+      <p class="rise d2 q2">国や県、市町村が用意した給付金や<span class="nw">手当が——</span><br>「知らなかった」というだけで、<br>届かないまま終わることがある。</p>
       <p class="rise d3 q2" style="color:var(--coral-deep);font-weight:700">一人が受け取るたび、<br>沖縄のみらいは、すこし明るくなる。</p>
     </div>
   </section>
@@ -416,8 +417,8 @@ footer .fwrap p{margin-bottom:6px}
     </span>
     <br>
     <span class="badge">沖縄県にお住まいの方向け ・ ずっと無料</span>
-    <h1>あなたの世帯、<br>いくら<strong>もらい忘れて</strong>る?</h1>
-    <p class="sub">国・県・市町村の、給付金や手当。<br>「知らなかった」だけで、<br>受け取れるはずのお金が眠っているかもしれません。</p>
+    <h1>あなたの世帯、<br>いくら<span class="nw"><strong>もらい忘れて</strong>る?</span></h1>
+    <p class="sub">国・県・市町村の、給付金や手当。<br>「知らなかった」だけで、<br>受け取れるはずのお金が眠っている<span class="nw">かもしれません。</span></p>
     <a class="btn" href="shindan/" onclick="if(window.fgTrack)fgTrack('shindan_cta_click',{pos:'intro'})">私の“もらい忘れ”を3分で調べる</a>
     <p class="microtrust">無料 ・ 診断は匿名 ・ 登録不要ではじめられます</p>
     <p id="resume-link" style="display:none"><a href="shindan/?resume=1">前回の診断結果をもう一度見る →</a></p>
@@ -428,11 +429,11 @@ footer .fwrap p{margin-bottom:6px}
   <div class="wrap">
     <div class="loss">
       <h2>こんな「もらい忘れ」、していませんか?</h2>
-      <p class="note" style="margin-bottom:6px">「うちは対象外かも」と思って、調べないうちに締切を過ぎてしまう。<br>それが、いちばんもったいない<span style="white-space:nowrap">“もらい忘れ”です。</span></p>
+      <p class="note" style="margin-bottom:6px">「うちは対象外かも」と思って、調べないうちに締切を過ぎてしまう。<br>それが、いちばんもったいない<span class="nw">“もらい忘れ”です。</span></p>
       <div class="miss">
-        <div>児童手当<span>対象が高校生年代まで拡大<span style="white-space:nowrap">(2024年10月〜)</span>。対象かも<span style="white-space:nowrap">(要確認)</span></span></div>
+        <div>児童手当<span>対象が高校生年代まで拡大<span class="nw">(2024年10月〜)。</span>対象かも<span class="nw">(要確認)</span></span></div>
         <div>出産育児一時金<span>健康保険に入っていれば対象かも(要確認)</span></div>
-        <div>ひとり親家庭の支援<span>手当・就学・医療など、入口いろいろ<span style="white-space:nowrap">(要確認)</span></span></div>
+        <div>ひとり親家庭の支援<span>手当・就学・医療など、入口いろいろ<span class="nw">(要確認)</span></span></div>
       </div>
       <a class="btn" href="shindan/" style="margin-top:18px" onclick="if(window.fgTrack)fgTrack('shindan_cta_click',{pos:'seido_example'})">対象かどうか、3分で調べる</a>
       <p class="microtrust">無料 ・ 匿名 ・ 登録不要</p>
@@ -445,16 +446,16 @@ footer .fwrap p{margin-bottom:6px}
     <div class="story">
       <h2>なぜ「もらいわすれ堂」を始めたのか</h2>
       <p class="founder">もらいわすれ堂に、大きなことはできません。<br>沖縄で暮らすあなたの給料を、直接あげることはできない。<br>景気を変えることも、明日の暮らしを一気に楽にすることもできません。</p>
-      <p>でも、どうしてもずっと思っていることがあります。<br>国も、県も、市町村も、沖縄県民のために制度をちゃんと用意して<span style="white-space:nowrap">くれている。</span><br>受け取れるはずのささえが、確かにそこにある。</p>
+      <p>でも、どうしてもずっと思っていることがあります。<br>国も、県も、市町村も、沖縄県民のために制度をちゃんと用意して<span class="nw">くれている。</span><br>受け取れるはずのささえが、確かにそこにある。</p>
       <p>なのに「知らなかった」というだけで、その手が届かないまま終わってしまう人がいる。</p>
       <p class="cry">── これが、本当にくやしい。</p>
       <p>だから私たちは、シンプルにその情報を<strong>正しく・早く・無料で</strong>届けます。</p>
       <p>むずかしい制度の言葉を、あなたの暮らしの言葉に翻訳して、<br>「あなたが受け取るまで、いっしょに」歩きます。</p>
-      <p>一人が本来のささえにつながるたび、<br>沖縄の未来は少しずつ明るくなる。私たちは、そう本気で信じています。</p>
+      <p>一人が本来のささえにつながるたび、<br>沖縄のみらいは少しずつ明るくなる。私たちは、そう本気で信じています。</p>
       <p class="vision">とどけ、沖縄のみらいへ。</p>
       <p class="tag" style="margin-bottom:.6em">もらいわすれ堂は、この想いひとつで動いています。</p>
-      <p>お約束していることがあります。<br>制度の情報は、かならず公式ページと照らし合わせること。<br>確認できないことは「要確認」と正直に表示し、断定しないこと。<br>診断は<strong>匿名で使え、ずっと無料</strong>であること。<br>申請の代行はしませんが、必要なときは提携する専門家におつなぎします。</p>
-      <p>「フクギ」は、沖縄の集落を台風から守ってきた防風林の木です。<br>運営する<strong>株式会社フクギイロ</strong>は、<strong>「県民の家計を守る防風林でありたい」</strong>という願いを社名にしました。<br>もらいわすれ堂は、その最初の<span style="white-space:nowrap">一歩です。</span><span class="by">— もらいわすれ堂 運営より</span></p>
+      <p>お約束していることがあります。<br>制度の情報は、かならず公式ページと照らし<span class="nw">合わせること。</span><br>確認できないことは「要確認」と正直に表示し、断定しないこと。<br>診断は<strong>匿名で使え、ずっと無料</strong>であること。<br>申請の代行はしませんが、必要なときは提携する専門家におつなぎします。</p>
+      <p><span class="by">— もらいわすれ堂 運営チームより</span></p>
     </div>
   </div>
 </section>
@@ -482,9 +483,9 @@ footer .fwrap p{margin-bottom:6px}
   <div class="wrap">
     <h2>もらいわすれ堂は<br>「情報サイト」では<span class="em">ありません</span></h2>
     <ol class="steps">
-      <li><strong>3分診断</strong><br>ご家族の状況にあてはまる可能性のある制度と、おおよその金額の目安がわかります。</li>
-      <li><strong>申請のかんたん化</strong><br>制度ごとの「<span style="white-space:nowrap">申請準備シート</span>」を印刷して、そのまま<span style="white-space:nowrap">窓口へ。</span><br>(持ち物チェックリスト・窓口でのひとこと・メモ欄つき)<br>書くのはご本人ですが、準備はぜんぶここで終わります。</li>
-      <li><strong>受け取りの確認までフォロー</strong><br>締切の約1か月前からお知らせ。<br>「受け取れた」までを一緒に見届けます。</li>
+      <li><strong>3分診断</strong><br>ご家族の状況にあてはまる可能性のある制度と、おおよその金額の目安が<span class="nw">わかります。</span></li>
+      <li><strong>申請のかんたん化</strong><br>制度ごとの「<span class="nw">申請準備シート</span>」を印刷して、そのまま<span class="nw">窓口へ。</span><br>(持ち物チェックリスト・窓口でのひとこと・<span class="nw">メモ欄つき)</span><br>書くのはご本人ですが、準備はぜんぶここで終わります。</li>
+      <li><strong>受け取りの確認まで<span class="nw">フォロー</span></strong><br>締切の約1か月前から<span class="nw">お知らせ。</span><br>「受け取れた」までを一緒に<span class="nw">見届けます。</span></li>
     </ol>
     <p class="note note--long" style="margin-top:14px">※ 申請手続きの代行は行いません。専門家のサポートが必要な場合は、提携する専門家(社会保険労務士・行政書士など)におつなぎします。</p>
     <p class="tiles-q">どんなことでお困りですか?</p>
@@ -509,8 +510,8 @@ footer .fwrap p{margin-bottom:6px}
   <div class="wrap">
     <div class="story" style="text-align:center">
       <h2 style="margin-bottom:.4em">「受け取れました」を教えてください</h2>
-      <p style="margin-bottom:14px;text-align:center">あなたが実際に受け取れた金額のご報告が、次の県民の「もらい忘れ」を防ぎます。<br>いただいた報告は、検証できたぶんだけを実績として公開していきます。<br><strong>制度名とおおよその金額だけ</strong>で大丈夫。お名前や口座番号はうかがいません。</p>
-      <a class="btn" href="houkoku/" onclick="if(window.fgTrack)fgTrack('jukyu_report_link_top')">受け取れたことを報告する<span style="white-space:nowrap">(匿名・無料)</span></a>
+      <p style="margin-bottom:14px;text-align:center">あなたが実際に受け取れた金額のご報告が、次の県民の「もらい忘れ」を防ぎます。<br>いただいた報告は、検証できたぶんだけを実績として公開していきます。<br><strong>制度名とおおよその金額だけ</strong>で大丈夫。お名前や口座番号は<span class="nw">うかがいません。</span></p>
+      <a class="btn" href="houkoku/" onclick="if(window.fgTrack)fgTrack('jukyu_report_link_top')">受け取れたことを報告する<span class="nw">(匿名・無料)</span></a>
       <p class="note" style="margin-top:12px;text-align:center">報告は任意です。いただいた金額は個人が特定できない形で集計・公開します。</p>
     </div>
   </div>
@@ -546,10 +547,10 @@ footer .fwrap p{margin-bottom:6px}
     <details><summary>本当に無料ですか?</summary>
       <p>はい。沖縄県にお住まいの方は、診断もフォローもすべて無料です。<br>運営費用は、法人向けサービスなど企業のお客様からいただいています。</p></details>
     <details><summary>なぜ無料でできるのですか?</summary>
-      <p>私たちは「県民のみなさんからお金をいただかない」ことを、運営の原則にしています。<br>運営会社(株式会社フクギイロ)の法人向けサービスなどの収益で運営しています。</p></details>
+      <p>私たちは「県民のみなさんからお金をいただかない」ことを、運営の原則にしています。<br>企業のお客様向けのサービスなどの収益で運営しています。</p></details>
     <details><summary>申請を代わりにやってもらえますか?</summary>
       <p>申請手続きの代行は、法律上、専門資格を持つ方(社会保険労務士・行政書士など)にしかできないため、行っていません。<br>そのかわり、必要書類のチェックリストや窓口のご案内で、ご自身での申請をできる限りかんたんにします。<br>専門家が必要な場合は、提携先をご紹介します。</p></details>
-    <details><summary>診断で個人情報を入力する必要はありますか?</summary>
+    <details><summary>診断で個人情報を入力する必要は<span class="nw">ありますか?</span></summary>
       <p>いいえ。お名前・住所・電話番号の入力は不要です。<br>市町村名やご家族の人数など、診断に必要な最小限のことだけをおたずねします。</p></details>
   </div>
 </section>
@@ -558,7 +559,7 @@ footer .fwrap p{margin-bottom:6px}
   <div class="wrap" style="text-align:center">
     <span class="eyebrow">Instagram</span>
     <h2>インスタでも、「もらい忘れ」を防ぐヒントを</h2>
-    <p>暮らしに役立つ制度や、もらえるお金の小さなヒントを、<span style="white-space:nowrap">画像1枚でわかる形</span>で発信しています。</p>
+    <p>暮らしに役立つ制度や、もらえるお金の小さなヒントを、<span class="nw">画像1枚でわかる形</span>で発信<span class="nw">しています。</span></p>
     <a class="igbtn" href="https://www.instagram.com/moradou.okinawa/" target="_blank" rel="noopener" onclick="if(window.fgTrack)fgTrack('ig_click',{pos:'card_btn'})"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff" stroke="none"/></svg>Instagramをフォローする</a>
     <p class="ighandle">@moradou.okinawa ・ フォローは無料です</p>
   </div>
@@ -567,7 +568,7 @@ footer .fwrap p{margin-bottom:6px}
 <section class="line-sec">
   <div class="wrap">
     <h2>LINEで「もらい忘れ」を防ぐ</h2>
-    <p>あなたの地域・条件に合う制度の締切を、<strong style="white-space:nowrap">約1か月前</strong>からLINEでお知らせします。<br>新しい制度が増えたときも、<span style="white-space:nowrap">お知らせします。</span></p>
+    <p>あなたの地域・条件に合う制度の締切を、<strong style="white-space:nowrap">約1か月前</strong>からLINEでお知らせします。<br>新しい制度が増えたときも、<span class="nw">お知らせします。</span></p>
     <a class="btn" href="https://allgroup-inc.github.io/hojo-hq/go/fg-top/" target="_blank" rel="noopener" style="margin-top:10px" onclick="if(window.fgTrack)fgTrack('line_add_click',{pos:'bottom'})">LINEで締切通知を受け取る(無料)</a>
     <p class="microtrust on-green">無料 ・ 診断は匿名 ・ 通知はいつでも停止できます</p>
   </div>
@@ -583,16 +584,15 @@ footer .fwrap p{margin-bottom:6px}
   <div class="wrap fwrap">
     <p class="mincho"><strong>もらいわすれ堂</strong> — あなたが受け取るまで、いっしょに。</p>
     <p class="fvision">とどけ、沖縄のみらいへ。</p>
-    <p>運営: 株式会社フクギイロ</p>
-    <p>フクギは、沖縄の集落を台風から守ってきた<span style="white-space:nowrap">防風林の木。</span><br>県民のみなさんの家計を守る防風林でありたい、という願いを社名にしました。</p>
-    <p style="margin-top:14px"><a href="area/">市町村別の給付金・手当まとめ</a> ・ <a href="life/">ライフイベント別まとめ</a> ・ <a href="kit/">申請準備シート一覧</a></p>
-    <p style="margin-top:6px"><a href="privacy/">個人情報保護方針</a> ・ <a href="teisei/">情報の訂正・ご指摘</a></p>
+    <p>運営: もらいわすれ堂 運営チーム</p>
+    <p style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px"><a href="area/">市町村別の給付金・手当まとめ</a><a href="life/">ライフイベント別まとめ</a><a href="kit/">申請準備シート一覧</a></p>
+    <p style="margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px"><a href="privacy/">個人情報保護方針</a><a href="teisei/">情報の訂正・ご指摘</a></p>
   </div>
   <p style="margin-top:6px"><a class="iglink" href="https://www.instagram.com/moradou.okinawa/" target="_blank" rel="noopener" onclick="if(window.fgTrack)fgTrack('ig_click',{pos:'footer'})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor" stroke="none"/></svg>Instagram @moradou.okinawa で最新情報を見る ›</a></p>
 </footer>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"もらいわすれ堂","alternateName":"株式会社フクギイロ","url":"https://allgroup-inc.github.io/hojo-hq/fukugiiro/","slogan":"あなたが受け取るまで、いっしょに。","areaServed":{"@type":"AdministrativeArea","name":"沖縄県"},"description":"沖縄県の世帯向けに、国・県・市町村の給付金や手当の「もらい忘れ」を防ぐ情報を、やさしい言葉と公式リンクで案内し申請を伴走します(申請代行は行いません)。"}
+{"@context":"https://schema.org","@type":"Organization","name":"もらいわすれ堂","url":"https://allgroup-inc.github.io/hojo-hq/fukugiiro/","slogan":"あなたが受け取るまで、いっしょに。","areaServed":{"@type":"AdministrativeArea","name":"沖縄県"},"description":"沖縄県の世帯向けに、国・県・市町村の給付金や手当の「もらい忘れ」を防ぐ情報を、やさしい言葉と公式リンクで案内し申請を伴走します(申請代行は行いません)。"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"もらいわすれ堂","url":"https://allgroup-inc.github.io/hojo-hq/fukugiiro/","inLanguage":"ja"}
@@ -600,7 +600,7 @@ footer .fwrap p{margin-bottom:6px}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
  {"@type":"Question","name":"本当に無料ですか?","acceptedAnswer":{"@type":"Answer","text":"はい。沖縄県にお住まいの方は、診断もフォローもすべて無料です。運営費用は法人向けサービスなど企業のお客様からいただいています。"}},
- {"@type":"Question","name":"なぜ無料でできるのですか?","acceptedAnswer":{"@type":"Answer","text":"「県民のみなさんからお金をいただかない」ことを運営の原則にしています。運営会社(株式会社フクギイロ)の法人向けサービスなどの収益で運営しています。"}},
+ {"@type":"Question","name":"なぜ無料でできるのですか?","acceptedAnswer":{"@type":"Answer","text":"「県民のみなさんからお金をいただかない」ことを運営の原則にしています。企業のお客様向けのサービスなどの収益で運営しています。"}},
  {"@type":"Question","name":"申請を代わりにやってもらえますか?","acceptedAnswer":{"@type":"Answer","text":"申請手続きの代行は行っていません。必要書類のチェックリストや窓口のご案内で、ご自身での申請をできる限りかんたんにします。専門家が必要な場合は提携先をご紹介します。"}},
  {"@type":"Question","name":"診断で個人情報を入力する必要はありますか?","acceptedAnswer":{"@type":"Answer","text":"いいえ。お名前・住所・電話番号の入力は不要です。市町村名やご家族の人数など、診断に必要な最小限のことだけをおたずねします。"}}
 ]}
