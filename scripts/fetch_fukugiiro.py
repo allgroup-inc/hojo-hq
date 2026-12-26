@@ -507,6 +507,9 @@ RETIRED = {}
 # 重複を1件にまとめて外した制度も、同じく理由のある削除として扱う(管理は fg_merged.py の1か所)
 from fg_merged import MERGED  # noqa: E402
 RETIRED.update({k: {"date": v["date"], "reason": v["reason"], "source": f"統合先 {v['into']}"} for k, v in MERGED.items()})
+# 公式ページを確かめられないため人が決めて一時的に外した制度(管理は fg_suspended.py の1か所)。
+# 理由のある削除として扱い、出典はこれまでどおり1度だけ開いて、戻せるかどうかを記録に残す
+from fg_suspended import SUSPENDED, evidence as suspended_evidence  # noqa: E402
 
 _robots_cache = {}
 
@@ -678,6 +681,7 @@ def main():
     items, skipped = [], []
     checked_ok = set()  # この回の収集で実際に開けた(HTTP 200)出典URL
     fail_detail = {}  # 取得失敗の生の理由(HTTP ステータス等)。一時的な失敗の猶予の判定に使う
+    suspended = {}  # 一時的に外している制度と、今回その出典が開けたか(fg_suspended.py)
     failed, legit = {}, {k: f"廃止記録({v.get('date', '日付なし')}: {v.get('reason', '')} / {v.get('source', '')})" for k, v in RETIRED.items()}
     for seed in SEEDS:
         if seed.get("area") in HIDDEN_AREAS:
@@ -694,6 +698,14 @@ def main():
             print(f"SKIP(ended): {seed['name']} {dl}")
             continue
         url = seed["source_url"]
+        if seed["id"] in SUSPENDED:
+            legit[seed["id"]] = suspended_evidence(seed["id"])
+            ok, detail = reachable(url) if robots_ok(url) else (False, "robots.txt不許可")
+            time.sleep(1.5)
+            suspended[seed["id"]] = {**SUSPENDED[seed["id"]], "source_ok_now": ok, "detail": detail or "HTTP 200"}
+            skipped.append((seed["name"], "一時削除(fg_suspended)"))
+            print(f"SKIP(suspended): {seed['name']} 出典は今回 {'開けた' if ok else '開けず'}({detail or 'HTTP 200'})")
+            continue
         if not robots_ok(url):
             skipped.append((seed["name"], "robots.txt不許可"))
             failed[seed["id"]] = "robots.txt不許可"
@@ -765,17 +777,27 @@ def main():
     except Exception:
         prev_status = {}
 
-    # 一時的に開けない出典(5xx・タイムアウト等)は、前回の公開内容のまま掲載を続ける(猶予つき)
+    # 一時的に開けない出典(5xx・タイムアウト等)は、前回の公開内容のまま掲載を続ける(猶予つき)。
+    # 失敗し始めた日時は、持ち越し中の記録(transient_carried)と、猶予を超えて保留にした記録(transient_held)の
+    # 両方から引き継ぐ。保留にした回で起算日を忘れると、次の回で「今日から」数え直して掲載に戻り、
+    # 7日の猶予が「7日ごとに1回だけ止まる」に変わってしまう(2026-12-22〜24 高額介護サービス費で発生)
+    prev_since = {**(prev_status.get("transient_held") or {}), **(prev_status.get("transient_carried") or {})}
     carried, transient_carried, transient_expired = carry_transient(
         fail_detail, {i["id"]: i for i in (prev_public or []) if isinstance(i, dict) and i.get("id")},
-        prev_status.get("transient_carried"), now)
+        prev_since, now)
+    transient_held = {}
     for c in carried:
         # 前回の公開内容でも、今の検証に通らないものは持ち越さない(従来どおり取得失敗として扱う)
         if validate({"updated_at": now, "count": 1, "items": [c]})[0]:
-            transient_carried.pop(c["id"], None)
+            v = transient_carried.pop(c["id"], None) or {}
+            transient_held[c["id"]] = {"since": v.get("since") or now, "reason": fail_detail.get(c["id"], ""),
+                                       "why": "前回の公開内容が今の検証に通らない"}
             continue
         failed.pop(c["id"], None)
         items.append(c)
+    for i, why in transient_expired.items():
+        transient_held[i] = {"since": (prev_since.get(i) or {}).get("since") or now,
+                             "reason": fail_detail.get(i, ""), "why": why}
     for i, why in transient_expired.items():
         failed[i] = why
     if transient_carried:
@@ -818,6 +840,8 @@ def main():
     status = decide_publish(prev_public, items, failed, legit, required_ids, now)
     status["assumed_dead"] = assumed_dead   # 次の回へ持ち越す(publish_status.json はワークフローが commit する)
     status["transient_carried"] = transient_carried  # 一時的な取得失敗で持ち越した制度と、失敗し始めた日時
+    status["transient_held"] = dict(sorted(transient_held.items()))  # 猶予を超えて保留にした制度。起算日を次の回へ引き継ぐ
+    status["suspended"] = dict(sorted(suspended.items()))  # 人が決めて一時的に外している制度と、今回の出典の開け具合
 
     # data/ は従来どおり毎回書く(市町村別ページ等が読む)。公開用は保留条件に当たらないときだけ書く
     for path in [OUT] + ([PUBLISH_OUT] if status["publish"] else []):
