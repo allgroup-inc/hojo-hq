@@ -32,17 +32,18 @@ BG_BOTTOM = (0, 51, 92)
 GOLD = (248, 136, 0)
 WHITE = (247, 245, 241)
 NAVY = (0, 51, 92)
-MUTED = (176, 196, 214)
+MUTED = (206, 220, 232)  # 補足文。背景に対して十分な明るさにする(細く見えないように)
 
+# 優先順: Noto CJK(本番想定) → Windows の日本語フォント → この環境の文泉驛正黑(IPAより字が太い)。
+# 太字の版が無い環境では、太字の文字だけ縁取り1pxで太く見せる(_sw)。
 BOLD_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJKjp-Bold.otf",
     "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
     "C:/Windows/Fonts/meiryob.ttc",
     "C:/Windows/Fonts/YuGothB.ttc",
-    # 太字が無い環境の代わり(IPAゴシック)。太字は stroke で補う
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
     "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf",
-    "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
 ]
 REG_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -50,8 +51,8 @@ REG_CANDIDATES = [
     "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
     "C:/Windows/Fonts/meiryo.ttc",
     "C:/Windows/Fonts/YuGothR.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
     "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf",
-    "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
 ]
 
 
@@ -71,15 +72,24 @@ def font(bold, size):
 
 
 def _sw(bold, size):
-    """太字に見せる線の太さ(太字フォントが無いときだけ使う)。"""
-    return 0  # 線での太字化は文字が重なって読みにくいので使わない(太字フォントが無ければ標準の太さ)
+    """太字の縁取り幅。本物の太字フォントがあれば 0。無いときは大きめの太字だけ1px(2px以上は字が潰れる)。"""
+    if not bold or "Bold" in BOLD or "YuGothB" in BOLD or "meiryob" in BOLD:
+        return 0
+    return 1 if size >= 40 else 0
+
+
+NO_LINE_START = set("）)」』。、ー・ン")
 
 
 def wrap(draw, text, f, max_w):
+    """1文字ずつ折り返す。行頭に来てはいけない記号(）など)は、直前の1字と一緒に次の行へ送る。"""
     lines, cur = [], ""
     for ch in text:
         if draw.textlength(cur + ch, font=f) <= max_w:
             cur += ch
+        elif ch in NO_LINE_START and len(cur) > 1:
+            lines.append(cur[:-1])
+            cur = cur[-1] + ch
         else:
             lines.append(cur)
             cur = ch
@@ -136,7 +146,7 @@ def render(item, out_path):
     d.rectangle([0, band_top, W, H - 150], fill=GOLD)
     cta_f = font(True, 46)
     cy = band_top + 26
-    for ln in wrap(d, "うちが対象か、プロフィールのLINEから無料相談できます", cta_f, W - 2 * PAD):
+    for ln in wrap(d, "うちが対象か、LINEで無料相談できます", cta_f, W - 2 * PAD):
         d.text((PAD, cy), ln, font=cta_f, fill=NAVY, stroke_width=_sw(True, 46), stroke_fill=NAVY)
         cy += 62
 
