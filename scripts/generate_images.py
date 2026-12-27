@@ -213,8 +213,9 @@ def draw_cta_band(d, gold=True):
     """下部CTA帯: 余白を埋め、全画像でプロフィール遷移を促す(②の余白解消+❶のプロフィール遷移)"""
     cnt = _load_count()
     cta_head = "プロフィールのリンクから"
-    cta_main = (f"掲載{cnt}件を、登録なしで今すぐチェック" if cnt
-                else "掲載中の制度を、登録なしで今すぐチェック")
+    # 診断は無料(本文と同じ表現)。「登録なし」は、導線がLINE登録である事実と合わないため使わない
+    cta_main = (f"掲載{cnt}件を、無料で今すぐチェック" if cnt
+                else "掲載中の制度を、無料で今すぐチェック")
     band_h = 208
     band_top = H - PAD - band_h
     fill = GOLD if gold else NAVY
