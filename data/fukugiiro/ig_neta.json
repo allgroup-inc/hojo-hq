@@ -1,17 +1,17 @@
 {
- "updated_at": "2026-12-21",
- "week": "2026-W52",
+ "updated_at": "2026-12-28",
+ "week": "2026-W53",
  "note": "照合済み(verified=True)かつ締切の無い制度だけから scripts/generate_ig_neta.py が生成。日付・金額は本文に書かない。",
  "items": [
   {
    "no": 1,
-   "seido_id": "fk-itoman-shugaku-enjo",
-   "title": "「糸満市 就学援助制度」、申し込みを忘れていませんか",
-   "caption": "進学や入園のタイミングで使える制度です。「糸満市 就学援助制度」。経済的にお困りで、生活保護に準じる程度の小・中学生のいる世帯が対象になることがあります。申し込みの窓口は糸満市教育委員会 学校教育課(市役所5階南側 2番窓口)。金額や細かい条件は年度で変わることがあるので、公式ページでご確認ください。「うちは対象かな?」と思ったら、まず公式ページを見てみてください。",
-   "hashtags": "#もらいわすれ堂 #糸満市 #入園入学 #子育て #糸満市就学援助制度",
-   "caution": "金額・期限・対象条件は本文に書かない(照合日 2026-08-06 時点の記録に基づく案のため)。「対象になることがあります」の言い方を崩さない。制度ID fk-itoman-shugaku-enjo",
-   "source_url": "https://www.city.itoman.lg.jp/soshiki/32/15477.html",
-   "image_hint": "入園・入学のやさしいイラスト+「糸満市 就学援助制度」"
+   "seido_id": "fk-kadena-kodomo-iryo",
+   "title": "「嘉手納町 子ども医療費助成」、使っていますか?",
+   "caption": "子育て中のご家庭に、知らないままの方が多い制度です。「嘉手納町 子ども医療費助成」。嘉手納町に住み健康保険に加入している18歳(年度末)までのお子さんがいる世帯が対象となる可能性があります(令和5年4月〜拡大)。申し込みの窓口は嘉手納町役場 子ども家庭課の窓口。金額や細かい条件は年度で変わることがあるので、公式ページでご確認ください。「うちは対象かな?」と思ったら、まず公式ページを見てみてください。",
+   "hashtags": "#もらいわすれ堂 #嘉手納町 #子育て #医療費 #嘉手納町子ども医療費助成",
+   "caution": "金額・期限・対象条件は本文に書かない(照合日 2026-08-06 時点の記録に基づく案のため)。「対象になることがあります」の言い方を崩さない。制度ID fk-kadena-kodomo-iryo",
+   "source_url": "https://www.town.kadena.okinawa.jp/life/kur2905.html",
+   "image_hint": "子育てのやさしいイラスト+「嘉手納町 子ども医療費助」"
   }
  ],
  "used_ids": [
@@ -24,6 +24,7 @@
   "fk-ishigaki-kodomo-iryo",
   "fk-ishigaki-shugaku-enjo",
   "fk-itoman-shugaku-enjo",
+  "fk-kadena-kodomo-iryo",
   "fk-ken-boshi-fushi-iryohi",
   "fk-ken-boshi-fushi-kafu-shikin",
   "fk-ken-fuiku-kensa",
