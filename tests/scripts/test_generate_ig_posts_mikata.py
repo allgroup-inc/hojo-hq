@@ -123,6 +123,11 @@ def test_caption_no_unsupported_assertions(tmp_path):
 
     for draft in drafts:
         caption = draft["caption"].replace(draft["seido_name"], "")  # 制度名そのものの数字は除く
+        # 締切の行は原文で確認した締切だけ(_deadline_text)。それ以外の日付は書かない
+        from scripts.generate_ig_posts_mikata import _deadline_text
+        _dl = _deadline_text({"id": draft["seido_id"], "deadline": draft.get("deadline")})
+        if _dl:
+            caption = caption.replace(f"締切: {_dl}", "")
         allowed = {format_yen(v) for v in (draft.get("max_amount"),
                                            draft.get("ig_before_amount"),
                                            draft.get("ig_after_amount")) if v}
@@ -287,3 +292,16 @@ def test_cap_hidden_sentence_reads_naturally():
     text = "\n".join(cap) if isinstance(cap, list) else cap
     assert "なら（上限額" not in text
     assert "受けられる可能性があります（上限額は公式ページで確認。要確認）" in text
+
+
+def test_deadline_line_shows_date_weekday_and_time():
+    """締切は日付・曜日・必着時刻(確認済みの5件のみ)を本文に書く。"""
+    from scripts.generate_ig_posts_mikata import caption_template1, _deadline_text
+    item = {"id": "a0WJ200000CDYkCMAX", "name": "テスト", "max_amount": 7_297_000_000,
+            "deadline": "2027-02-15"}
+    assert _deadline_text(item) == "2027年2月15日（月）12時必着"
+    text = "\n".join(caption_template1(item))
+    assert "締切: 2027年2月15日（月）12時必着" in text
+    # 時刻が確認されていない制度は、日付だけ書く(時刻を作らない)
+    assert _deadline_text({"id": "other", "deadline": "2027-02-15"}) == "2027年2月15日（月）"
+    assert _deadline_text({"id": "x", "deadline": "要確認"}) is None
