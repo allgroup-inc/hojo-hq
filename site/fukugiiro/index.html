@@ -637,7 +637,10 @@ footer .fwrap p{margin-bottom:6px}
         d.className = "card";
         var h = document.createElement("h3"); h.textContent = it.name;
         var p = document.createElement("p");
-        p.textContent = (it.issuer||"") + " / " + (it.amount_note||"");
+        // 金額が未記入の制度は「要確認」ではなく案内文にする(「✓ 公式と照合済み」と並ぶと食い違って見えるため。2026-12-27)
+        var an = it.amount_note||"";
+        if(!an || an.indexOf("要確認(公式")===0) an = "金額は公式ページでご確認ください";
+        p.textContent = (it.issuer||"") + " / " + an;
         p.className = "note";
         // 公式ページが無い(404/410)と確かめた出典は、リンクの代わりに「公式ページを確認中」を出す(scripts/fg_source_status.py)
         var a;
