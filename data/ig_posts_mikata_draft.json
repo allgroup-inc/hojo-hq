@@ -15,7 +15,7 @@
     "ig_after_amount": null,
     "max_amount": 29500000000,
     "deadline": "2027-02-28",
-    "days_to_deadline": 63,
+    "days_to_deadline": 62,
     "target_area": "全国",
     "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDL8JMAX",
     "image_placeholders": {
@@ -37,13 +37,13 @@
     },
     "verification_needed": [
       "上限額がDBに無い(要確認)",
-      "締切 2027-02-28(残り63日)を原文で確認",
+      "締切 2027-02-28(残り62日)を原文で確認",
       "補助率はDBに無い。画像・本文とも「要確認」のまま",
       "Before/After の試算例が未設定(p2 は空欄)"
     ],
     "publish_blocked": false,
     "approval_needed": true,
-    "generated_at": "2026-12-27T02:40:41Z"
+    "generated_at": "2026-12-27T15:57:18Z"
   },
   {
     "seido_id": "a0WJ200000CDYkCMAX",
@@ -61,7 +61,7 @@
     "ig_after_amount": null,
     "max_amount": 7297000000,
     "deadline": "2027-02-15",
-    "days_to_deadline": 50,
+    "days_to_deadline": 49,
     "target_area": "全国",
     "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYkCMAX",
     "image_placeholders": {
@@ -83,13 +83,13 @@
     },
     "verification_needed": [
       "上限額がDBに無い(要確認)",
-      "締切 2027-02-15(残り50日)を原文で確認",
+      "締切 2027-02-15(残り49日)を原文で確認",
       "補助率はDBに無い。画像・本文とも「要確認」のまま",
       "Before/After の試算例が未設定(p2 は空欄)"
     ],
     "publish_blocked": false,
     "approval_needed": true,
-    "generated_at": "2026-12-27T02:40:41Z"
+    "generated_at": "2026-12-27T15:57:18Z"
   },
   {
     "seido_id": "a0WJ200000CDYkHMAX",
@@ -107,7 +107,7 @@
     "ig_after_amount": null,
     "max_amount": 7297000000,
     "deadline": "2027-02-15",
-    "days_to_deadline": 50,
+    "days_to_deadline": 49,
     "target_area": "全国",
     "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYkHMAX",
     "image_placeholders": {
@@ -129,13 +129,13 @@
     },
     "verification_needed": [
       "上限額がDBに無い(要確認)",
-      "締切 2027-02-15(残り50日)を原文で確認",
+      "締切 2027-02-15(残り49日)を原文で確認",
       "補助率はDBに無い。画像・本文とも「要確認」のまま",
       "Before/After の試算例が未設定(p2 は空欄)"
     ],
     "publish_blocked": false,
     "approval_needed": true,
-    "generated_at": "2026-12-27T02:40:41Z"
+    "generated_at": "2026-12-27T15:57:18Z"
   },
   {
     "seido_id": "a0WJ200000CDYiwMAH",
@@ -153,7 +153,7 @@
     "ig_after_amount": null,
     "max_amount": 7297000000,
     "deadline": "2027-02-15",
-    "days_to_deadline": 50,
+    "days_to_deadline": 49,
     "target_area": "全国",
     "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYiwMAH",
     "image_placeholders": {
@@ -175,13 +175,13 @@
     },
     "verification_needed": [
       "上限額がDBに無い(要確認)",
-      "締切 2027-02-15(残り50日)を原文で確認",
+      "締切 2027-02-15(残り49日)を原文で確認",
       "補助率はDBに無い。画像・本文とも「要確認」のまま",
       "Before/After の試算例が未設定(p2 は空欄)"
     ],
     "publish_blocked": false,
     "approval_needed": true,
-    "generated_at": "2026-12-27T02:40:41Z"
+    "generated_at": "2026-12-27T15:57:18Z"
   },
   {
     "seido_id": "a0WJ200000CDYjRMAX",
@@ -199,7 +199,7 @@
     "ig_after_amount": null,
     "max_amount": 7297000000,
     "deadline": "2027-02-15",
-    "days_to_deadline": 50,
+    "days_to_deadline": 49,
     "target_area": "全国",
     "source_url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYjRMAX",
     "image_placeholders": {
@@ -221,12 +221,12 @@
     },
     "verification_needed": [
       "上限額がDBに無い(要確認)",
-      "締切 2027-02-15(残り50日)を原文で確認",
+      "締切 2027-02-15(残り49日)を原文で確認",
       "補助率はDBに無い。画像・本文とも「要確認」のまま",
       "Before/After の試算例が未設定(p2 は空欄)"
     ],
     "publish_blocked": false,
     "approval_needed": true,
-    "generated_at": "2026-12-27T02:40:41Z"
+    "generated_at": "2026-12-27T15:57:18Z"
   }
 ]
