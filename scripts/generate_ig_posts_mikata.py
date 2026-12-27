@@ -152,6 +152,28 @@ def format_yen(yen):
 CAP_SHOW_MAX_YEN = 100_000_000
 
 
+# 締切の時刻(公募要領・財団の公式告知で確認済み。2026-12-26)。データに時刻が無いため、ここで補う。
+# 対象: 令和8年度第5次公募の5件(受付期間 2026-12-15〜2027-02-15 12時必着)。
+DEADLINE_TIME = {
+    "a0WJ200000CDYiwMAH": "12時必着",  # ①省CO2型プラスチック高度リサイクル設備導入事業
+    "a0WJ200000CDYjRMAX": "12時必着",  # ②化石資源由来プラスチックを代替する素材の省CO2型製造設備導入事業
+    "a0WJ200000CDYkCMAX": "12時必着",  # ③太陽光パネルリサイクル設備導入事業
+    "a0WJ200000CDYkHMAX": "12時必着",  # ④リチウム蓄電池リサイクル設備導入事業
+    "a0WJ200000CDYk0MAH": "12時必着",  # ⑤金属破砕・選別設備導入事業
+}
+
+
+def _deadline_text(item):
+    """締切の表示。例: 2027年2月15日（月）12時必着。日付が読めないときは None。"""
+    from datetime import date
+    try:
+        dt = date.fromisoformat(str(item.get("deadline") or ""))
+    except ValueError:
+        return None
+    wd = "月火水木金土日"[dt.weekday()]
+    return f"{dt.year}年{dt.month}月{dt.day}日（{wd}）" + DEADLINE_TIME.get(item.get("id"), "")
+
+
 def _cap_text(item):
     """投稿に出す上限額(1億円未満のみ)。1億円以上・表せない額は None(断定しない)。"""
     v = item.get("max_amount")
@@ -398,6 +420,9 @@ def caption_template1(item):
         support_line,
         "（補助率・対象条件は公式ページで確認してください。要確認）",
     ]
+    _dl = _deadline_text(item)
+    if _dl:
+        lines.append(f"締切: {_dl}")
     if before:
         lines.append("（活用例は試算例です。実際の補助額は条件により異なります）")
     lines += [
