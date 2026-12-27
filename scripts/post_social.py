@@ -112,7 +112,8 @@ def pick_post():
             continue
         pairs.append((md, stem))
     if skipped:
-        print(f"[info] 制度情報の確認が済んでいないため候補から外しました: {', '.join(skipped)}")
+        # 標準出力はプレビューの GITHUB_OUTPUT に渡るため、説明は標準エラーへ出す
+        print(f"[info] 制度情報の確認が済んでいないため候補から外しました: {', '.join(skipped)}", file=sys.stderr)
     if not pairs:
         raise SystemExit("[ng] 確認が済んでいる投稿素材がありません(posts/launch + posts/images)")
     idx = date.today().toordinal() % len(pairs)
