@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-28 09:27",
+ "checked_at": "2026-12-29 04:38",
  "publish": true,
  "reasons": [],
  "previous_count": 267,
@@ -9,6 +9,10 @@
  "legit_removed": [],
  "required_missing": [],
  "assumed_dead": {
+  "https://www.city.itoman.lg.jp/site/kosodate/1031.html": {
+   "since": "2026-12-29 04:38",
+   "reason": "URL到達不可(HTTP 404)"
+  },
   "https://www.city.itoman.lg.jp/soshiki/16/1019.html": {
    "since": "2026-11-30 02:21",
    "reason": "URL到達不可(HTTP 404)"
