@@ -227,7 +227,10 @@ def social(tmp_path, monkeypatch):
         encoding="utf-8")
     (tmp_path / "posts" / "images" / "01_seido.png").write_bytes(b"\x89PNG synthetic 01")
     subs = tmp_path / "data" / "subsidies.json"
-    subs.write_text(json.dumps({"items": [_sub(timestamp=datetime.now(JST).isoformat())]}), encoding="utf-8")
+    # 締切は実行時点の未来日にする(固定日だと時が経つと「締切を過ぎています」で落ちる)
+    future_deadline = (datetime.now(JST) + timedelta(days=60)).date().isoformat()
+    subs.write_text(json.dumps({"items": [_sub(timestamp=datetime.now(JST).isoformat(),
+                                               deadline=future_deadline)]}), encoding="utf-8")
     monkeypatch.setattr(ps, "BASE", str(tmp_path))
     monkeypatch.setattr(ps, "SUBSIDIES_PATH", str(subs))
     monkeypatch.setattr(ps, "STATE_PATH", str(tmp_path / "data" / "state.json"))
@@ -308,10 +311,12 @@ def test_social_caption_changed_after_approval_blocks(social, monkeypatch, capsy
 
 
 def test_social_unverified_seido_blocks(social, monkeypatch, capsys):
+    """承認された(名指しの)素材が未確認なら、投稿時に止まる。選定では未確認の素材は候補に入らない。"""
     ps, root, calls = social
     (root / "data" / "subsidies.json").write_text(
         json.dumps({"items": [_sub(status_match=None, timestamp=datetime.now(JST).isoformat())]}),
         encoding="utf-8")
+    monkeypatch.setattr(ps, "pick_post", lambda: (str(root / "posts" / "launch" / "01_seido.md"), "01_seido"))
     out = _preview(ps, monkeypatch, capsys)
     assert out["seido"] == "ng"
     _IMG[0] = (root / "posts" / "images" / "01_seido.png").read_bytes()
@@ -812,3 +817,17 @@ def test_workflow_passes_ids_to_the_posting_step(name, script):
     for jn, j in wf["jobs"].items():
         if jn != "post":
             assert "FB_PAGE_ACCESS_TOKEN" not in json.dumps(j), jn
+
+
+def test_pick_post_skips_unverified_seido(social, monkeypatch):
+    """未確認の制度紹介は日付選定の候補から外れ、確認の取れた素材が選ばれる。"""
+    ps, root, calls = social
+    (root / "data" / "subsidies.json").write_text(
+        json.dumps({"items": [_sub(status_match=None, timestamp=datetime.now(JST).isoformat())]}),
+        encoding="utf-8")
+    (root / "posts" / "launch" / "07_cta.md").write_text("# 投稿7\n\n## キャプション\n診断\n", encoding="utf-8")
+    (root / "posts" / "images" / "07_cta.png").write_bytes(b"png")
+    for day in range(5):
+        monkeypatch.setattr(ps, "date", type("D", (), {"today": staticmethod(lambda d=day: __import__("datetime").date(2026, 12, 20 + d))}))
+        _, stem = ps.pick_post()
+        assert stem == "07_cta"

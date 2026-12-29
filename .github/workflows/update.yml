@@ -58,6 +58,11 @@ jobs:
         # fetch_jgrants + fetch_local の直後に実行し、新しい JSON に既存フィールドをマージ
         run: python scripts/preserve_fields.py
 
+      - name: Assign IG fields (ig_template / ig_priority を毎回付与)
+        # 計画書の Task 2〜4 は一度きりの手作業で、自動化されていなかった(2026-12-25 確認:
+        # 全制度で ig_template / ig_priority が空 → IG投稿案が0件)。毎回の更新で規則どおり再計算する。
+        run: python scripts/assign_ig_fields.py
+
       - name: Guard (C1・取得結果の検査と検査済みハッシュの記録)
         # selftest → G1〜G6。1 つでも該当したら exit 1(生成・commit・公開はすべて行われない)。
         # guard が検査したバイト列そのものの sha256 を guard.sha に残し(--sha-out)、C2(push 直前)と

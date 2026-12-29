@@ -1,14 +1,29 @@
 {
- "checked_at": "2026-12-24 10:01",
- "publish": true,
- "reasons": [],
+ "checked_at": "2026-12-29 12:21",
+ "publish": false,
+ "reasons": [
+  "前回の公開データに載っている制度の取得に失敗しました(1件)",
+  "必須制度(国の制度)が理由なく消えました(1件)"
+ ],
  "previous_count": 267,
- "new_count": 267,
- "failed": [],
- "unexplained_lost": [],
+ "new_count": 266,
+ "failed": [
+  {
+   "id": "fk-kuni-kogaku-kaigo-service",
+   "reason": "一時的な取得失敗が7日を超えました(2026-12-22 11:29から・HTTP 503)",
+   "in_previous_public": true
+  }
+ ],
+ "unexplained_lost": [
+  "fk-kuni-kogaku-kaigo-service"
+ ],
  "legit_removed": [],
  "required_missing": [],
  "assumed_dead": {
+  "https://www.city.itoman.lg.jp/site/kosodate/1031.html": {
+   "since": "2026-12-29 04:38",
+   "reason": "URL到達不可(HTTP 404)"
+  },
   "https://www.city.itoman.lg.jp/soshiki/16/1019.html": {
    "since": "2026-11-30 02:21",
    "reason": "URL到達不可(HTTP 404)"
@@ -70,10 +85,5 @@
    "reason": "URL到達不可(HTTP 404)"
   }
  },
- "transient_carried": {
-  "fk-kuni-kogaku-kaigo-service": {
-   "since": "2026-12-22 11:29",
-   "reason": "HTTP 503"
-  }
- }
+ "transient_carried": {}
 }
