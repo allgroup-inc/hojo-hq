@@ -138,6 +138,48 @@ class Record(unittest.TestCase):
         self.assertNotIn("999", out)
 
 
+class TrafficDefinition(unittest.TestCase):
+    """2026-12-21 集計の正確さ(PR-B): 週次の北極星❶に、定義・確定値・取得失敗を正しく出す(合成データ)。"""
+
+    def render(self, st):
+        import weekly_report_fukugiiro as wr
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "site_traffic.json"), "w", encoding="utf-8") as f:
+                json.dump(st, f, ensure_ascii=False)
+            with mock.patch.object(wr, "KPI_DIR", d):
+                return wr.north_star_section({"households": 0})
+
+    def base(self):
+        return {"definitions": {"1": {}, "2": {}}, "last_status": "ok(ga4)",
+                "history": [{"date": "2027-01-03", "range": "2026-12-27..2027-01-02", "def_version": 2,
+                             "status": {"domain": "ok", "moradou": "ok"}, "moradou": {"visitors": 12}}],
+                "monthly": {"2027-01": {"confirmed": False, "as_of": "2027-01-03", "moradou": {"visitors": 5}}},
+                "monthly_final": {"2026-12": {"moradou": {"visitors": 321}}}}
+
+    def test_shows_completed_week_final_month_and_scope(self):
+        out = self.render(self.base())
+        self.assertIn("2026-12-27..2027-01-02", out)
+        self.assertIn("2026-12 の確定値: 月321人", out)
+        self.assertIn("旧URLのページだけの数字(moradou.jp のページは含まない)", out)
+
+    def test_failed_and_ended_are_not_zero(self):
+        st = self.base()
+        st["history"][-1].update({"status": {"domain": "ok", "moradou": "failed"}, "moradou": None})
+        st["last_status"] = "partial(ga4): 7日間のmoradou が取れなかった"
+        st.pop("monthly")
+        out = self.render(st)
+        self.assertIn("今回は取得できなかった(0人ではない)", out)
+        self.assertIn("一部が取れなかった", out)
+        st["history"][-1]["status"]["moradou"] = "ended"
+        self.assertIn("計測終了", self.render(st))
+
+    def test_old_record_without_definitions_keeps_old_text(self):
+        old = {"history": [{"date": "2026-12-18", "moradou": {"visitors": 14}}]}
+        out = self.render(old)
+        self.assertIn("週14人(2026-12-18時点・7日間)", out)
+        self.assertNotIn("旧URLのページだけ", out)
+
+
 class NotifyHaruka(unittest.TestCase):
     ENV = {"FUKUGIIRO_LINE_CHANNEL_ACCESS_TOKEN": FAKE_TOKEN, "HARUKA_LINE_USER_ID": FAKE_USER}
 
