@@ -230,5 +230,42 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("/message/", src)
 
 
+
+class MeasurementEnded(unittest.TestCase):
+    """2026-12-21 プライバシー保護(PR-A): 計測を終えた項目を週次報告で 0 と書かない(合成データ)。"""
+
+    def setUp(self):
+        import fetch_plausible_funnel as fpf
+        import weekly_report_fukugiiro as wr
+        self.fpf, self.wr = fpf, wr
+        counts = {"line_add_click": 4, "shindan_cta_click": 7, "shindan_redirect": 2, "shindan_complete": 1}
+        fn = fpf.build_funnel(counts)
+        fn.update({"updated_at": datetime.now(JST).date().isoformat(), "period": "7d", "source": "ga4-data-api"})
+        fn["measurement"] = fpf.measurement_status(counts)
+        self.fn = fn
+
+    def test_ended_items_are_not_reported_as_zero(self):
+        out = self.wr.render_funnel_section(self.fn)
+        self.assertIn("| 診断の開始 | 計測終了 | — |", out)
+        self.assertIn("| 診断完了 | 計測終了 | 1 |", out)      # 反映前の残りは別の欄に出す
+        self.assertNotRegex(out, r"\| 診断の?開始 \| 0 ")
+        self.assertNotIn("0件率", out)                       # 診断の率はもう出さない
+        self.assertIn("| トップの LINE 登録ボタン | 4 |", out)
+        self.assertIn("| トップの診断ボタン | 7 |", out)
+        self.assertIn("| Instagram プロフィール→診断 | 2 |", out)
+
+    def test_bottleneck_does_not_use_ended_funnel(self):
+        db = {"items": [{"status": "検証済み"}] * 200}
+        with mock.patch.object(self.wr.os.path, "exists", return_value=True):
+            text, _act = self.wr.pick_bottleneck(db, {"reports": [1]}, 200, self.fn)
+        self.assertIn("計測していない", text)
+        self.assertNotIn("最大離脱", text)
+
+    def test_old_funnel_without_measurement_keeps_old_section(self):
+        old = dict(self.fn)
+        old.pop("measurement")
+        self.assertIn("## 2. ファネル", self.wr.render_funnel_section(old))
+
+
 if __name__ == "__main__":
     unittest.main()
