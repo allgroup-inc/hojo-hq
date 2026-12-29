@@ -1,7 +1,7 @@
 {
   "note": "サイトのアクセス総量。KGI❶=もらいわすれ堂 月1万人。domain=GA4プロパティ全体(もらいわすれ堂のプロパティ。企業のミカタは含まない)、moradou=もらいわすれ堂ページ(moradou.jp の全ページ+旧URL /hojo-hq/fukugiiro)。scope の無い記録は旧方式(moradou.jp を含まない・2026-12-28 まで)。",
   "kgi_target_monthly_users": 10000,
-  "last_checked": "2026-12-29 19:39",
+  "last_checked": "2026-12-29 21:41",
   "last_status": "ok(ga4)",
   "history": [
     {

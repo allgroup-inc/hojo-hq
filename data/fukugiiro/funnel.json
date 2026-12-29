@@ -77,5 +77,30 @@
     "stage": "shindan_step_q2",
     "label": "診断開始→Q2到達",
     "drop_rate": 1.0
+  },
+  "measurement": {
+    "ended": [
+      "shindan_start",
+      "shindan_step_q2",
+      "shindan_step_q3",
+      "shindan_step_q4",
+      "shindan_step_q5",
+      "shindan_complete",
+      "shindan_zero",
+      "kit_click",
+      "seido_done_mark",
+      "jukyu_report_click",
+      "jukyu_report_link_top",
+      "jukyu_report_link_shindan",
+      "jukyu_report_link_kit",
+      "jukyu_report_link_area",
+      "jukyu_report_link_life",
+      "manabi_entry_click"
+    ],
+    "residual_before_end": {
+      "shindan_start": 2,
+      "manabi_entry_click": 1
+    },
+    "note": "2026-12-21 の方針で、診断・準備シート・受給報告・市町村・場面別ページの計測を終了。line_add_click はトップのボタンだけを数える。"
   }
 }
