@@ -242,7 +242,8 @@ def north_star_section(jukyu):
     """北極星4本の「現在地 × 必要ペース」表(2026-08-10 三名体制裁定で追加)。
     自動で取れる数字だけを書き、取れないものは理由(未接続・経路なし)を明記して
     存在しない数字を作らない(正確性最優先)。"""
-    # ❶ サイト訪問(Plausible自動取得: moradou=もらいわすれ堂ページのみ)
+    # ❶ サイト訪問(GA4自動取得: moradou=もらいわすれ堂ページ。範囲は scripts/fg_ga4_scope.py)
+    # scope の無い記録は旧方式(moradou.jp を数えていない・2026-12-28 まで)。見分けて注記する
     v1 = "計測データなし"
     try:
         with open(os.path.join(KPI_DIR, "site_traffic.json"), encoding="utf-8") as f:
@@ -262,6 +263,8 @@ def north_star_section(jukyu):
                 pct = mm["visitors"] / 10000 * 100
                 stamp = "確定" if m.get("confirmed") else f"{m.get('as_of','')}まで途中集計"
                 v1 = f"**{key} 月{mm['visitors']:,}人**(KGIの{pct:.1f}% / {stamp})/ 直近7日 {mo.get('visitors','?')}人"
+                if not m.get("scope"):
+                    v1 += "<br>⚠ 旧方式の集計(moradou.jp で見られた分を含まない。実際より少ない)"
                 if m.get("quality_note"):
                     v1 += f"<br>⚠ {m['quality_note']}"
     except Exception:
