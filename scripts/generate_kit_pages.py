@@ -30,6 +30,7 @@ from fg_seo import HIDDEN_MUNIS, MUNI_SLUG, breadcrumb_jsonld, canonical_tag, fa
 import fg_madoguchi  # 窓口情報(役場住所・電話・開庁時間)2026-09-02
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
 from fg_merged import MERGED  # 重複をまとめた制度の旧ページを転送する(2026-12-18)
+from fg_suspended import SUSPENDED  # 一時的に外した制度のページは一覧へ転送する(2026-12-24)
 import fg_online_apply as fgonline  # スマホ・パソコンからの申請の案内を先に出す(2026-12-14)
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -732,6 +733,15 @@ def main():
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(redirect_page(v["into"]))
         n_redirect += 1
+    # 一時的に外した制度(公式ページを確かめられない)のページは、申請準備シートの一覧へ転送する
+    for sid in SUSPENDED:
+        if sid in ids:
+            continue
+        d = os.path.join(OUT_DIR, sid)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(suspended_page())
+        n_redirect += 1
     print(f"生成完了: 申請準備シート{len(items)}ページ+一覧1ページ+転送{n_redirect}ページ")
 
 
@@ -749,6 +759,21 @@ def redirect_page(into):
         + canonical_tag("kit/" + into + "/") +
         '<title>このページは移動しました|もらいわすれ堂</title></head>'
         f'<body><p>このページは移動しました。<a href="{to}">新しいページへ進む</a></p></body></html>\n'
+    )
+
+
+def suspended_page():
+    """一時的に掲載を止めた制度の URL 用。検索には載せず、申請準備シートの一覧へ移す。"""
+    return (
+        '<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="description" content="この制度は、公式ページを確かめられないため、一時的に掲載を止めています。申請準備シートの一覧へご案内します。">'
+        '<meta name="robots" content="noindex">'
+        '<meta http-equiv="refresh" content="0; url=../">'
+        + canonical_tag("kit/") +
+        '<title>一時的に掲載を止めています|もらいわすれ堂</title></head>'
+        '<body><p>この制度は、公式ページを確かめられないため、一時的に掲載を止めています。'
+        '<a href="../">申請準備シートの一覧へ進む</a></p></body></html>\n'
     )
 
 

@@ -48,13 +48,35 @@ def publish_guard(now=None):
             parts.append(f"{i}({v.get('reason', '')}・{days}日目" + ("・締切間近のため要確認に下げた" if v.get("downgraded") else "") + ")")
         except ValueError:
             parts.append(f"{i}({v.get('reason', '')})")
+    # 猶予を超えて保留にしている制度(起算日を引き継ぐので、直るか人が外すまで保留が続く)
+    held = []
+    for i, v in sorted((st.get("transient_held") or {}).items()):
+        try:
+            days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d %H:%M")).days
+            held.append(f"{i}({v.get('reason', '')}・{days}日目)")
+        except ValueError:
+            held.append(f"{i}({v.get('reason', '')})")
+    # 人が決めて一時的に外している制度(fg_suspended.py)。戻し忘れを防ぐため、毎週日数と出典の開け具合を出す
+    susp = []
+    for i, v in sorted((st.get("suspended") or {}).items()):
+        try:
+            days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d")).days
+            when = f"{v.get('since')}から{days}日"
+        except ValueError:
+            when = str(v.get("since", "?"))
+        state = "出典が開けました→人が確かめて戻す" if v.get("source_ok_now") else f"出典は今回も開けず({v.get('detail', '')})"
+        susp.append(f"{i}({when}・{state})")
     val = ("公開中" if st.get("publish") else "保留中") + f"({st.get('checked_at', '?')})"
     if not st.get("publish"):
         judge = "⚠ 保留: " + " / ".join(st.get("reasons") or [])
+        if held:
+            judge += " / 猶予を超えた制度: " + ", ".join(held)
     elif parts:
         judge = "🟡 出典が一時的に開けず前回の内容で掲載中(7日で保留へ): " + ", ".join(parts)
     else:
         judge = "✅"
+    if susp:
+        judge += " / 🔕 一時的に外している制度: " + ", ".join(susp)
     return val, judge
 
 
