@@ -11,8 +11,10 @@ GA4版の取得スクリプト。data/kpi/site_traffic.json に fetch_plausible_
   **ファイルに触らず** exit 0(移行期間中にPlausible側の記録を壊さないため)。
 - 集計値のみ(訪問者数・PV・直帰率・平均セッション秒)。個人識別子は扱わない。
   鍵・トークンはログに出さない。
-- ドメイン全体(= 企業のミカタ + もらいわすれ堂)と、もらいわすれ堂ページ
-  (pagePath が /hojo-hq/fukugiiro で始まる)に絞った値の両方を記録。
+- GA4 プロパティ全体(domain。もらいわすれ堂のプロパティなので企業のミカタは含まない)と、
+  もらいわすれ堂ページ(moradou)に絞った値の両方を記録。moradou の範囲は fg_ga4_scope.py
+  (moradou.jp の全ページ + 旧URL /hojo-hq/fukugiiro)。2026-12-28 まではmoradou.jp を
+  数えていなかった(旧URLだけ)。新しい記録には "scope" を付けて区別する。
 
 必要な準備(小柳さん側・1回だけ):
   1. analytics.google.com でプロパティ作成 → 測定ID(G-…)をAIへ共有
@@ -35,7 +37,13 @@ JST = timezone(timedelta(hours=9))
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "data", "kpi", "site_traffic.json")
 LAUNCH_DATE = "2026-07-23"  # サイト公開日(all_time集計の起点)
-MORADOU_PREFIX = os.environ.get("MORADOU_PATH_PREFIX", "/hojo-hq/fukugiiro")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fg_ga4_scope  # noqa: E402  もらいわすれ堂ページの範囲(ga4_query.py と共有)
+
+NOTE = ("サイトのアクセス総量。KGI❶=もらいわすれ堂 月1万人。domain=GA4プロパティ全体"
+        "(もらいわすれ堂のプロパティ。企業のミカタは含まない)、moradou=もらいわすれ堂ページ"
+        "(moradou.jp の全ページ+旧URL /hojo-hq/fukugiiro)。scope の無い記録は旧方式"
+        "(moradou.jp を含まない・2026-12-28 まで)。")
 
 
 def month_bounds(d):
@@ -87,9 +95,7 @@ def run_report(token: str, prop: str, start: str, end: str, moradou_only: bool):
                     {"name": "bounceRate"}, {"name": "averageSessionDuration"}],
     }
     if moradou_only:
-        body["dimensionFilter"] = {"filter": {
-            "fieldName": "pagePath",
-            "stringFilter": {"matchType": "BEGINS_WITH", "value": MORADOU_PREFIX}}}
+        body["dimensionFilter"] = fg_ga4_scope.moradou_filter()
     url = f"https://analyticsdata.googleapis.com/v1beta/properties/{prop}:runReport"
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(),
@@ -142,6 +148,7 @@ def self_test():
         good = (want is None and got is None) or (want and got and want in got)
         ok = ok and good
         print(("  ok   " if good else "  NG   ") + f"直帰{rec['bounce_rate']}% → {got}")
+    ok = (fg_ga4_scope.self_test() == 0) and ok
     print("self-test:", "OK" if ok else "NG")
     return 0 if ok else 1
 
@@ -162,7 +169,7 @@ def main():
     with open(OUT, encoding="utf-8") as f:
         state = json.load(f)
 
-    entry = {"date": today, "period": "7d", "source": "ga4"}
+    entry = {"date": today, "period": "7d", "source": "ga4", "scope": fg_ga4_scope.SCOPE_LABEL}
     try:
         entry["domain"] = run_report(token, prop, week_ago, today, moradou_only=False)
     except Exception as e:  # noqa: BLE001
@@ -182,7 +189,8 @@ def main():
         state["all_time_ga4"] = {"since_measured": "GA4計測開始日以降のみ", "as_of": today,
                                  "domain_visitors": at_domain.get("visitors"),
                                  "moradou_visitors": at_moradou.get("visitors"),
-                                 "moradou_pageviews": at_moradou.get("pageviews")}
+                                 "moradou_pageviews": at_moradou.get("pageviews"),
+                                 "scope": fg_ga4_scope.SCOPE_LABEL}
     except Exception as e:  # noqa: BLE001
         print(f"[warn] 全期間累計の取得に失敗(継続): {type(e).__name__}")
 
@@ -208,6 +216,7 @@ def main():
             "as_of": now.strftime("%Y-%m-%d"),
             "domain": m_dom, "moradou": m_mor,
             "quality_note": quality_note(m_mor),
+            "scope": fg_ga4_scope.SCOPE_LABEL,
         }
         print(f"recorded(ga4) {key} 月次: domain={m_dom.get('visitors')}人 / "
               f"moradou={m_mor.get('visitors')}人 "
@@ -216,6 +225,7 @@ def main():
     state["history"] = [h for h in state.get("history", []) if h.get("date") != entry["date"]]
     state["history"].append(entry)
     state["history"] = state["history"][-104:]
+    state["note"] = NOTE
     state["last_checked"] = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
     state["last_status"] = "ok(ga4)" if entry.get("domain") else "partial(ga4)"
 

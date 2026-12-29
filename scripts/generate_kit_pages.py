@@ -30,6 +30,7 @@ from fg_seo import HIDDEN_MUNIS, MUNI_SLUG, breadcrumb_jsonld, canonical_tag, fa
 import fg_madoguchi  # 窓口情報(役場住所・電話・開庁時間)2026-09-02
 import fg_source_status as fgsrc  # 公式ページが無い(404/410)出典のリンクだけを止める
 from fg_merged import MERGED  # 重複をまとめた制度の旧ページを転送する(2026-12-18)
+from fg_suspended import SUSPENDED  # 一時的に外した制度のページは一覧へ転送する(2026-12-24)
 import fg_online_apply as fgonline  # スマホ・パソコンからの申請の案内を先に出す(2026-12-14)
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -479,7 +480,7 @@ def kit_page(it, updated):
   <div class="in">
     <ol class="conbini">
       <li>上の「印刷する」を押して、プリンターのかわりに<strong>「PDFとして保存」</strong>を選びます(iPhoneは共有ボタン→「プリント」からでも保存できます)</li>
-      <li><strong>セブンイレブン</strong>なら「かんたんnetprint」アプリ(会員登録なしで使えます)、<strong>ファミリーマート・ローソン</strong>なら「ネットワークプリント」アプリに、そのPDFを登録します</li>
+      <li><strong>セブンイレブン</strong>なら「かんたんnetprint」アプリ(会員登録なしで使えます)、<strong>ファミリーマート・ローソン</strong>なら「ネットワークプリント」アプリに、そのPDFを<span style="white-space:nowrap">登録します</span></li>
       <li>表示された<strong>受付番号</strong>を、お店のコピー機(マルチコピー機)に入力して印刷します。A4白黒で1枚20円前後が目安です(機種や時期で変わることがあります)</li>
     </ol>
     <p class="note">くわしい手順・料金は各サービスの公式ページでご確認ください:
@@ -490,8 +491,8 @@ def kit_page(it, updated):
 </details>
 </section>
 
-<p class="fine screen-only">この制度の情報が「古い」「違う」と気づいたら、<a href="{report_link}" onclick="if(window.fgTrack)fgTrack('teisei_mail')">この制度の情報の間違いを知らせる</a>(24時間以内の修正を目指します)。</p>
-<div class="disclaimer">このシートは公式情報に基づく「準備のご案内」です。持ち物は一般的な例で、市町村により異なります。受給できるかどうかの最終判断は各窓口で行われます。<br>申請書の作成代行・代筆は行っていません(ご本人が記入します)。<br>専門家のサポートが必要な場合は、提携の専門家(社会保険労務士・行政書士など)をご紹介します。<br>最終更新: {esc(updated)} / もらいわすれ堂(運営: 株式会社フクギイロ)/ 出典: {footer_src}</div>
+<p class="fine screen-only">この制度の情報が「古い」「違う」と気づいたら、<a href="{report_link}" onclick="if(window.fgTrack)fgTrack('teisei_mail')">こちらから教えてください</a>(24時間以内の修正を目指します)。</p>
+<div class="disclaimer">このシートは公式情報に基づく「準備のご案内」です。持ち物は一般的な例で、市町村により異なります。受給できるかどうかの最終判断は各窓口で行われます。<br>申請書の作成代行・代筆は行っていません(ご本人が記入します)。<br>専門家のサポートが必要な場合は、提携の専門家(社会保険労務士・行政書士など)をご紹介します。<br>最終更新: {esc(updated)} / もらいわすれ堂 運営チーム / 出典: {footer_src}</div>
 <p style="margin-top:16px" class="no-print footlinks">{area_link}<a href="../index.html">申請準備シート一覧へ</a> ・ <a href="../../shindan/">3分診断</a> ・ <a href="../../teisei/">情報の訂正</a> ・ <a href="../../index.html">もらいわすれ堂 トップ</a></p>
 <p class="no-print" style="margin-top:4px"><a class="iglink" href="https://www.instagram.com/moradou.okinawa/" target="_blank" rel="noopener" onclick="if(window.fgTrack)fgTrack('ig_click')">Instagramで最新情報を見る ›</a></p>
 """
@@ -691,7 +692,7 @@ def index_page(items, updated):
 </script>
 {RESUME_JS}
 <p class="note" style="margin-top:18px;text-align:center">もう受け取れた制度はありますか? <a href="../houkoku/" onclick="if(window.fgTrack)fgTrack('jukyu_report_link_kit',{{pos:'index'}})">受け取れたことを教えてください(匿名・任意)</a><br>制度名とおおよその金額だけで大丈夫です。お名前や口座番号はうかがいません。</p>
-<div class="disclaimer">最終更新: {esc(updated)}(毎日自動更新)/ もらいわすれ堂(運営: 株式会社フクギイロ)</div>
+<div class="disclaimer">最終更新: {esc(updated)}(毎日自動更新) / もらいわすれ堂 運営チーム</div>
 <p style="margin-top:16px" class="footlinks"><a href="../index.html">もらいわすれ堂 トップ</a></p>
 <p style="margin-top:4px"><a class="iglink" href="https://www.instagram.com/moradou.okinawa/" target="_blank" rel="noopener" onclick="if(window.fgTrack)fgTrack('ig_click')">Instagramで最新情報を見る ›</a></p>
 """
@@ -732,6 +733,15 @@ def main():
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(redirect_page(v["into"]))
         n_redirect += 1
+    # 一時的に外した制度(公式ページを確かめられない)のページは、申請準備シートの一覧へ転送する
+    for sid in SUSPENDED:
+        if sid in ids:
+            continue
+        d = os.path.join(OUT_DIR, sid)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(suspended_page())
+        n_redirect += 1
     print(f"生成完了: 申請準備シート{len(items)}ページ+一覧1ページ+転送{n_redirect}ページ")
 
 
@@ -749,6 +759,21 @@ def redirect_page(into):
         + canonical_tag("kit/" + into + "/") +
         '<title>このページは移動しました|もらいわすれ堂</title></head>'
         f'<body><p>このページは移動しました。<a href="{to}">新しいページへ進む</a></p></body></html>\n'
+    )
+
+
+def suspended_page():
+    """一時的に掲載を止めた制度の URL 用。検索には載せず、申請準備シートの一覧へ移す。"""
+    return (
+        '<!doctype html><html lang="ja"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="description" content="この制度は、公式ページを確かめられないため、一時的に掲載を止めています。申請準備シートの一覧へご案内します。">'
+        '<meta name="robots" content="noindex">'
+        '<meta http-equiv="refresh" content="0; url=../">'
+        + canonical_tag("kit/") +
+        '<title>一時的に掲載を止めています|もらいわすれ堂</title></head>'
+        '<body><p>この制度は、公式ページを確かめられないため、一時的に掲載を止めています。'
+        '<a href="../">申請準備シートの一覧へ進む</a></p></body></html>\n'
     )
 
 

@@ -48,13 +48,35 @@ def publish_guard(now=None):
             parts.append(f"{i}({v.get('reason', '')}・{days}日目" + ("・締切間近のため要確認に下げた" if v.get("downgraded") else "") + ")")
         except ValueError:
             parts.append(f"{i}({v.get('reason', '')})")
+    # 猶予を超えて保留にしている制度(起算日を引き継ぐので、直るか人が外すまで保留が続く)
+    held = []
+    for i, v in sorted((st.get("transient_held") or {}).items()):
+        try:
+            days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d %H:%M")).days
+            held.append(f"{i}({v.get('reason', '')}・{days}日目)")
+        except ValueError:
+            held.append(f"{i}({v.get('reason', '')})")
+    # 人が決めて一時的に外している制度(fg_suspended.py)。戻し忘れを防ぐため、毎週日数と出典の開け具合を出す
+    susp = []
+    for i, v in sorted((st.get("suspended") or {}).items()):
+        try:
+            days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d")).days
+            when = f"{v.get('since')}から{days}日"
+        except ValueError:
+            when = str(v.get("since", "?"))
+        state = "出典が開けました→人が確かめて戻す" if v.get("source_ok_now") else f"出典は今回も開けず({v.get('detail', '')})"
+        susp.append(f"{i}({when}・{state})")
     val = ("公開中" if st.get("publish") else "保留中") + f"({st.get('checked_at', '?')})"
     if not st.get("publish"):
         judge = "⚠ 保留: " + " / ".join(st.get("reasons") or [])
+        if held:
+            judge += " / 猶予を超えた制度: " + ", ".join(held)
     elif parts:
         judge = "🟡 出典が一時的に開けず前回の内容で掲載中(7日で保留へ): " + ", ".join(parts)
     else:
         judge = "✅"
+    if susp:
+        judge += " / 🔕 一時的に外している制度: " + ", ".join(susp)
     return val, judge
 
 
@@ -242,7 +264,8 @@ def north_star_section(jukyu):
     """北極星4本の「現在地 × 必要ペース」表(2026-08-10 三名体制裁定で追加)。
     自動で取れる数字だけを書き、取れないものは理由(未接続・経路なし)を明記して
     存在しない数字を作らない(正確性最優先)。"""
-    # ❶ サイト訪問(Plausible自動取得: moradou=もらいわすれ堂ページのみ)
+    # ❶ サイト訪問(GA4自動取得: moradou=もらいわすれ堂ページ。範囲は scripts/fg_ga4_scope.py)
+    # scope の無い記録は旧方式(moradou.jp を数えていない・2026-12-28 まで)。見分けて注記する
     v1 = "計測データなし"
     try:
         with open(os.path.join(KPI_DIR, "site_traffic.json"), encoding="utf-8") as f:
@@ -262,6 +285,8 @@ def north_star_section(jukyu):
                 pct = mm["visitors"] / 10000 * 100
                 stamp = "確定" if m.get("confirmed") else f"{m.get('as_of','')}まで途中集計"
                 v1 = f"**{key} 月{mm['visitors']:,}人**(KGIの{pct:.1f}% / {stamp})/ 直近7日 {mo.get('visitors','?')}人"
+                if not m.get("scope"):
+                    v1 += "<br>⚠ 旧方式の集計(moradou.jp で見られた分を含まない。実際より少ない)"
                 if m.get("quality_note"):
                     v1 += f"<br>⚠ {m['quality_note']}"
     except Exception:

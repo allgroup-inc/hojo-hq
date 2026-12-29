@@ -35,5 +35,21 @@ class KitRedirectTest(unittest.TestCase):
         self.assertEqual(missing, ["viewport", 'name="description"'])
 
 
+class KitSuspendedTest(unittest.TestCase):
+    """一時的に外した制度(fg_suspended.py)の URL も、同じ基本要件を満たして一覧へ移す(2026-12-24)。"""
+
+    def setUp(self):
+        self.html = g.suspended_page()
+
+    def test_basic_requirements(self):
+        for req in REQUIRED:
+            self.assertIn(req, self.html, req)
+
+    def test_not_indexed_and_points_to_index(self):
+        self.assertIn('name="robots" content="noindex"', self.html)
+        self.assertIn('url=../"', self.html)
+        self.assertIn('rel="canonical" href="https://moradou.jp/kit/"', self.html)
+
+
 if __name__ == "__main__":
     unittest.main()
