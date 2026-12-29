@@ -3,6 +3,8 @@
   "updated_at": "2026-12-29",
   "period": "7d",
   "source": "ga4-data-api",
+  "def_version": 2,
+  "range_rule": "完了した7日間(7daysAgo〜yesterday。日付は GA4 プロパティの時間帯)",
   "stages": [
     {
       "key": "shindan_start",
