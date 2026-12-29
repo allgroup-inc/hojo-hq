@@ -1,23 +1,17 @@
 {
- "checked_at": "2026-12-29 12:21",
- "publish": false,
- "reasons": [
-  "前回の公開データに載っている制度の取得に失敗しました(1件)",
-  "必須制度(国の制度)が理由なく消えました(1件)"
- ],
+ "checked_at": "2026-12-29 19:27",
+ "publish": true,
+ "reasons": [],
  "previous_count": 267,
  "new_count": 266,
- "failed": [
+ "failed": [],
+ "unexplained_lost": [],
+ "legit_removed": [
   {
    "id": "fk-kuni-kogaku-kaigo-service",
-   "reason": "一時的な取得失敗が7日を超えました(2026-12-22 11:29から・HTTP 503)",
-   "in_previous_public": true
+   "evidence": "一時削除(2026-12-14から: 出典(介護サービス情報公表システム)が開けない(HTTP 503。日本国内からも開けないことを人が確認) / 議事_20261224_もらいわすれ堂_猶予の数え直しをふさぐ_高額介護サービス費の一時削除.md)"
   }
  ],
- "unexplained_lost": [
-  "fk-kuni-kogaku-kaigo-service"
- ],
- "legit_removed": [],
  "required_missing": [],
  "assumed_dead": {
   "https://www.city.itoman.lg.jp/site/kosodate/1031.html": {
@@ -85,5 +79,16 @@
    "reason": "URL到達不可(HTTP 404)"
   }
  },
- "transient_carried": {}
+ "transient_carried": {},
+ "transient_held": {},
+ "suspended": {
+  "fk-kuni-kogaku-kaigo-service": {
+   "since": "2026-12-14",
+   "decided": "2026-12-24",
+   "reason": "出典(介護サービス情報公表システム)が開けない(HTTP 503。日本国内からも開けないことを人が確認)",
+   "decision": "議事_20261224_もらいわすれ堂_猶予の数え直しをふさぐ_高額介護サービス費の一時削除.md",
+   "source_ok_now": false,
+   "detail": "HTTP 503"
+  }
+ }
 }
