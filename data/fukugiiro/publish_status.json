@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-29 21:41",
+ "checked_at": "2026-12-30 01:53",
  "publish": true,
  "reasons": [],
  "previous_count": 266,
@@ -47,6 +47,10 @@
   },
   "https://www.town.nishihara.okinawa.jp/soshiki/9/1776.html": {
    "since": "2026-11-29 02:16",
+   "reason": "URL到達不可(HTTP 404)"
+  },
+  "https://www.vill.higashi.okinawa.jp/kosodate_kyoiku/jidofukushi_hitorioyafukushi/index.html": {
+   "since": "2026-12-30 01:53",
    "reason": "URL到達不可(HTTP 404)"
   },
   "https://www.vill.higashi.okinawa.jp/soshikikarasagasu/kyoikuiinkai/gyomuannai/2/1277.html": {
