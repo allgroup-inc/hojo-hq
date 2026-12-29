@@ -6,21 +6,53 @@
    "since": "2026-12-02",
    "url": "https://okinawa-ric.jp/service/post-58-1.html",
    "status": "mismatch",
-   "last": "2026-12-24",
+   "last": "2026-12-29",
    "issues": [
-    "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
-    "Gemini: 出典ページは補助金・助成金の募集ではなく、専門サポーターによる現場訪問や伴走支援などの支援サービスの案内であり、補助金に関する言及がありません。"
+    "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
    ]
   },
   {
-   "key": "okinawa_ric-53",
-   "name": "プッシュ型相談支援事業",
-   "since": "2026-12-24",
-   "url": "https://okinawa-ric.jp/service/post-53.html",
-   "status": "mismatch",
-   "last": "2026-12-24",
+   "key": "a0WJ200000CDYucMAH",
+   "name": "休廃止鉱山鉱害防止等工事費補助金（令和８年度当初）【近畿支部】",
+   "since": "2026-12-29",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYucMAH",
+   "status": "fetch_error",
+   "last": "2026-12-29",
    "issues": [
-    "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WfQ000004MkbNUAS",
+   "name": "【事前着手届出】令和８年度GX戦略地域制度におけるコンビナート等再生に向けた事業化促進事業（二次公募 コンビナート等再生Pre-FEED補助金）",
+   "since": "2026-12-29",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MkbNUAS",
+   "status": "fetch_error",
+   "last": "2026-12-29",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDY96MAH",
+   "name": "休廃止鉱山鉱害防止等工事費補助金（令和７年度補正）【四国支部】",
+   "since": "2026-12-29",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY96MAH",
+   "status": "fetch_error",
+   "last": "2026-12-29",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDdtMMAT",
+   "name": "【経済産業省】ものづくり・商業・サービス生産性向上促進補助金（23次締切）",
+   "since": "2026-12-29",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdtMMAT",
+   "status": "fetch_error",
+   "last": "2026-12-29",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
   }
  ],
@@ -38,5 +70,5 @@
    "since": "2026-11-27"
   }
  },
- "updated": "2026-12-24"
+ "updated": "2026-12-29"
 }

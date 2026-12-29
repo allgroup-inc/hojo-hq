@@ -1,7 +1,7 @@
 {
-  "note": "サイトのアクセス総量(Plausible集計・Cookieなし)。KGI❶=もらいわすれ堂 月1万人。domain=ドメイン全体(企業のミカタ+もらいわすれ堂)、moradou=もらいわすれ堂ページのみ。",
+  "note": "サイトのアクセス総量。KGI❶=もらいわすれ堂 月1万人。domain=GA4プロパティ全体(もらいわすれ堂のプロパティ。企業のミカタは含まない)、moradou=もらいわすれ堂ページ(moradou.jp の全ページ+旧URL /hojo-hq/fukugiiro)。scope の無い記録は旧方式(moradou.jp を含まない・2026-12-28 まで)。",
   "kgi_target_monthly_users": 10000,
-  "last_checked": "2026-12-21 07:33",
+  "last_checked": "2026-12-29 19:39",
   "last_status": "ok(ga4)",
   "history": [
     {
@@ -670,6 +670,41 @@
         "bounce_rate": 87,
         "visit_duration": 33
       }
+    },
+    {
+      "date": "2026-12-28",
+      "period": "7d",
+      "source": "ga4",
+      "domain": {
+        "visitors": 27,
+        "pageviews": 49,
+        "bounce_rate": 42,
+        "visit_duration": 143
+      },
+      "moradou": {
+        "visitors": 6,
+        "pageviews": 5,
+        "bounce_rate": 67,
+        "visit_duration": 16
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "period": "7d",
+      "source": "ga4",
+      "scope": "moradou.jp+旧URL",
+      "domain": {
+        "visitors": 32,
+        "pageviews": 57,
+        "bounce_rate": 51,
+        "visit_duration": 124
+      },
+      "moradou": {
+        "visitors": 32,
+        "pageviews": 57,
+        "bounce_rate": 51,
+        "visit_duration": 124
+      }
     }
   ],
   "all_time": {
@@ -681,10 +716,11 @@
   },
   "all_time_ga4": {
     "since_measured": "GA4計測開始日以降のみ",
-    "as_of": "2026-12-21",
-    "domain_visitors": 676,
-    "moradou_visitors": 516,
-    "moradou_pageviews": 718
+    "as_of": "2026-12-29",
+    "domain_visitors": 711,
+    "moradou_visitors": 651,
+    "moradou_pageviews": 983,
+    "scope": "moradou.jp+旧URL"
   },
   "monthly": {
     "2026-09": {
@@ -760,22 +796,23 @@
       "quality_note": "直帰率が高い(直帰86% / 滞在29秒)。実訪問は表示より少ない可能性"
     },
     "2026-12": {
-      "period": "2026-12-01..2026-12-21",
+      "period": "2026-12-01..2026-12-29",
       "confirmed": false,
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-29",
       "domain": {
-        "visitors": 66,
-        "pageviews": 116,
-        "bounce_rate": 67,
-        "visit_duration": 90
+        "visitors": 101,
+        "pageviews": 176,
+        "bounce_rate": 61,
+        "visit_duration": 98
       },
       "moradou": {
-        "visitors": 33,
-        "pageviews": 49,
-        "bounce_rate": 72,
-        "visit_duration": 154
+        "visitors": 101,
+        "pageviews": 176,
+        "bounce_rate": 61,
+        "visit_duration": 98
       },
-      "quality_note": null
+      "quality_note": null,
+      "scope": "moradou.jp+旧URL"
     }
   }
 }
