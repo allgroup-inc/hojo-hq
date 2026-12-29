@@ -11,8 +11,10 @@ GA4版の取得スクリプト。data/kpi/site_traffic.json に fetch_plausible_
   **ファイルに触らず** exit 0(移行期間中にPlausible側の記録を壊さないため)。
 - 集計値のみ(訪問者数・PV・直帰率・平均セッション秒)。個人識別子は扱わない。
   鍵・トークンはログに出さない。
-- ドメイン全体(= 企業のミカタ + もらいわすれ堂)と、もらいわすれ堂ページ
-  (pagePath が /hojo-hq/fukugiiro で始まる)に絞った値の両方を記録。
+- GA4 プロパティ全体(domain。もらいわすれ堂のプロパティなので企業のミカタは含まない)と、
+  もらいわすれ堂ページ(moradou)に絞った値の両方を記録。moradou の範囲は fg_ga4_scope.py
+  (moradou.jp の全ページ + 旧URL /hojo-hq/fukugiiro)。2026-12-28 まではmoradou.jp を
+  数えていなかった(旧URLだけ)。新しい記録には "scope" を付けて区別する。
 
 必要な準備(小柳さん側・1回だけ):
   1. analytics.google.com でプロパティ作成 → 測定ID(G-…)をAIへ共有
@@ -35,7 +37,13 @@ JST = timezone(timedelta(hours=9))
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "data", "kpi", "site_traffic.json")
 LAUNCH_DATE = "2026-07-23"  # サイト公開日(all_time集計の起点)
-MORADOU_PREFIX = os.environ.get("MORADOU_PATH_PREFIX", "/hojo-hq/fukugiiro")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fg_ga4_scope  # noqa: E402  もらいわすれ堂ページの範囲(ga4_query.py と共有)
+
+NOTE = ("サイトのアクセス総量。KGI❶=もらいわすれ堂 月1万人。domain=GA4プロパティ全体"
+        "(もらいわすれ堂のプロパティ。企業のミカタは含まない)、moradou=もらいわすれ堂ページ"
+        "(moradou.jp の全ページ+旧URL /hojo-hq/fukugiiro)。scope の無い記録は旧方式"
+        "(moradou.jp を含まない・2026-12-28 まで)。")
 
 
 def month_bounds(d):
@@ -87,9 +95,7 @@ def run_report(token: str, prop: str, start: str, end: str, moradou_only: bool):
                     {"name": "bounceRate"}, {"name": "averageSessionDuration"}],
     }
     if moradou_only:
-        body["dimensionFilter"] = {"filter": {
-            "fieldName": "pagePath",
-            "stringFilter": {"matchType": "BEGINS_WITH", "value": MORADOU_PREFIX}}}
+        body["dimensionFilter"] = fg_ga4_scope.moradou_filter()
     url = f"https://analyticsdata.googleapis.com/v1beta/properties/{prop}:runReport"
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(),
@@ -118,8 +124,9 @@ def run_report(token: str, prop: str, start: str, end: str, moradou_only: bool):
 # ── 集計の定義(2026-12-21 PR-B。代表者承認: 連携 第53号-R §3) ─────────────────
 # 定義を変えたら版を上げ、前の版の説明は消さずに残す。記録の数字は書き換えない。
 # 版の無い記録(〜2026-12-20)は版1として読む。
-DEF_VERSION = 2
-APPLIED_FROM = "2026-12-21"
+# 版3(2026-12-29 PR #764): moradou に moradou.jp のページを含める(範囲は fg_ga4_scope.py)。
+DEF_VERSION = 3
+APPLIED_FROM = "2026-12-21"   # 確定値を取りにいく月の起点(版2で決めた日。版3でも変えない)
 # 月の確定値は、月末から2日以上たってから(翌月3日以降)取りにいく。
 # GA4 は処理に24〜48時間かかることがあるため。3日目でも Google が確定を保証する日ではない。
 FINAL_LAG_DAYS = 2
@@ -133,13 +140,18 @@ def definitions():
     return {
         "1": {"range_7d": "7日前〜今日(8日分。今日は途中)", "used_until": "2026-12-20",
               "moradou": "pagePath が /hojo-hq/fukugiiro で始まる(旧URLのページだけ)"},
+        "2": {"applied_from": APPLIED_FROM, "used_until": "2026-12-29",
+              "range_7d": "完了した7日間(7日前〜昨日。日付は GA4 プロパティの時間帯)",
+              "moradou": "pagePath が /hojo-hq/fukugiiro で始まる(旧URLのページだけ。moradou.jp は含まない)"},
         str(DEF_VERSION): {
-            "applied_from": APPLIED_FROM,
+            "applied_from": "2026-12-29",
             "business": "もらいわすれ堂(GA4 プロパティ「もらいわすれ堂」)",
             "range_7d": "完了した7日間(7日前〜昨日。日付は GA4 プロパティの時間帯)",
             "domain": "プロパティ全体。moradou.jp と旧URLのもらいわすれ堂のページに、同じプロパティの"
                       "転送ページ(ミカタ・GLOW の /go/ を含む)が入る。事業別の数字ではない",
-            "moradou": f"pagePath が {MORADOU_PREFIX} で始まる(旧URLのページだけ。moradou.jp は含まない)",
+            "moradou": f"ホスト名が {'・'.join(fg_ga4_scope.MORADOU_HOSTS)} のページか、pagePath が "
+                       f"{fg_ga4_scope.MORADOU_PREFIX} で始まるページ(scripts/fg_ga4_scope.py)。"
+                       "計測するページ自体は analytics-config.js の一覧で絞っている(2026-12-29〜 moradou.jp のトップだけ)",
             "monthly": "monthly は途中集計(上書きしない)。確定値は月末から"
                        f"{FINAL_LAG_DAYS}日以上たってから monthly_final に別に足す",
             "all_time_ga4": "GA4 計測開始日〜今日。取るたびにその時の定義で計算し直す",
@@ -217,7 +229,8 @@ def collect(state, report, now):
 
     w_start, w_end = week_range(today)
     entry = {"date": today_s, "period": "7d", "range": f"{w_start}..{w_end}", "source": "ga4",
-             "def_version": DEF_VERSION, "fetched_at": now.strftime("%Y-%m-%d %H:%M"), "status": {}}
+             "def_version": DEF_VERSION, "scope": fg_ga4_scope.SCOPE_LABEL,
+             "fetched_at": now.strftime("%Y-%m-%d %H:%M"), "status": {}}
     for series in SERIES:
         entry[series], entry["status"][series] = fetch(series, w_start, w_end, f"7日間の{series}")
 
@@ -227,7 +240,8 @@ def collect(state, report, now):
     at_mor, st_mor = fetch("moradou", LAUNCH_DATE, today_s, "全期間のmoradou")
     if "failed" not in (st_dom, st_mor):   # 片方でも取れなければ前の値を残す
         state["all_time_ga4"] = {"since_measured": "GA4計測開始日以降のみ", "as_of": today_s,
-                                 "def_version": DEF_VERSION, "status": {"domain": st_dom, "moradou": st_mor},
+                                 "def_version": DEF_VERSION, "scope": fg_ga4_scope.SCOPE_LABEL,
+                                 "status": {"domain": st_dom, "moradou": st_mor},
                                  "domain_visitors": (at_dom or {}).get("visitors"),
                                  "moradou_visitors": (at_mor or {}).get("visitors"),
                                  "moradou_pageviews": (at_mor or {}).get("pageviews")}
@@ -248,7 +262,8 @@ def collect(state, report, now):
         monthly[key] = {
             "period": f"{m_start}..{m_end}",
             "confirmed": m_end != today_s,   # 月末まで揃っているか(当日取得は途中扱い)
-            "as_of": today_s, "def_version": DEF_VERSION, "status": {"domain": s1, "moradou": s2},
+            "as_of": today_s, "def_version": DEF_VERSION, "scope": fg_ga4_scope.SCOPE_LABEL,
+            "status": {"domain": s1, "moradou": s2},
             "domain": m_dom, "moradou": m_mor,
             "quality_note": quality_note(m_mor),
         }
@@ -266,12 +281,14 @@ def collect(state, report, now):
         if "failed" in (s1, s2):
             continue   # 片方でも取れなければ書かない。次の実行でもう一度試す
         final[key] = {"period": f"{first}..{last}", "fetched_at": entry["fetched_at"],
-                      "def_version": DEF_VERSION, "status": {"domain": s1, "moradou": s2},
+                      "def_version": DEF_VERSION, "scope": fg_ga4_scope.SCOPE_LABEL,
+                      "status": {"domain": s1, "moradou": s2},
                       "domain": f_dom, "moradou": f_mor, "quality_note": quality_note(f_mor)}
         print(f"recorded(ga4) {key} 確定値(別欄): moradou={(f_mor or {}).get('visitors')}人")
     state["monthly_pending"] = pending_months(state, today)
 
     state["definitions"] = definitions()
+    state["note"] = NOTE
     state["history"] = [h for h in state.get("history", []) if h.get("date") != entry["date"]]
     state["history"].append(entry)
     state["history"] = state["history"][-104:]
@@ -369,7 +386,11 @@ def self_test():
     finally:
         SERIES_ENDED.clear()
         SERIES_ENDED.update(saved)
-    check("1" in definitions() and str(DEF_VERSION) in definitions(), "前の版の定義も残す")
+    check(all(v in definitions() for v in ("1", "2", str(DEF_VERSION))), "前の版の定義も残す")
+    st, entry = collect(copy.deepcopy(base), fake, datetime(2027, 1, 2, 10, 0, tzinfo=jst))
+    check(entry.get("scope") == fg_ga4_scope.SCOPE_LABEL and st["monthly"]["2027-01"].get("scope") == fg_ga4_scope.SCOPE_LABEL,
+          "新しい記録に数え方の印(scope)を付ける(週次レポートが旧方式の月を見分ける)")
+    check(fg_ga4_scope.self_test() == 0, "もらいわすれ堂ページの範囲(fg_ga4_scope)の自己試験")
     print("self-test:", "OK" if ok else "NG")
     return 0 if ok else 1
 

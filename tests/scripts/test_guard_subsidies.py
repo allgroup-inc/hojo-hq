@@ -46,13 +46,13 @@ def sha(path):
 
 # ── 定数(判断事項 D)─────────────────────────────────────────────────────
 def test_constants_match_decision_d():
-    assert (g.MIN_TOTAL, g.MIN_JGRANTS, g.MAX_DROP_PCT, g.SOURCE_MIN, g.SOURCE_DROP_PCT) == (100, 80, 15, 5, 50)
+    assert (g.MIN_TOTAL, g.MIN_JGRANTS, g.MAX_DROP_PCT, g.SOURCE_MIN, g.SOURCE_DROP_PCT) == (95, 80, 15, 5, 50)
     assert g.REQUIRED_FIELDS == ("id", "name", "deadline", "source_url", "status", "tag")
 
 
 def test_const_cli(capsys):
     assert g.main(["g", "const", "MIN_TOTAL"]) == 0
-    assert capsys.readouterr().out.strip() == "100"
+    assert capsys.readouterr().out.strip() == "95"
     assert g.main(["g", "const", "NOPE"]) == 2
 
 
@@ -136,9 +136,9 @@ def test_g5_not_applied_below_source_min():
     assert errors == []
 
 
-@pytest.mark.parametrize("total_jg,expected", [(83, []), (82, ["G2"])])
+@pytest.mark.parametrize("total_jg,expected", [(95, []), (94, ["G2"])])
 def test_g2_boundary(total_jg, expected):
-    errors, _, _ = g.check_data(_mk(total_jg), _mk(total_jg), g._st())
+    errors, _, _ = g.check_data(_mk(total_jg, pref=0, ric=0), _mk(total_jg, pref=0, ric=0), g._st())
     assert codes(errors) == expected
 
 
@@ -782,7 +782,7 @@ def _stage_scripts(root):
     shutil.copy(SCRIPTS / "guard_subsidies.py", root / "scripts" / "guard_subsidies.py")
 
 
-@pytest.mark.parametrize("n_items,expected_rc", [(100, 0), (99, 1)])
+@pytest.mark.parametrize("n_items,expected_rc", [(95, 0), (94, 1)])
 def test_run_validate_step(tmp_path, n_items, expected_rc):
     _stage_scripts(tmp_path)
     (tmp_path / "site" / "data").mkdir(parents=True)

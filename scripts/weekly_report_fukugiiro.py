@@ -48,13 +48,35 @@ def publish_guard(now=None):
             parts.append(f"{i}({v.get('reason', '')}・{days}日目" + ("・締切間近のため要確認に下げた" if v.get("downgraded") else "") + ")")
         except ValueError:
             parts.append(f"{i}({v.get('reason', '')})")
+    # 猶予を超えて保留にしている制度(起算日を引き継ぐので、直るか人が外すまで保留が続く)
+    held = []
+    for i, v in sorted((st.get("transient_held") or {}).items()):
+        try:
+            days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d %H:%M")).days
+            held.append(f"{i}({v.get('reason', '')}・{days}日目)")
+        except ValueError:
+            held.append(f"{i}({v.get('reason', '')})")
+    # 人が決めて一時的に外している制度(fg_suspended.py)。戻し忘れを防ぐため、毎週日数と出典の開け具合を出す
+    susp = []
+    for i, v in sorted((st.get("suspended") or {}).items()):
+        try:
+            days = (now - datetime.strptime(v.get("since", ""), "%Y-%m-%d")).days
+            when = f"{v.get('since')}から{days}日"
+        except ValueError:
+            when = str(v.get("since", "?"))
+        state = "出典が開けました→人が確かめて戻す" if v.get("source_ok_now") else f"出典は今回も開けず({v.get('detail', '')})"
+        susp.append(f"{i}({when}・{state})")
     val = ("公開中" if st.get("publish") else "保留中") + f"({st.get('checked_at', '?')})"
     if not st.get("publish"):
         judge = "⚠ 保留: " + " / ".join(st.get("reasons") or [])
+        if held:
+            judge += " / 猶予を超えた制度: " + ", ".join(held)
     elif parts:
         judge = "🟡 出典が一時的に開けず前回の内容で掲載中(7日で保留へ): " + ", ".join(parts)
     else:
         judge = "✅"
+    if susp:
+        judge += " / 🔕 一時的に外している制度: " + ", ".join(susp)
     return val, judge
 
 
@@ -128,10 +150,55 @@ def funnel_stale_warning(updated_at, today):
     return None
 
 
+def _ended(funnel):
+    """計測を終えたイベント名の集合(fetch_plausible_funnel.py の measurement)。古い funnel.json は空。"""
+    return set(((funnel or {}).get("measurement") or {}).get("ended") or [])
+
+
+_ENDED_LABELS = [("shindan_start", "診断の開始"), ("shindan_step_q2", "Q2到達"), ("shindan_step_q3", "Q3到達"),
+                 ("shindan_step_q4", "Q4到達"), ("shindan_step_q5", "Q5到達"),
+                 ("shindan_complete", "診断完了"), ("shindan_zero", "0件"), ("kit_click", "準備シート"),
+                 ("seido_done_mark", "受給ずみ"), ("jukyu_report_click", "報告の送信"),
+                 ("jukyu_report_link_top", "報告ページへ(トップ)"),
+                 ("jukyu_report_link_shindan", "報告ページへ(診断)"),
+                 ("jukyu_report_link_kit", "報告ページへ(シート)"),
+                 ("jukyu_report_link_area", "報告ページへ(市町村)"),
+                 ("jukyu_report_link_life", "報告ページへ(ライフ)"),
+                 ("manabi_entry_click", "トップの学び入口")]
+
+
+def render_entry_section(funnel):
+    """計測終了の後の週次(2026-12-21〜)。終えた項目は 0 と書かず「計測終了」と出す。"""
+    eng = funnel.get("engagement", {})
+    line_n = next((s["count"] for s in funnel.get("stages", []) if s["key"] == "line_add_click"), 0)
+    ms = funnel.get("measurement") or {}
+    ended = _ended(funnel)
+    residual = ms.get("residual_before_end") or {}
+    warn = funnel_stale_warning(funnel.get("updated_at"), datetime.now(JST).date())
+    warn_line = f"\n{warn}\n" if warn else ""
+    ended_rows = "\n".join(
+        f"| {label} | 計測終了 | {residual[k] if k in residual else '—'} |"
+        for k, label in _ENDED_LABELS if k in ended)
+    return (
+        f"## 2. 入口の計測(自動取得 — {_src_label(funnel.get('source'))} / 直近{funnel.get('period','7d')})\n\n"
+        f"更新: {funnel.get('updated_at','-')}。集計値のみ(個人識別子なし)。\n{warn_line}\n"
+        "| 入口 | 件数 |\n|---|---|\n"
+        f"| トップの LINE 登録ボタン | {line_n} |\n"
+        f"| トップの診断ボタン | {eng.get('shindan_cta_click', 0)} |\n"
+        f"| Instagram プロフィール→診断 | {eng.get('shindan_redirect', 0)} |\n\n"
+        f"**計測を終えた項目**: {ms.get('note', '')}\n"
+        "「計測終了」は 0件という意味ではありません。利用者の回答や使った経路を外部に送らないために、数えるのをやめました。\n\n"
+        "| 項目 | 状態 | 終了前の残り(反映前の分) |\n|---|---|---|\n"
+        f"{ended_rows}\n"
+    )
+
+
 def render_funnel_section(funnel):
     """funnel あれば自動集計セクション、無ければ手動フォールバックを返す。"""
     if not funnel or not funnel.get("stages"):
         return _MANUAL_FUNNEL
+    if "shindan_start" in _ended(funnel):
+        return render_entry_section(funnel)
     rows = "\n".join(
         f"| {s['label']} | {s['count']} | {_pct(s['cvr_from_prev'])} | {_pct(s['drop_rate'])} |"
         for s in funnel["stages"]
@@ -242,7 +309,8 @@ def north_star_section(jukyu):
     """北極星4本の「現在地 × 必要ペース」表(2026-08-10 三名体制裁定で追加)。
     自動で取れる数字だけを書き、取れないものは理由(未接続・経路なし)を明記して
     存在しない数字を作らない(正確性最優先)。"""
-    # ❶ サイト訪問(Plausible自動取得: moradou=もらいわすれ堂ページのみ)
+    # ❶ サイト訪問(GA4自動取得: moradou=もらいわすれ堂ページ。範囲は scripts/fg_ga4_scope.py)
+    # scope の無い記録は旧方式(moradou.jp を数えていない・2026-12-28 まで)。見分けて注記する
     v1 = "計測データなし"
     try:
         with open(os.path.join(KPI_DIR, "site_traffic.json"), encoding="utf-8") as f:
@@ -273,6 +341,8 @@ def north_star_section(jukyu):
                 stamp = "確定" if m.get("confirmed") else f"{m.get('as_of','')}まで途中集計"
                 v1 = f"**{key} 月{mm['visitors']:,}人**(KGIの{pct:.1f}% / {stamp})/ 直近7日 " + (
                     (week or "?") if h.get("def_version") else f"{mo.get('visitors','?')}人")
+                if not m.get("scope"):
+                    v1 += "<br>⚠ 旧方式の集計(moradou.jp で見られた分を含まない。実際より少ない)"
                 if m.get("quality_note"):
                     v1 += f"<br>⚠ {m['quality_note']}"
         # 月の確定値は別の欄(monthly_final)。途中集計の値は書き換えていない
@@ -282,8 +352,9 @@ def north_star_section(jukyu):
             fv = (fin[fk].get("moradou") or {}).get("visitors")
             if fv is not None:
                 v1 += f"<br>{fk} の確定値: 月{fv:,}人"
-        if st.get("definitions"):
-            v1 += "<br>※ 旧URLのページだけの数字(moradou.jp のページは含まない)"
+        if st.get("definitions") and not h.get("scope"):
+            # 版3(2026-12-29〜)は moradou.jp を含む。印(scope)の無い週の記録だけ旧URLのみと注記する
+            v1 += "<br>※ 直近7日は旧URLのページだけの数字(moradou.jp のページは含まない)"
         if str(st.get("last_status", "")).startswith("partial"):
             v1 += "<br>⚠ 前回の取得で一部が取れなかった(0人ではない)"
     except Exception:
@@ -375,6 +446,14 @@ def pick_bottleneck(db, jukyu, keisai, funnel=None):
             f"掲載制度数 {keisai}件がKPI(常時{KPI_KEISAI}件)に未達。診断の当たりが薄く、"
             "特に市町村独自制度が空で『自分の街の制度』が出せていない。",
             "沖縄県・市町村の制度を収集対象に追加する(自治体の規約確認が前提。沖縄市・うるま市へ架電中)。",
+        )
+    if "shindan_start" in _ended(funnel):
+        # 診断の流れは計測を終えたので、離脱段や転換率でボトルネックを決めない
+        return (
+            "主要ゲートは通過。診断の流れ(開始〜完了)は 2026-12-21 から計測していないため、"
+            "離脱段や診断→LINE登録率では判断しない。",
+            "受給報告の件数と、トップの入口(LINE 登録ボタン・診断ボタン・Instagram からの転送)の数を見て、"
+            "入口の文言・位置を1つだけ変更し、みがきの会で効果を確かめる。",
         )
     wd = (funnel or {}).get("worst_drop")
     line_cvr = ((funnel or {}).get("key_rates") or {}).get("line_cvr")

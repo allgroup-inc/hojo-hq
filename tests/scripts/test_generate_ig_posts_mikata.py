@@ -49,6 +49,8 @@ def _item(sid, template, priority, deadline="2026-12-31", max_amount=10_000_000,
         "ig_before_amount": before,
         "ig_after_amount": after,
         "ig_exclude": exclude,
+        # 原文と照合済み(一致)の記録。未照合は投稿案に載せない(生成側のルール)
+        "verified": {"claude_verified": True, "gemini_verified": None, "conflict": False},
     }
     d.update(extra)
     return d
@@ -121,6 +123,11 @@ def test_caption_no_unsupported_assertions(tmp_path):
 
     for draft in drafts:
         caption = draft["caption"].replace(draft["seido_name"], "")  # 制度名そのものの数字は除く
+        # 締切の行は原文で確認した締切だけ(_deadline_text)。それ以外の日付は書かない
+        from scripts.generate_ig_posts_mikata import _deadline_text
+        _dl = _deadline_text({"id": draft["seido_id"], "deadline": draft.get("deadline")})
+        if _dl:
+            caption = caption.replace(f"締切: {_dl}", "")
         allowed = {format_yen(v) for v in (draft.get("max_amount"),
                                            draft.get("ig_before_amount"),
                                            draft.get("ig_after_amount")) if v}
@@ -214,7 +221,7 @@ def test_output_shape_and_gate(tmp_path):
     assert "#設備投資" not in tags["t2-a"]  # 相談窓口に既定の分野タグを付けない
     assert ph["t2-a"]["phone"] is None
     assert ph["t2-a"]["qr"].endswith("/go/ig/")
-    assert ph["t3-a"]["p1_amount"] == "最大15億円"
+    assert ph["t3-a"]["p1_amount"] == "要確認"  # 1億円以上は金額を出さない(_cap_text)
     assert ph["t3-b"]["p1_title"] == "事業転換を検討していますか？"
     assert ph["t3-a"]["p1_title"] != "事業転換を検討していますか？"  # 設備投資の制度に「事業転換」と書かない
 
@@ -241,7 +248,60 @@ def test_real_data_smoke():
     """実データで落ちずに動き、断定を書かない。"""
     drafts = generate_ig_posts(subsidies_json=REAL_DATA, max_posts=5,
                                history_json=os.devnull, today=TODAY)
-    assert 1 <= len(drafts) <= 5
+    # 照合が済むまで案は0件でよい(未照合は載せない)。件数の下限ではなく不変条件を見る。
+    assert 0 <= len(drafts) <= 5
+    by_id = {str(x.get("id")): x for x in json.load(open(REAL_DATA, encoding="utf-8"))["items"]}
     for d in drafts:
         assert d["days_to_deadline"] is None or d["days_to_deadline"] >= 30
         assert gen.forbidden_findings(d["caption"] + " ".join(d["hashtags"])) == []
+        v = by_id[str(d["seido_id"])].get("verified") or {}
+        assert v.get("claude_verified") is True and not v.get("conflict")
+
+
+def test_unverified_item_is_not_drafted():
+    """照合の記録が無い制度は、締切・金額が原文と確かめられていないので案に載せない。"""
+    import generate_ig_posts_mikata as g
+    today = dt.date(2026, 12, 25)
+    it = _item("U1", "template1", 1, deadline="2027-03-31")
+    it["verified"] = None
+    ok, why = g.eligible(it, today, set())
+    assert not ok and "未照合" in why
+    it["verified"] = {"claude_verified": True, "gemini_verified": None, "conflict": False}
+    assert g.eligible(it, today, set())[0]
+
+
+def test_cap_at_or_above_1oku_is_not_shown():
+    """1億円以上は予算額の可能性があるため、本文・画像に金額を書かない(2026-12-26 議事)。"""
+    from scripts.generate_ig_posts_mikata import _cap_text, caption_template1
+    assert _cap_text({"max_amount": 7_297_000_000}) is None
+    assert _cap_text({"max_amount": 100_000_000}) is None
+    assert _cap_text({"max_amount": 99_990_000}) == "9999万円"
+    assert _cap_text({"max_amount": 5_000_000}) == "500万円"
+    cap = caption_template1({"id": "x", "name": "テスト補助金", "max_amount": 7_297_000_000,
+                             "deadline": "2027-02-15"})
+    text = "\n".join(cap) if isinstance(cap, list) else cap
+    assert "72億" not in text and "7297" not in text
+    assert "上限額は公式ページで確認" in text
+
+
+def test_cap_hidden_sentence_reads_naturally():
+    """上限額を出さないときも、本文が「なら（…）で支援されます」と崩れない。"""
+    from scripts.generate_ig_posts_mikata import caption_template1
+    cap = caption_template1({"id": "x", "name": "テスト補助金", "max_amount": 7_297_000_000,
+                             "deadline": "2027-02-15"})
+    text = "\n".join(cap) if isinstance(cap, list) else cap
+    assert "なら（上限額" not in text
+    assert "受けられる可能性があります（上限額は公式ページで確認。要確認）" in text
+
+
+def test_deadline_line_shows_date_weekday_and_time():
+    """締切は日付・曜日・必着時刻(確認済みの5件のみ)を本文に書く。"""
+    from scripts.generate_ig_posts_mikata import caption_template1, _deadline_text
+    item = {"id": "a0WJ200000CDYkCMAX", "name": "テスト", "max_amount": 7_297_000_000,
+            "deadline": "2027-02-15"}
+    assert _deadline_text(item) == "2027年2月15日（月）12時必着"
+    text = "\n".join(caption_template1(item))
+    assert "締切: 2027年2月15日（月）12時必着" in text
+    # 時刻が確認されていない制度は、日付だけ書く(時刻を作らない)
+    assert _deadline_text({"id": "other", "deadline": "2027-02-15"}) == "2027年2月15日（月）"
+    assert _deadline_text({"id": "x", "deadline": "要確認"}) is None

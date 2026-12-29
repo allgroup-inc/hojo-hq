@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <title>受け取れた報告 | もらいわすれ堂</title>
 <link rel="canonical" href="https://allgroup-inc.github.io/hojo-hq/fukugiiro/houkoku/">
-<meta name="description" content="給付金・手当を受け取れたら、ぜひ教えてください。あなたの「受け取れた」が、次の誰かの「調べてみよう」につながります。お名前・住所・金額は不要です。">
+<meta name="description" content="給付金・手当を受け取れたら、ぜひ教えてください。あなたの「受け取れた」が、次の誰かの「調べてみよう」につながります。お名前・住所は不要です。金額は「だいたい」で大丈夫です。">
 <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,11 +60,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fg-sea)}
 <div class="box">
   <label for="seido">受け取れた制度の名前 <span class="opt">(うろ覚えでOK)</span></label>
   <input type="text" id="seido" placeholder="例: 児童手当">
+  <label for="kingaku">受け取れた金額 <span class="opt">(任意・だいたいでOK)</span></label>
+  <input type="text" id="kingaku" placeholder="例: 5万円くらい / 毎月1万円">
   <label for="area">お住まいの市町村 <span class="opt">(任意)</span></label>
   <select id="area"><option value="">選択しない</option><option>那覇市</option><option>宜野湾市</option><option>石垣市</option><option>浦添市</option><option>名護市</option><option>糸満市</option><option>沖縄市</option><option>豊見城市</option><option>うるま市</option><option>宮古島市</option><option>南城市</option><option>国頭村</option><option>大宜味村</option><option>東村</option><option>今帰仁村</option><option>本部町</option><option>恩納村</option><option>宜野座村</option><option>金武町</option><option>伊江村</option><option>読谷村</option><option>嘉手納町</option><option>北谷町</option><option>北中城村</option><option>中城村</option><option>西原町</option><option>与那原町</option><option>南風原町</option><option>渡嘉敷村</option><option>座間味村</option><option>粟国村</option><option>渡名喜村</option><option>南大東村</option><option>北大東村</option><option>伊平屋村</option><option>伊是名村</option><option>久米島町</option><option>八重瀬町</option><option>多良間村</option><option>竹富町</option><option>与那国町</option></select>
   <label for="koe">ひとこと <span class="opt">(任意・そのままの言葉で)</span></label>
   <textarea id="koe" placeholder="例: 診断で知って申請したら、ほんとに受け取れました!"></textarea>
-  <div class="pii">🔒 <strong>お名前・ご住所・金額は書かないでください。</strong>いただいた報告は、個人がわからない形(件数など)でのみ使わせていただきます。</div>
+  <div class="pii">🔒 <strong>お名前・ご住所・口座番号は書かないでください。</strong>金額は「だいたい」で大丈夫です。いただいた報告は、個人がわからない形(件数や金額の目安など)でのみ使わせていただきます。</div>
   <button class="sendbtn" id="send">LINEで報告を送る</button>
   <div id="fallback">
     <strong>報告文を下に用意しました。</strong><br>文をコピーして、下のボタンでLINEを開き、もらいわすれ堂のトークに貼り付けて送ってください(まだ友だちでない方は、追加すると送れます)。
@@ -72,17 +75,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fg-sea)}
   </div>
 </div>
 
-<div class="disclaimer">いただいた報告は、検証部が公式制度と照合できたもののみを件数として計上します。受給の可否・金額の最終判断は各窓口が行うものであり、当サイトが保証するものではありません。<br>運営: 株式会社フクギイロ</div>
+<div class="disclaimer">いただいた報告は、運営チームが公式の制度と照合できたものだけを件数として数えます。受給の可否・金額の最終判断は各窓口が行うものであり、当サイトが保証するものではありません。<br>運営: もらいわすれ堂 運営チーム</div>
 <p style="margin-top:16px"><a href="../index.html">もらいわすれ堂 トップへ</a></p>
 <p style="margin-top:4px"><a class="iglink" href="https://www.instagram.com/moradou.okinawa/" target="_blank" rel="noopener" onclick="if(window.fgTrack)fgTrack('ig_click')">Instagramで最新情報を見る ›</a></p>
 </div>
 <script>
 document.getElementById('send').addEventListener('click', function(){
   var seido=(document.getElementById('seido').value||'').trim();
+  var kingaku=(document.getElementById('kingaku').value||'').trim();
   var area=document.getElementById('area').value;
   var koe=(document.getElementById('koe').value||'').trim();
   var lines=['【受け取れた報告】'];
   lines.push('制度: '+(seido||'(名前はうろ覚えです)'));
+  if(kingaku) lines.push('金額: '+kingaku);
   if(area) lines.push('市町村: '+area);
   if(koe) lines.push('ひとこと: '+koe);
   var text=lines.join('\n');
