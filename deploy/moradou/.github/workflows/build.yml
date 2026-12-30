@@ -170,7 +170,7 @@ jobs:
 
           def git_has(ref, path):
               """ファイルが無ければ False。git 自体の失敗は「無い」と区別して GitError にする(2026-12-30 独立レビュー)。"""
-              r = subprocess.run(["git", "ls-tree", "--name-only", ref, "--", path], capture_output=True, text=True)
+              r = subprocess.run(["git", "ls-tree", "--full-tree", "--name-only", ref, "--", path], capture_output=True, text=True)
               if r.returncode != 0:
                   raise GitError(f"git ls-tree {ref} {path} が失敗しました: {r.stderr.strip()[:200]}")
               return r.stdout.strip() == path
@@ -237,7 +237,7 @@ jobs:
                   bad += not ok
                   print(f"  {'OK' if ok else 'NG'} {name}: {code}({level})" + ("" if ok else f" 期待 {want}"))
               bad += git_self_test(now)
-              print(f"[self-test] 制度データの検査 OK {len(cases) + 6 - bad} / NG {bad}")
+              print(f"[self-test] 制度データの検査 OK {len(cases) + 7 - bad} / NG {bad}")
               return 1 if bad else 0
 
 
@@ -277,6 +277,9 @@ jobs:
                       cases.append(("公開済みより古い", check(doc("2020-01-01 00:00"), "HEAD", now, False)[1], "OLDER"))
                       cases.append(("古い版への戻しを許可", check(doc("2020-01-01 00:00"), "HEAD", now, True)[1], "OLDER_ALLOWED"))
                       cases.append(("公開済みより新しい", check(doc("2026-12-20 09:00"), "HEAD", now, False)[1], "NEWER"))
+                      os.mkdir("sub")
+                      os.chdir("sub")   # サブフォルダから呼んでも、リポジトリ直下の公開と比べる
+                      cases.append(("サブフォルダから・公開済みより古い", check(doc("2020-01-01 00:00"), "HEAD", now, False)[1], "OLDER"))
                   finally:
                       os.chdir(here)
               for name, got, want in cases:
@@ -361,8 +364,12 @@ jobs:
           for i in 1 2 3; do
             git push origin "HEAD:$branch" && pushed=1 && break
             echo "push retry $i"; sleep 5
-            if git fetch -q origin "$branch" && [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)" ]; then
-              # push 自体は届いていて、応答だけが切れた(公開済み)。失敗と誤報しない(2026-12-30 独立レビュー)
+            if ! git fetch -q origin "$branch"; then
+              continue   # 公開先を読めない(通信の失敗)。同じ内容の push をやり直す
+            fi
+            if git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              # push 自体は届いていて、応答だけが切れた(その後に別の push が重なった場合も含め、公開済み)。
+              # 失敗と誤報しない(2026-12-30 独立レビュー)
               echo "[info] 前回の push は公開先に届いていました"
               pushed=1; break
             fi
