@@ -6,9 +6,10 @@
    "since": "2026-12-02",
    "url": "https://okinawa-ric.jp/service/post-58-1.html",
    "status": "mismatch",
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "issues": [
-    "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
+    "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
+    "Gemini: 出典ページは専門サポーターによる伴走支援窓口（支援サービス）の案内であり、補助金・助成金に関する記載がありません。"
    ]
   },
   {
@@ -17,7 +18,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYucMAH",
    "status": "fetch_error",
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -28,7 +29,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MkbNUAS",
    "status": "fetch_error",
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -39,7 +40,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY96MAH",
    "status": "fetch_error",
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -50,7 +51,51 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdtMMAT",
    "status": "fetch_error",
-   "last": "2026-12-29",
+   "last": "2026-12-30",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDYCrMAP",
+   "name": "【内閣府】地方創生に資する利子補給制度（金融支援）",
+   "since": "2026-12-30",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYCrMAP",
+   "status": "fetch_error",
+   "last": "2026-12-30",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDY88MAH",
+   "name": "休廃止鉱山鉱害防止等工事費補助金（令和７年度補正）【関東監督部】",
+   "since": "2026-12-30",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY88MAH",
+   "status": "fetch_error",
+   "last": "2026-12-30",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDdPBMA1",
+   "name": "【令和８年度】ハイブリッド及び天然ガストラック・バス導入支援事業（環境配慮型先進トラック・バス導入加速事業）",
+   "since": "2026-12-30",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdPBMA1",
+   "status": "fetch_error",
+   "last": "2026-12-30",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDd5XMAT",
+   "name": "令和８年度SDGsファイナンス支援事業補助金(グリーンボンド/グリーンローン)",
+   "since": "2026-12-30",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd5XMAT",
+   "status": "fetch_error",
+   "last": "2026-12-30",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -70,5 +115,5 @@
    "since": "2026-11-27"
   }
  },
- "updated": "2026-12-29"
+ "updated": "2026-12-30"
 }
