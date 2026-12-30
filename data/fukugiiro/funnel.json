@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "period": "7d",
   "source": "ga4-data-api",
   "def_version": 2,
@@ -9,7 +9,7 @@
     {
       "key": "shindan_start",
       "label": "診断開始",
-      "count": 2,
+      "count": 0,
       "cvr_from_prev": null,
       "drop_rate": null
     },
@@ -17,8 +17,8 @@
       "key": "shindan_step_q2",
       "label": "Q2到達",
       "count": 0,
-      "cvr_from_prev": 0.0,
-      "drop_rate": 1.0
+      "cvr_from_prev": null,
+      "drop_rate": null
     },
     {
       "key": "shindan_step_q3",
@@ -71,15 +71,11 @@
     "manabi_entry_click": 1
   },
   "key_rates": {
-    "finish_rate": 0.0,
+    "finish_rate": null,
     "line_cvr": null,
     "zero_rate": null
   },
-  "worst_drop": {
-    "stage": "shindan_step_q2",
-    "label": "診断開始→Q2到達",
-    "drop_rate": 1.0
-  },
+  "worst_drop": null,
   "measurement": {
     "ended": [
       "shindan_start",
@@ -100,7 +96,6 @@
       "manabi_entry_click"
     ],
     "residual_before_end": {
-      "shindan_start": 2,
       "manabi_entry_click": 1
     },
     "note": "2026-12-21 の方針で、診断・準備シート・受給報告・市町村・場面別ページの計測を終了。line_add_click はトップのボタンだけを数える。"

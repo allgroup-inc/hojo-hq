@@ -1,7 +1,7 @@
 {
   "note": "サイトのアクセス総量。KGI❶=もらいわすれ堂 月1万人。domain=GA4プロパティ全体(もらいわすれ堂のプロパティ。企業のミカタは含まない)、moradou=もらいわすれ堂ページ(moradou.jp の全ページ+旧URL /hojo-hq/fukugiiro)。scope の無い記録は旧方式(moradou.jp を含まない・2026-12-28 まで)。",
   "kgi_target_monthly_users": 10000,
-  "last_checked": "2026-12-29 21:48",
+  "last_checked": "2026-12-30 16:32",
   "last_status": "ok(ga4)",
   "history": [
     {
@@ -712,6 +712,31 @@
         "bounce_rate": 48,
         "visit_duration": 138
       }
+    },
+    {
+      "date": "2026-12-30",
+      "period": "7d",
+      "range": "2026-12-23..2026-12-29",
+      "source": "ga4",
+      "def_version": 3,
+      "scope": "moradou.jp+旧URL",
+      "fetched_at": "2026-12-30 16:32",
+      "status": {
+        "domain": "ok",
+        "moradou": "ok"
+      },
+      "domain": {
+        "visitors": 26,
+        "pageviews": 50,
+        "bounce_rate": 50,
+        "visit_duration": 149
+      },
+      "moradou": {
+        "visitors": 26,
+        "pageviews": 50,
+        "bounce_rate": 50,
+        "visit_duration": 149
+      }
     }
   ],
   "all_time": {
@@ -723,14 +748,14 @@
   },
   "all_time_ga4": {
     "since_measured": "GA4計測開始日以降のみ",
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "def_version": 3,
     "scope": "moradou.jp+旧URL",
     "status": {
       "domain": "ok",
       "moradou": "ok"
     },
-    "domain_visitors": 711,
+    "domain_visitors": 713,
     "moradou_visitors": 651,
     "moradou_pageviews": 983
   },
@@ -808,9 +833,9 @@
       "quality_note": "直帰率が高い(直帰86% / 滞在29秒)。実訪問は表示より少ない可能性"
     },
     "2026-12": {
-      "period": "2026-12-01..2026-12-29",
+      "period": "2026-12-01..2026-12-30",
       "confirmed": false,
-      "as_of": "2026-12-29",
+      "as_of": "2026-12-30",
       "def_version": 3,
       "scope": "moradou.jp+旧URL",
       "status": {
@@ -818,10 +843,10 @@
         "moradou": "ok"
       },
       "domain": {
-        "visitors": 101,
-        "pageviews": 176,
-        "bounce_rate": 61,
-        "visit_duration": 98
+        "visitors": 103,
+        "pageviews": 178,
+        "bounce_rate": 62,
+        "visit_duration": 97
       },
       "moradou": {
         "visitors": 101,
