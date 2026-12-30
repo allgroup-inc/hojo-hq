@@ -456,9 +456,6 @@ class Hardening(unittest.TestCase):
         self.assertNotIn("secrets.", open(path, encoding="utf-8").read())   # 鍵を使わない
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ReviewFixes20261230(unittest.TestCase):
     """2026-12-30 独立レビューの指摘(ページ送り・判定できないときの失敗・手順の分類・取り消し)の試験。"""
@@ -520,7 +517,7 @@ class ReviewFixes20261230(unittest.TestCase):
             "配信先(このリポジトリ)を取得": "RUN_FAILED",
             "生成元(hojo-hq・Public)を取得": "RUN_FAILED",
             "組み立てスクリプトの自己テスト": "CHECK_STOPPED",
-            "配信ツリーを組み立て、このリポジトリへ書き出す": "CHECK_STOPPED",       # 書き換え漏れ・混入の検査で止まる
+            "配信ツリーを組み立て、このリポジトリへ書き出す": "CHECK_OR_RUN",        # 組み立て本体と書き換え漏れ・混入の検査が同じ手順
             "制度データが前回の公開より古くないかを確かめる": "CHECK_STOPPED",
             "変化があればコミット": "RUN_FAILED",
         }
@@ -611,3 +608,57 @@ class ReviewFixes20261230(unittest.TestCase):
         self.assertIn("scripts/weekly_report_fukugiiro.py", y)
         self.assertIn("1日4回", y)
         self.assertIn("moradou PR #1", y)
+
+
+class ReReviewFixes(unittest.TestCase):
+    """2026-12-30 再レビューの指摘。"""
+
+    def test_cancelled_does_not_hide_earlier_failure(self):
+        rs = [run(3, NOW - 1 * H, "cancelled"), run(2, NOW - 2 * H, "failure")]
+        j = mw.judge_runs(NOW, rs, 20, lambda r: "Commit data")
+        self.assertEqual(j["state"], "RUN_FAILED")
+        self.assertIn("取り消し", j["reason"])
+        rs = [run(3, NOW - 1 * H, "cancelled"), run(2, NOW - 2 * H)]
+        self.assertEqual(mw.judge_runs(NOW, rs, 20)["state"], "OK")
+
+    def test_build_tree_step_is_check_or_run(self):
+        self.assertEqual(mw.classify_step("配信ツリーを組み立て、このリポジトリへ書き出す"), "CHECK_OR_RUN")
+        self.assertEqual(mw.classify_step("制度データの検査を用意し、自己テストする"), "CHECK_STOPPED")
+        self.assertEqual(mw.classify_step("制度データが前回の公開より古くないかを確かめる"), "CHECK_STOPPED")
+
+    def test_recent_runs_only_main(self):
+        seen = []
+
+        class A:
+            def get(self, path):
+                seen.append(path)
+                return {"workflow_runs": []}
+        mw.recent_runs(A(), "o/r", "build.yml")
+        self.assertIn("branch=main", seen[0])
+
+    def test_get_retries_once_on_transient_error(self):
+        api = mw.Api("o/r")
+        api.retry_wait = 0
+        calls = []
+
+        def flaky(method, path, payload=None):
+            calls.append(path)
+            if len(calls) == 1:
+                raise mw.dn.GitHubError("GET x: HTTP 502")
+            return {"ok": 1}
+        api._api = flaky
+        self.assertEqual(api.get("x"), {"ok": 1})
+        self.assertEqual(len(calls), 2)
+        calls.clear()
+
+        def missing(method, path, payload=None):
+            calls.append(path)
+            raise mw.dn.NotFound("GET x: HTTP 404")
+        api._api = missing
+        with self.assertRaises(mw.dn.NotFound):
+            api.get("x")
+        self.assertEqual(len(calls), 1)   # 404 はやり直さない
+
+
+if __name__ == "__main__":
+    unittest.main()

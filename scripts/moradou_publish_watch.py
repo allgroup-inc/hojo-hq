@@ -206,8 +206,11 @@ STEP_KINDS = (
     ("配信先", "RUN_FAILED"),
     ("生成元", "RUN_FAILED"),
     ("組み立てスクリプトの自己テスト", "CHECK_STOPPED"),
-    ("配信ツリーを組み立て", "CHECK_STOPPED"),     # 旧URLの書き換え漏れ・別ブランドの混入はここで止まる(何もコミットしない)
-    ("制度データが前回の公開より古くないか", "CHECK_STOPPED"),  # moradou PR #1 で追加される検査
+    # 組み立て本体と、旧URLの書き換え漏れ・別ブランドの混入の検査が同じ手順(Python の異常終了もここで落ちる)
+    ("配信ツリーを組み立て", "CHECK_OR_RUN"),
+    # moradou PR #1 で追加される2つ。写し(deploy/moradou)が PR #1 の版になっても、旧版のままでも覆えるよう両方を持つ
+    ("制度データの検査を用意し", "CHECK_STOPPED"),   # 検査の書き出しと自己テスト(落ちるのは検査そのものの故障)
+    ("制度データが前回の公開より古くないか", "CHECK_STOPPED"),
     ("変化があればコミット", "RUN_FAILED"),
 )
 CHECK_WORDS = ("検証", "検査", "自己テスト", "古くないか", "check", "validate")
@@ -246,21 +249,26 @@ def judge_runs(now, runs, not_started_h, failed_step=None, all_runs=None):
         return {"state": "NOT_STARTED", "gap_h": gap,
                 "reason": f"定時の起動が約{gap:.1f}時間ありません(最終起動 {runs[0]['created_at']}・基準{not_started_h}時間)"}
     pool = runs if all_runs is None else sorted(all_runs, key=lambda r: parse_iso(r["created_at"]), reverse=True)
-    done = next((r for r in pool if r.get("status") == "completed" and r.get("conclusion") != "skipped"), None)
-    if done is None:
+    finished = [r for r in pool if r.get("status") == "completed" and r.get("conclusion") != "skipped"]
+    if not finished:
         return {"state": "OK", "reason": "実行中(完了した回はまだ無い)"}
+    # 取り消された回は飛ばして、その前の回で決める(取り消しの陰に前の失敗が隠れないように。2026-12-30 再レビュー)。
+    # 完了した回がすべて取り消しのときだけ、取り消しとして知らせる
+    done = next((r for r in finished if r.get("conclusion") != "cancelled"), finished[0])
+    n_cancel = sum(1 for r in finished[: finished.index(done)])
+    after = f"・その後の{n_cancel}回は取り消し" if n_cancel else ""
     c = done.get("conclusion")
     ev = done.get("event", "schedule")
     via = "" if ev == "schedule" else f"・起動={ev}"
     if c == "success":
-        return {"state": "OK", "reason": f"最新の完了した回は成功({done['created_at']}{via})"}
+        return {"state": "OK", "reason": f"最新の完了した回は成功({done['created_at']}{via}{after})"}
     if c == "cancelled":
         kind, step = "CANCELLED", ""
     else:
         step = failed_step(done) if failed_step else ""
         kind = classify_step(step) if c == "failure" else "RUN_FAILED"
     return {"state": kind, "run": done.get("html_url", ""),
-            "reason": f"最新の完了した回({done['created_at']}{via})が{RUN_WHAT[kind]}: 結果={c} / 手順={step or '不明'}"}
+            "reason": f"最新の完了した回({done['created_at']}{via}{after})が{RUN_WHAT[kind]}: 結果={c} / 手順={step or '不明'}"}
 
 
 # ---------- GitHub・本番の取得 ----------
@@ -268,8 +276,18 @@ def judge_runs(now, runs, not_started_h, failed_step=None, all_runs=None):
 class Api(dn.GitHub):
     """diagnosis_notify.GitHub に、他リポジトリの読み取りと Issue の開き直しを足す。"""
 
+    retry_wait = 10
+
     def get(self, path):
-        return self._api("GET", path)
+        """読み取りは一時的な失敗(5xx・通信)を1回だけやり直す。1回の失敗で監視の実行を赤にしない
+        (2026-12-30 再レビュー)。404 などはやり直さない。"""
+        try:
+            return self._api("GET", path)
+        except (dn.NotFound, dn.Conflict):
+            raise
+        except dn.GitHubError:
+            time.sleep(self.retry_wait)
+            return self._api("GET", path)
 
     def reopen(self, number):
         self._api("PATCH", f"repos/{self.repo}/issues/{number}", {"state": "open"})
@@ -345,7 +363,8 @@ def scheduled_runs(api, repo, wf, per_page=50):
 
 def recent_runs(api, repo, wf, per_page=20):
     """起動のきっかけを問わない最近の実行(失敗の後の手動・push の成功で解消するため)。"""
-    return api.get(f"repos/{repo}/actions/workflows/{wf}/runs?per_page={per_page}")["workflow_runs"]
+    # main の回だけ。作業ブランチでの手動実行の成功で、main の定時の失敗を「解消」にしない(2026-12-30 再レビュー)
+    return api.get(f"repos/{repo}/actions/workflows/{wf}/runs?branch=main&per_page={per_page}")["workflow_runs"]
 
 
 def failed_step_of(api, repo):
@@ -477,6 +496,9 @@ def run_check(api, now, prod=None, run_url=""):
             results[BUILD] = ("PAGES_FAILED" if prev[0] is None else f"{prev[0]}+PAGES_FAILED",
                               (prev[1] + " / " if prev[0] else "") + reason, True)
             lines.append(f"- 公開(Pages): ⚠️ {reason}")
+        elif last and last.get("conclusion") not in ("success", "skipped"):
+            # 組み立てを判定できなかったときは、Pages の失敗を ✅ と書かない(2026-12-30 再レビュー)
+            lines.append(f"- 公開(Pages): ⚠️ 最新の完了した回は {last.get('conclusion')}(組み立てを判定できないため、障害の判定には入れていません)")
         else:
             lines.append(f"- 公開(Pages): ✅ 最新の完了した回は {last.get('conclusion') if last else '記録なし'}")
     except dn.GitHubError as e:
