@@ -25,6 +25,10 @@ on:
       - "tests/selfcheck_baseline.json"
       - "scripts/generate_go_pages.py"
       - "scripts/deploy_moradou.py"
+      # 失敗台帳と公開の確認手順の整合を見る試験(2026-12-30 独立レビュー: CI で走っていなかった)
+      - "docs/失敗台帳.md"
+      - "docs/もらいわすれ堂_公開の確認手順.md"
+      - "tests/test_publish_check_procedure.py"
       - "scripts/moradou_cutover.py"
       - "scripts/check_ig_neta.py"
       - "scripts/generate_ig_neta.py"
@@ -79,6 +83,10 @@ on:
       - "tests/selfcheck_baseline.json"
       - "scripts/generate_go_pages.py"
       - "scripts/deploy_moradou.py"
+      # 失敗台帳と公開の確認手順の整合を見る試験(2026-12-30 独立レビュー: CI で走っていなかった)
+      - "docs/失敗台帳.md"
+      - "docs/もらいわすれ堂_公開の確認手順.md"
+      - "tests/test_publish_check_procedure.py"
       - "scripts/moradou_cutover.py"
       - "scripts/check_ig_neta.py"
       - "scripts/generate_ig_neta.py"
@@ -203,6 +211,10 @@ jobs:
         run: |
           pip install -q pyyaml
           python -m unittest tests/test_moradou_line.py
+
+      # 失敗台帳 FK-014〜016 と公開の確認手順(7つの状態・Last-Modified を根拠にしない)の整合(2026-12-30)
+      - name: 失敗台帳と公開の確認手順の整合
+        run: python -m unittest tests/test_publish_check_procedure.py
 
       - uses: actions/setup-node@v6
         with:
