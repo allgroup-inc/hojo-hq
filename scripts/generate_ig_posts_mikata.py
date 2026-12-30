@@ -146,6 +146,42 @@ def format_yen(yen):
     return f"{man}万円"
 
 
+# 対外文面に出す上限額は1億円未満だけ(generate_sns.py の AMT_MAX と同じ基準)。
+# 1億円以上の max_amount は制度全体の予算額の可能性があり、1社あたりの上限と誤読されるため
+# 原文で確認できるまで金額を書かない。2026-12-26 議事: docs/議事_20261226_IG投稿の上限額表示を1億円未満に.md
+CAP_SHOW_MAX_YEN = 100_000_000
+
+
+# 締切の時刻(公募要領・財団の公式告知で確認済み。2026-12-26)。データに時刻が無いため、ここで補う。
+# 対象: 令和8年度第5次公募の5件(受付期間 2026-12-15〜2027-02-15 12時必着)。
+DEADLINE_TIME = {
+    "a0WJ200000CDYiwMAH": "12時必着",  # ①省CO2型プラスチック高度リサイクル設備導入事業
+    "a0WJ200000CDYjRMAX": "12時必着",  # ②化石資源由来プラスチックを代替する素材の省CO2型製造設備導入事業
+    "a0WJ200000CDYkCMAX": "12時必着",  # ③太陽光パネルリサイクル設備導入事業
+    "a0WJ200000CDYkHMAX": "12時必着",  # ④リチウム蓄電池リサイクル設備導入事業
+    "a0WJ200000CDYk0MAH": "12時必着",  # ⑤金属破砕・選別設備導入事業
+}
+
+
+def _deadline_text(item):
+    """締切の表示。例: 2027年2月15日（月）12時必着。日付が読めないときは None。"""
+    from datetime import date
+    try:
+        dt = date.fromisoformat(str(item.get("deadline") or ""))
+    except ValueError:
+        return None
+    wd = "月火水木金土日"[dt.weekday()]
+    return f"{dt.year}年{dt.month}月{dt.day}日（{wd}）" + DEADLINE_TIME.get(item.get("id"), "")
+
+
+def _cap_text(item):
+    """投稿に出す上限額(1億円未満のみ)。1億円以上・表せない額は None(断定しない)。"""
+    v = item.get("max_amount")
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= CAP_SHOW_MAX_YEN:
+        return None
+    return format_yen(v)
+
+
 def clean_name(name):
     """表示用の制度名。全角スペースだけ詰め、文言は変えない。"""
     return re.sub(r"[\s　]+", " ", (name or "")).strip()
@@ -316,6 +352,11 @@ def eligible(item, today, recent_ids):
         return False, "直近5週間に投稿済み"
     if _verified_ng(item):
         return False, "照合で不一致"
+    # 正確性最優先(絶対ルール1): 原文の照合が「一致」と記録されたものだけ案にする。
+    # 未照合を通すと、金額・締切が原文と確かめられないまま投稿案に載る。
+    v = item.get("verified")
+    if not (isinstance(v, dict) and v.get("claude_verified") is True):
+        return False, "未照合(原文との一致が未記録)"
     days = days_to_deadline(item, today)
     if days is None:
         if tpl not in UNKNOWN_DEADLINE_OK:
@@ -357,7 +398,7 @@ def caption_template1(item):
     """仕様 §テンプレート1(数字と限定感)。"""
     theme, _ = theme_of(item.get("name"))
     industry = item.get("ig_example_industry") or "中小企業"
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     before, after = _example_amounts(item)
     key = item.get("id")
     if before:
@@ -368,24 +409,25 @@ def caption_template1(item):
     else:
         hook = f"「{industry}の{theme}に使える補助金があります。」"
 
-    support = f"【上限{mx}】" if mx else "（上限額は公式ページで確認。要確認）"
+    _who = f"{area_label(item.get('target_area'))}{name_in_brackets(item.get('name'))}"
+    # 上限額が出せないときは「で支援されます」と続けると不自然になるため、別の文にする
+    support_line = (f"実は、{_who}なら【上限{mx}】で支援されます。" if mx
+                    else f"実は、{_who}の補助が受けられる可能性があります（上限額は公式ページで確認。要確認）。")
     lines = [
         "【1行フック】", hook, "",
         "【本文】",
         f"{theme}は「高い」と思ってませんか？",
-        f"実は、{area_label(item.get('target_area'))}{name_in_brackets(item.get('name'))}なら{support}で支援されます。",
+        support_line,
         "（補助率・対象条件は公式ページで確認してください。要確認）",
     ]
+    _dl = _deadline_text(item)
+    if _dl:
+        lines.append(f"締切: {_dl}")
     if before:
         lines.append("（活用例は試算例です。実際の補助額は条件により異なります）")
     lines += [
         "",
-        "このカルーセルでは、",
-        "✓ 活用イメージ（試算例・業種別）",
-        "✓ 補助率・対象条件（公式情報を確認）",
-        "✓ 申請スケジュール",
-        "",
-        "を紹介します。",
+        "この1枚では、締切と対象の概要をまとめています。",
         "",
         "「うちの業種でも対象かな?」と思ったら、プロフィールのLINEから無料相談できます。",
     ]
@@ -420,7 +462,7 @@ def caption_template3(item):
     """仕様 §テンプレート3(季節キャンペーン)。事業転換でない制度に「事業転換」と書かない。"""
     theme = _t3_theme(item)
     purpose = theme_of(item.get("name"))[0]
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     if mx:
         hook = _variant(item.get("id"), T3_HOOKS).format(theme=theme, max=mx)
         cap_line = f"✓ 最大{mx}の補助（上限額。要件あり）"
@@ -438,12 +480,7 @@ def caption_template3(item):
         cap_line,
         "✓ 準備期間は約6ヶ月が目安（一般的な目安）",
         "",
-        "このカルーセルでは、",
-        f"▶ {theme}のイメージ例（試算例・業種別）",
-        "▶ 準備スケジュール（逆算チェックリスト）",
-        "▶ 補助率・対象条件の確認ポイント（要確認）",
-        "",
-        "を紹介します。",
+        "この1枚では、制度の概要と締切をまとめています。",
         "",
         "「うちは対象になる？」と迷ったら、プロフィールのLINEで無料相談できます。",
         "",
@@ -468,7 +505,7 @@ def build_caption(item, hashtags):
 
 def image_placeholders(item):
     tpl = item["ig_template"]
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     deadline = item.get("deadline")
     if tpl == "template1":
         before, after = _example_amounts(item)
@@ -517,7 +554,7 @@ def image_placeholders(item):
 
 def verification_notes(item, days):
     notes = []
-    mx = format_yen(item.get("max_amount"))
+    mx = _cap_text(item)
     if item["ig_template"] == "template2":
         notes.append("締切・金額・費用が要確認。公式ページで締切を確かめるまで本番投稿不可(締切3層ルール判定不能)")
     else:

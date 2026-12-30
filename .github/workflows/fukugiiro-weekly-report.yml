@@ -44,7 +44,12 @@ jobs:
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
+      # 起動した時点の commit ではなく、いまの main から作る。同時実行禁止で後ろに並んだ回は、
+      # 前の回が push した週次レポートを含まない古い commit から作ってしまい、取り込みで同じファイルが
+      # ぶつかって push に3回失敗していた(2026-12-29: PR を2件続けてマージしたときに発生)
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       - uses: actions/setup-python@v7
         with:
@@ -147,7 +152,14 @@ jobs:
           # 実行中に他のpushが入っても落ちないようrebaseしてからpush(最大3回)
           pushed=0
           for i in 1 2 3; do
-            if git pull --rebase origin main && git push; then pushed=1; break; fi
+            if git pull --rebase origin main; then
+              if git push; then pushed=1; break; fi
+            else
+              # ぶつかったら取り込みの途中の状態を残さない。残すと次の回が「未解決のぶつかり」で
+              # 必ず落ち、やり直しの意味がなくなる(2026-12-29)。どのファイルかはログに残す
+              echo "::warning::main の取り込みでぶつかりました: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+              git rebase --abort || true
+            fi
             echo "push retry $i"; sleep 5
           done
           # 3回とも失敗したら、成功に見せない(main に届いていない)

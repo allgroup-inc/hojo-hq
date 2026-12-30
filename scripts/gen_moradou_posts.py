@@ -86,7 +86,7 @@ def make_post(headline, sub, out_name):
     # 運営元クレジット
     mark = Image.open(os.path.join(ASSETS, "fukugiiro-corp-mark-512.png")).convert("RGBA").resize((40, 40), Image.LANCZOS)
     img.paste(mark, (70, 1016), mark)
-    d.text((118, 1024), "運営: 株式会社フクギイロ", font=font(24, False), fill=MUTED)
+    d.text((118, 1024), "運営: もらいわすれ堂 運営チーム", font=font(24, False), fill=MUTED)
 
     path = os.path.join(OUT, out_name)
     img.save(path, "PNG")

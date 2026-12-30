@@ -138,6 +138,48 @@ class Record(unittest.TestCase):
         self.assertNotIn("999", out)
 
 
+class TrafficDefinition(unittest.TestCase):
+    """2026-12-21 集計の正確さ(PR-B): 週次の北極星❶に、定義・確定値・取得失敗を正しく出す(合成データ)。"""
+
+    def render(self, st):
+        import weekly_report_fukugiiro as wr
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "site_traffic.json"), "w", encoding="utf-8") as f:
+                json.dump(st, f, ensure_ascii=False)
+            with mock.patch.object(wr, "KPI_DIR", d):
+                return wr.north_star_section({"households": 0})
+
+    def base(self):
+        return {"definitions": {"1": {}, "2": {}}, "last_status": "ok(ga4)",
+                "history": [{"date": "2027-01-03", "range": "2026-12-27..2027-01-02", "def_version": 2,
+                             "status": {"domain": "ok", "moradou": "ok"}, "moradou": {"visitors": 12}}],
+                "monthly": {"2027-01": {"confirmed": False, "as_of": "2027-01-03", "moradou": {"visitors": 5}}},
+                "monthly_final": {"2026-12": {"moradou": {"visitors": 321}}}}
+
+    def test_shows_completed_week_final_month_and_scope(self):
+        out = self.render(self.base())
+        self.assertIn("2026-12-27..2027-01-02", out)
+        self.assertIn("2026-12 の確定値: 月321人", out)
+        self.assertIn("旧URLのページだけの数字(moradou.jp のページは含まない)", out)
+
+    def test_failed_and_ended_are_not_zero(self):
+        st = self.base()
+        st["history"][-1].update({"status": {"domain": "ok", "moradou": "failed"}, "moradou": None})
+        st["last_status"] = "partial(ga4): 7日間のmoradou が取れなかった"
+        st.pop("monthly")
+        out = self.render(st)
+        self.assertIn("今回は取得できなかった(0人ではない)", out)
+        self.assertIn("一部が取れなかった", out)
+        st["history"][-1]["status"]["moradou"] = "ended"
+        self.assertIn("計測終了", self.render(st))
+
+    def test_old_record_without_definitions_keeps_old_text(self):
+        old = {"history": [{"date": "2026-12-18", "moradou": {"visitors": 14}}]}
+        out = self.render(old)
+        self.assertIn("週14人(2026-12-18時点・7日間)", out)
+        self.assertNotIn("旧URLのページだけ", out)
+
+
 class NotifyHaruka(unittest.TestCase):
     ENV = {"FUKUGIIRO_LINE_CHANNEL_ACCESS_TOKEN": FAKE_TOKEN, "HARUKA_LINE_USER_ID": FAKE_USER}
 
@@ -230,5 +272,135 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("/message/", src)
 
 
+
+class MeasurementEnded(unittest.TestCase):
+    """2026-12-21 プライバシー保護(PR-A): 計測を終えた項目を週次報告で 0 と書かない(合成データ)。"""
+
+    def setUp(self):
+        import fetch_plausible_funnel as fpf
+        import weekly_report_fukugiiro as wr
+        self.fpf, self.wr = fpf, wr
+        counts = {"line_add_click": 4, "shindan_cta_click": 7, "shindan_redirect": 2, "shindan_complete": 1}
+        fn = fpf.build_funnel(counts)
+        fn.update({"updated_at": datetime.now(JST).date().isoformat(), "period": "7d", "source": "ga4-data-api"})
+        fn["measurement"] = fpf.measurement_status(counts)
+        self.fn = fn
+
+    def test_ended_items_are_not_reported_as_zero(self):
+        out = self.wr.render_funnel_section(self.fn)
+        self.assertIn("| 診断の開始 | 計測終了 | — |", out)
+        self.assertIn("| 診断完了 | 計測終了 | 1 |", out)      # 反映前の残りは別の欄に出す
+        self.assertNotRegex(out, r"\| 診断の?開始 \| 0 ")
+        self.assertNotIn("0件率", out)                       # 診断の率はもう出さない
+        self.assertIn("| トップの LINE 登録ボタン | 4 |", out)
+        self.assertIn("| トップの診断ボタン | 7 |", out)
+        self.assertIn("| Instagram プロフィール→診断 | 2 |", out)
+
+    def test_bottleneck_does_not_use_ended_funnel(self):
+        db = {"items": [{"status": "検証済み"}] * 200}
+        with mock.patch.object(self.wr.os.path, "exists", return_value=True):
+            text, _act = self.wr.pick_bottleneck(db, {"reports": [1]}, 200, self.fn)
+        self.assertIn("計測していない", text)
+        self.assertNotIn("最大離脱", text)
+
+    def test_old_funnel_without_measurement_keeps_old_section(self):
+        old = dict(self.fn)
+        old.pop("measurement")
+        self.assertIn("## 2. ファネル", self.wr.render_funnel_section(old))
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class WeeklyReportPush(unittest.TestCase):
+    """週次レポートの push が、並んで待っていた回でも失敗しないこと(2026-12-29: PR 2件を続けてマージし、
+    後の回が古い commit から作って取り込みでぶつかり、push に3回失敗した)。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import yaml
+        with open(os.path.join(ROOT, ".github", "workflows", "fukugiiro-weekly-report.yml"), encoding="utf-8") as f:
+            cls.wf = yaml.safe_load(f)
+        cls.steps = cls.wf["jobs"]["report"]["steps"]
+        cls.commit = next(s for s in cls.steps if "git commit" in (s.get("run") or ""))["run"]
+
+    def test_report_builds_from_latest_main(self):
+        checkout = next(s for s in self.steps if str(s.get("uses", "")).startswith("actions/checkout"))
+        self.assertEqual((checkout.get("with") or {}).get("ref"), "main")
+
+    def test_runs_are_serialized(self):
+        conc = self.wf.get("concurrency") or {}
+        self.assertEqual(conc.get("group"), "fukugiiro-weekly-report")
+        self.assertFalse(conc.get("cancel-in-progress"))
+
+    def _loop(self):
+        """commit の手順から push のやり直しの部分だけを取り出す(git config・add・commit は試験側で行う)。"""
+        start = self.commit.index("pushed=0")
+        return self.commit[start:]
+
+    def _git(self, cwd, *args):
+        import subprocess
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+
+    def _repos(self, tmp):
+        """main を持つ裸のリポジトリと、そこから古い commit で作業を始めた複製を作る。"""
+        origin = os.path.join(tmp, "origin.git")
+        seed = os.path.join(tmp, "seed")
+        work = os.path.join(tmp, "work")
+        self._git(tmp, "init", "-q", "--bare", "-b", "main", origin)
+        self._git(tmp, "clone", "-q", origin, seed)
+        for d in (seed,):
+            self._git(d, "config", "user.email", "t@example.com")
+            self._git(d, "config", "user.name", "t")
+        with open(os.path.join(seed, "latest.md"), "w", encoding="utf-8") as f:
+            f.write("先週\n")
+        self._git(seed, "add", ".")
+        self._git(seed, "commit", "-q", "-m", "base")
+        self._git(seed, "push", "-q", "origin", "HEAD:main")
+        self._git(tmp, "clone", "-q", origin, work)
+        self._git(work, "config", "user.email", "t@example.com")
+        self._git(work, "config", "user.name", "t")
+        return origin, seed, work
+
+    def _run_loop(self, work):
+        import subprocess
+        script = self._loop().replace("sleep 5", "true")
+        return subprocess.run(["bash", "-c", script], cwd=work, capture_output=True, text=True)
+
+    def test_conflict_does_not_leave_rebase_in_progress(self):
+        """ぶつかっても取り込みの途中で止まらず、3回とも同じ理由で失敗を報告する(成功に見せない)。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            origin, seed, work = self._repos(tmp)
+            # 先の回が今週のレポートを push する
+            with open(os.path.join(seed, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(先の回)\n")
+            self._git(seed, "commit", "-qam", "first run")
+            self._git(seed, "push", "-q", "origin", "HEAD:main")
+            # 後の回は古い commit から同じファイルを作っている
+            with open(os.path.join(work, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(後の回)\n")
+            self._git(work, "commit", "-qam", "second run")
+            r = self._run_loop(work)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("ぶつかりました", r.stdout)
+            self.assertIn("latest.md", r.stdout)
+            self.assertNotIn("unmerged files", r.stderr)   # 前の回の途中の状態で落ちていない
+            self.assertFalse(os.path.isdir(os.path.join(work, ".git", "rebase-merge")))
+
+    def test_building_from_latest_main_pushes(self):
+        """いまの main(先の回の push を含む)から作れば、ぶつからずに push できる。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            origin, seed, work = self._repos(tmp)
+            with open(os.path.join(seed, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(先の回)\n")
+            self._git(seed, "commit", "-qam", "first run")
+            self._git(seed, "push", "-q", "origin", "HEAD:main")
+            self._git(work, "pull", "-q", "origin", "main")   # checkout の ref: main に当たる
+            with open(os.path.join(work, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(後の回)\n")
+            self._git(work, "commit", "-qam", "second run")
+            r = self._run_loop(work)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            log = self._git(seed, "ls-remote", origin, "refs/heads/main").stdout.split()[0]
+            self.assertEqual(log, self._git(work, "rev-parse", "HEAD").stdout.strip())
