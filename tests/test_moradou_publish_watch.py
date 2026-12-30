@@ -2,6 +2,8 @@
 GitHub は tests/test_diagnosis_notify.py のメモリ上の偽物(FakeGH)を流用し、本番の取得は合成データを渡す。
 ネットワーク・実際の通知・本番のIssueには触れない(urllib を呼んだら失敗にする)。"""
 import os
+import re
+import subprocess
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -45,11 +47,18 @@ class FakeApi(FakeGH):
         if key in self.broken:
             raise dn.GitHubError(f"GET {key}: HTTP 502")
 
+    @staticmethod
+    def _page(path, items):
+        """本物の API と同じく per_page / page を守る(指定が無ければ GitHub の既定の30件)。"""
+        q = dict(re.findall(r"[?&](per_page|page)=(\d+)", path))
+        per, page = int(q.get("per_page", 30)), int(q.get("page", 1))
+        return items[(page - 1) * per: page * per]
+
     def get(self, path):
         self.reads += 1
         if "/commits?" in path:
             self._b("commits")
-            return [{"sha": s, "commit": {"committer": {"date": at}}} for s, at, _ in self.hojo_versions]
+            return self._page(path, [{"sha": s, "commit": {"committer": {"date": at}}} for s, at, _ in self.hojo_versions])
         if "/git/trees/" in path:
             sha = path.split("/git/trees/")[1].split(":")[0]
             blob = next(b for s, _, b in self.hojo_versions if s == sha)
@@ -65,7 +74,10 @@ class FakeApi(FakeGH):
         if "/actions/workflows/" in path:
             self._b("runs")
             wf = path.split("/actions/workflows/")[1].split("/")[0]
-            return {"workflow_runs": self.runs[wf]}
+            rs = self.runs.get(wf, [])
+            if "event=schedule" in path:
+                rs = [r for r in rs if r.get("event", "schedule") == "schedule"]
+            return {"workflow_runs": self._page(path, rs)}
         if "/jobs" in path:
             rid = int(path.split("/actions/runs/")[1].split("/")[0])
             return {"jobs": [{"steps": [{"name": n, "conclusion": c} for n, c in self.jobs_of.get(rid, [])]}]}
@@ -80,8 +92,8 @@ class FakeApi(FakeGH):
         iss["state"], iss["closed_at"] = "open", None
 
 
-def run(rid, created, conclusion="success", status="completed"):
-    return {"id": rid, "created_at": dn.iso(created), "updated_at": dn.iso(created + 5 * M),
+def run(rid, created, conclusion="success", status="completed", event="schedule"):
+    return {"id": rid, "created_at": dn.iso(created), "updated_at": dn.iso(created + 5 * M), "event": event,
             "status": status, "conclusion": conclusion, "html_url": f"https://example.invalid/run/{rid}"}
 
 
@@ -173,7 +185,8 @@ class JudgeRuns(unittest.TestCase):
         self.assertEqual(mw.judge_runs(NOW, rs, 20, lambda r: "検証(ゴールデンセット+DB)")["state"], "CHECK_STOPPED")
         self.assertEqual(mw.judge_runs(NOW, rs, 20, lambda r: "制度データが前回の公開より古くないかを確かめる")["state"], "CHECK_STOPPED")
         self.assertEqual(mw.judge_runs(NOW, rs, 20, lambda r: "Commit data")["state"], "RUN_FAILED")
-        self.assertEqual(mw.judge_runs(NOW, [run(1, NOW - H, "cancelled")], 20)["state"], "RUN_FAILED")
+        self.assertEqual(mw.judge_runs(NOW, [run(1, NOW - H, "cancelled")], 20)["state"], "CANCELLED")
+        self.assertEqual(mw.judge_runs(NOW, [run(1, NOW - H, "timed_out")], 20)["state"], "RUN_FAILED")
 
     def test_uses_latest_completed(self):
         rs = [run(2, NOW - 10 * M, None, "in_progress"), run(1, NOW - 2 * H, "failure")]
@@ -445,3 +458,156 @@ class Hardening(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewFixes20261230(unittest.TestCase):
+    """2026-12-30 独立レビューの指摘(ページ送り・判定できないときの失敗・手順の分類・取り消し)の試験。"""
+
+    def test_get_paged_reads_all_pages(self):
+        api = FakeApi()
+        api.runs[mw.WATCH_WF] = [run(i, NOW - i * H) for i in range(168)]
+        rs = mw.get_paged(api, f"repos/x/actions/workflows/{mw.WATCH_WF}/runs?event=schedule", "workflow_runs")
+        self.assertEqual(len(rs), 168)
+
+    def test_get_paged_over_cap_is_truncated_not_partial(self):
+        api = FakeApi()
+        api.runs[mw.WATCH_WF] = [run(i, NOW - i * M) for i in range(25)]
+        with self.assertRaises(mw.Truncated):
+            mw.get_paged(api, f"repos/x/actions/workflows/{mw.WATCH_WF}/runs", "workflow_runs", per_page=10, max_pages=2)
+        self.assertEqual(len(mw.get_paged(api, f"repos/x/actions/workflows/{mw.WATCH_WF}/runs", "workflow_runs",
+                                          per_page=10, max_pages=3)), 25)
+
+    def test_weekly_counts_168_hourly_runs(self):
+        """毎時の監視(7日で168回)を 100回(60%) と数えない(1ページ目だけを読んでいた不具合)。"""
+        api = FakeApi()
+        healthy(api)
+        api.runs[mw.WATCH_WF] = [run(1000 + i, NOW - (i * 60 + 13) * M) for i in range(168)]
+        api.raw_file = lambda repo, path, ref: ('cron: "47 * * * *"' if path.endswith(mw.WATCH_WF)
+                                                 else 'cron: "0 21,9 * * *"').encode()
+        st = mw.weekly_stats(api, NOW)
+        self.assertEqual(st["watch"]["actual"], 168)
+        self.assertEqual(st["watch"]["planned"], 168)
+        self.assertLess(st["watch"]["max_gap_h"], 1.5)
+        md = mw.weekly_markdown(st)
+        self.assertIn("168回(100%)", md)
+        self.assertNotIn("100回(60%)", md)
+
+    def test_weekly_over_cap_says_unavailable(self):
+        api = FakeApi()
+        healthy(api)
+        api.runs[mw.WATCH_WF] = [run(1000 + i, NOW - i * M) for i in range(mw.PER_PAGE * mw.MAX_PAGES + 1)]
+        st = mw.weekly_stats(api, NOW)
+        self.assertEqual(st["watch"], {"error": "上限"})
+        md = mw.weekly_markdown(st)
+        self.assertIn("取得できず(上限", md)
+
+    def test_weekly_cancelled_is_not_failure(self):
+        api = FakeApi()
+        healthy(api)
+        api.runs[mw.FETCH_WF] = [run(1, NOW - 2 * H), run(2, NOW - 14 * H, "cancelled"), run(3, NOW - 26 * H, "failure")]
+        st = mw.weekly_stats(api, NOW)
+        self.assertEqual((st["fetch"]["failure"], st["fetch"]["cancelled"]), (1, 1))
+        self.assertIn("1回(ほか取り消し1回)", mw.weekly_markdown(st))
+
+    def test_classify_real_step_names(self):
+        """実際の手順名(fukugiiro-fetch.yml / moradou build.yml)で分類する。"""
+        cases = {
+            "個人向け制度の収集(承認済みソースのみ・書込前に検証)": "CHECK_OR_RUN",   # 語「検証」だけで検査扱いにしない
+            "検証(ゴールデンセット+DB)": "CHECK_STOPPED",
+            "一次ソース突合レポート(ケンショウ支援)": "RUN_FAILED",
+            "市町村別ページ+申請準備シート再生成(programmatic SEO)": "CHECK_OR_RUN",  # check_lp を含む
+            "Commit data": "RUN_FAILED",
+            "配信先(このリポジトリ)を取得": "RUN_FAILED",
+            "生成元(hojo-hq・Public)を取得": "RUN_FAILED",
+            "組み立てスクリプトの自己テスト": "CHECK_STOPPED",
+            "配信ツリーを組み立て、このリポジトリへ書き出す": "CHECK_STOPPED",       # 書き換え漏れ・混入の検査で止まる
+            "制度データが前回の公開より古くないかを確かめる": "CHECK_STOPPED",
+            "変化があればコミット": "RUN_FAILED",
+        }
+        for name, kind in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(mw.classify_step(name), kind)
+
+    def test_step_table_matches_workflow_files(self):
+        """分類表が、実際のワークフローの手順名をすべて覆っている(手順名を変えたら表も直す)。"""
+        root = os.path.join(os.path.dirname(__file__), "..")
+        for wf in (".github/workflows/fukugiiro-fetch.yml", "deploy/moradou/.github/workflows/build.yml"):
+            names = re.findall(r"^\s+- name:\s*(.+?)\s*$", open(os.path.join(root, wf), encoding="utf-8").read(), re.M)
+            self.assertTrue(names, wf)
+            for n in names:
+                with self.subTest(wf=wf, step=n):
+                    self.assertTrue(any(n.startswith(p) for p, _ in mw.STEP_KINDS), n)
+
+    def test_later_manual_success_clears_failure(self):
+        rs = [run(1, NOW - 2 * H, "failure")]
+        allr = [run(5, NOW - 1 * H, "success", event="workflow_dispatch"), run(1, NOW - 2 * H, "failure")]
+        self.assertNotEqual(mw.judge_runs(NOW, rs, 20, lambda r: "Commit data")["state"], "OK")
+        j = mw.judge_runs(NOW, rs, 20, lambda r: "Commit data", all_runs=allr)
+        self.assertEqual(j["state"], "OK")
+        self.assertIn("workflow_dispatch", j["reason"])
+        # 手動の成功があっても、定時の起動が止まっていれば未起動のまま
+        old = [run(1, NOW - 30 * H, "failure")]
+        self.assertEqual(mw.judge_runs(NOW, old, 20, all_runs=allr)["state"], "NOT_STARTED")
+
+    def test_skipped_is_passed_over(self):
+        rs = [run(2, NOW - 1 * H, "skipped"), run(1, NOW - 2 * H, "failure")]
+        self.assertEqual(mw.judge_runs(NOW, rs, 20, lambda r: "Commit data")["state"], "RUN_FAILED")
+        rs = [run(2, NOW - 1 * H, "skipped"), run(1, NOW - 2 * H)]
+        self.assertEqual(mw.judge_runs(NOW, rs, 20)["state"], "OK")
+
+    @mock.patch.object(mw, "blob_sha", lambda b: b.decode())
+    def test_check_uses_any_event_success(self):
+        api = FakeApi()
+        healthy(api)
+        api.runs[mw.FETCH_WF] = [run(9, NOW - 1 * H, "success", event="push"), run(1, NOW - 2 * H, "failure")]
+        r, _ = mw.run_check(api, NOW, prod=(b"blobNEW", ""))
+        self.assertIsNone(r[mw.FETCH][0])
+
+    def _main(self, api, prod, notify=False):
+        with mock.patch.object(mw, "NOTIFY", notify), mock.patch.object(dn, "write_summary", lambda t: None), \
+                mock.patch("sys.stdout", new=__import__("io").StringIO()):
+            return mw.main(["check", "--run-url", "r"], api=api, now=NOW, prod=prod)
+
+    @mock.patch.object(mw, "blob_sha", lambda b: b.decode())
+    def test_exit_zero_when_all_judged(self):
+        api = FakeApi()
+        healthy(api)
+        self.assertEqual(self._main(api, (b"blobNEW", "")), 0)
+        healthy(api, behind_hours=30)   # 問題を検知しても、判定できていれば監視ジョブは成功(問題は要約・Issue で知らせる)
+        self.assertEqual(self._main(api, (b"blobOLD", "")), 0)
+
+    @mock.patch.object(mw, "blob_sha", lambda b: b.decode())
+    def test_exit_nonzero_when_api_all_401(self):
+        api = FakeApi()
+
+        def deny(*a, **k):
+            raise dn.GitHubError("GET x: HTTP 401")
+        api.get = deny
+        api.raw_file = deny
+        self.assertNotEqual(self._main(api, (b"blobNEW", "")), 0)
+
+    @mock.patch.object(mw, "blob_sha", lambda b: b.decode())
+    def test_exit_nonzero_when_prod_unreachable_or_pages_unreadable(self):
+        api = FakeApi()
+        healthy(api)
+        self.assertNotEqual(self._main(api, (None, "HTTP 503")), 0)
+        api.broken = {"pages"}
+        self.assertNotEqual(self._main(api, (b"blobNEW", "")), 0)
+
+    @mock.patch.object(mw, "blob_sha", lambda b: b.decode())
+    def test_exit_nonzero_when_issue_update_fails_with_notify_on(self):
+        api = FakeApi()
+        healthy(api, behind_hours=30)
+
+        def fail(*a, **k):
+            raise dn.GitHubError("POST issues: HTTP 403")
+        api.issues = fail
+        self.assertNotEqual(self._main(api, (b"blobOLD", ""), notify=True), 0)
+        self.assertEqual(self._main(api, (b"blobOLD", ""), notify=False), 0)   # 通知オフでは Issue に触れない
+
+    def test_workflow_comment_and_selftest_paths(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        y = open(os.path.join(root, ".github/workflows/moradou-publish-watch.yml"), encoding="utf-8").read()
+        self.assertIn("scripts/weekly_report_fukugiiro.py", y)
+        self.assertIn("1日4回", y)
+        self.assertIn("moradou PR #1", y)

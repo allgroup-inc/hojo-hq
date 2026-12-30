@@ -29,6 +29,8 @@
 Issue を出すときは diagnosis_notify.py の起票・割り当て・クローズを使い、ラベルごとに開いているIssueは1件まで。
 閉じてから COOLDOWN_H 時間以内に同じ問題が起きたら、新しく起票せず閉じたIssueを開き直す(大量起票を防ぐ)。
 LINE・メールなどへ直接は送らない。
+終了コード(check): 判定できなかった項目がある・Issue を更新できなかったときは 1(監視が黙って緑にならないように)。
+  遅れ・失敗を検知しただけなら 0(問題は要約と Issue で知らせる)。
 """
 import argparse
 import base64
@@ -64,6 +66,8 @@ FETCH_NOT_STARTED_H = 20  # 収集(cron 1日2回=12時間おき)が20時間起�
 BUILD_NOT_STARTED_H = 12  # 組み立てが12時間起動しなければ未起動
 COOLDOWN_H = 6       # 閉じてから6時間以内の再発は開き直す
 HISTORY_PAGE = 100   # main の seido.json の履歴を見る件数(API の1回の上限。2026-11〜12 の更新頻度で約7週間分)
+PER_PAGE = 100       # 週次の集計で一覧を読むときの1ページの件数(API の上限)
+MAX_PAGES = 10       # 週次の集計で読むページ数の上限(100件×10=1,000件。GitHub の実行一覧の検索も1,000件が上限)
 
 NOTIFY = os.environ.get("MORADOU_WATCH_NOTIFY", "off") == "on"
 
@@ -186,17 +190,53 @@ def judge_freshness(now, updated_at):
     return {"state": state, "age_h": age, "reason": f"最終更新 {updated_at}(JST・約{age:.1f}時間前)"}
 
 
+# 失敗した手順の分類。実際の手順名(fukugiiro-fetch.yml / allgroup-inc/moradou の build.yml)の先頭で決める。
+# 名前に「検証」等の語が入っていても中身が収集・書き出しの手順はあるため、語だけでは決めない(2026-12-30 独立レビュー)。
+#   CHECK_STOPPED: 誤った内容を出さないための検査で止まった(前回の正しい内容が残る)
+#   RUN_FAILED:    取得・生成・コミット等の実行が失敗した
+#   CHECK_OR_RUN:  1つの手順に実行と検査が両方入っており、名前からは分けられない(ログで確かめる)
+STEP_KINDS = (
+    # fukugiiro-fetch.yml
+    ("個人向け制度の収集", "CHECK_OR_RUN"),       # 収集と書き込み前の検証が同じ手順(fetch_fukugiiro.py)
+    ("検証(ゴールデンセット", "CHECK_STOPPED"),   # validate_fukugiiro.py --self-test
+    ("一次ソース突合レポート", "RUN_FAILED"),      # kensho_fukugiiro.py(報告の生成。不一致では止めない)
+    ("市町村別ページ", "CHECK_OR_RUN"),           # ページの再生成と check_lp_fukugiiro.py が同じ手順
+    ("Commit data", "RUN_FAILED"),
+    # allgroup-inc/moradou build.yml
+    ("配信先", "RUN_FAILED"),
+    ("生成元", "RUN_FAILED"),
+    ("組み立てスクリプトの自己テスト", "CHECK_STOPPED"),
+    ("配信ツリーを組み立て", "CHECK_STOPPED"),     # 旧URLの書き換え漏れ・別ブランドの混入はここで止まる(何もコミットしない)
+    ("制度データが前回の公開より古くないか", "CHECK_STOPPED"),  # moradou PR #1 で追加される検査
+    ("変化があればコミット", "RUN_FAILED"),
+)
 CHECK_WORDS = ("検証", "検査", "自己テスト", "古くないか", "check", "validate")
 
 
 def classify_step(step_name):
-    """失敗した手順の名前から、検査による意図的な停止か、実行の失敗かを分ける。"""
-    n = (step_name or "").lower()
-    return "CHECK_STOPPED" if any(w.lower() in n for w in CHECK_WORDS) else "RUN_FAILED"
+    """失敗した手順の名前から、検査による意図的な停止か、実行の失敗かを分ける。
+    既知の手順は STEP_KINDS で決め、知らない手順だけ語で推し量る(推し量ったときは CHECK_OR_RUN にする)。"""
+    n = (step_name or "").strip()
+    for prefix, kind in STEP_KINDS:
+        if n.startswith(prefix):
+            return kind
+    return "CHECK_OR_RUN" if any(w.lower() in n.lower() for w in CHECK_WORDS) else "RUN_FAILED"
 
 
-def judge_runs(now, runs, not_started_h, failed_step=None):
-    """ワークフローの実行一覧(新しい順・schedule のみ)から、未起動・失敗・検査での停止を判定する。
+RUN_WHAT = {
+    "CHECK_STOPPED": "検査で止まりました(誤った内容を出さないための意図的な停止。前回の内容が公開されたまま)",
+    "CHECK_OR_RUN": "失敗しました(実行と検査が同じ手順のため、検査での停止か実行の失敗かはログで確かめてください)",
+    "RUN_FAILED": "実行に失敗しました",
+    "CANCELLED": "取り消されました(手動の取り消し等。失敗とは分けて扱います)",
+}
+
+
+def judge_runs(now, runs, not_started_h, failed_step=None, all_runs=None):
+    """ワークフローの実行一覧から、未起動・失敗・検査での停止・取り消しを判定する。
+    runs: 定時(schedule)の実行(新しい順)。未起動はこれだけで判定する(定時の起動が止まっていないか)。
+    all_runs: 起動のきっかけを問わない実行(新しい順)。渡すと、失敗かどうかは全体で最新の完了した回で決める
+              (失敗の後に手動・push の回が成功していれば、その成功で解消とする)。
+    skipped(実行されなかった回)は飛ばして、その前の回で判定する。
     failed_step: 最新の完了した実行が失敗していたとき、その手順名を返す関数(run -> str)。"""
     if not runs:
         return {"state": "NOT_STARTED", "reason": "定時の起動が1回も見つかりません"}
@@ -205,17 +245,22 @@ def judge_runs(now, runs, not_started_h, failed_step=None):
     if gap > not_started_h:
         return {"state": "NOT_STARTED", "gap_h": gap,
                 "reason": f"定時の起動が約{gap:.1f}時間ありません(最終起動 {runs[0]['created_at']}・基準{not_started_h}時間)"}
-    done = next((r for r in runs if r.get("status") == "completed"), None)
+    pool = runs if all_runs is None else sorted(all_runs, key=lambda r: parse_iso(r["created_at"]), reverse=True)
+    done = next((r for r in pool if r.get("status") == "completed" and r.get("conclusion") != "skipped"), None)
     if done is None:
         return {"state": "OK", "reason": "実行中(完了した回はまだ無い)"}
     c = done.get("conclusion")
+    ev = done.get("event", "schedule")
+    via = "" if ev == "schedule" else f"・起動={ev}"
     if c == "success":
-        return {"state": "OK", "reason": f"最新の完了した回は成功({done['created_at']})"}
-    step = failed_step(done) if failed_step else ""
-    kind = classify_step(step) if c == "failure" else "RUN_FAILED"
-    what = "検査で止まりました(誤った内容を出さないための意図的な停止の可能性)" if kind == "CHECK_STOPPED" else "実行に失敗しました"
+        return {"state": "OK", "reason": f"最新の完了した回は成功({done['created_at']}{via})"}
+    if c == "cancelled":
+        kind, step = "CANCELLED", ""
+    else:
+        step = failed_step(done) if failed_step else ""
+        kind = classify_step(step) if c == "failure" else "RUN_FAILED"
     return {"state": kind, "run": done.get("html_url", ""),
-            "reason": f"最新の完了した回({done['created_at']})が{what}: 結果={c} / 手順={step or '不明'}"}
+            "reason": f"最新の完了した回({done['created_at']}{via})が{RUN_WHAT[kind]}: 結果={c} / 手順={step or '不明'}"}
 
 
 # ---------- GitHub・本番の取得 ----------
@@ -256,16 +301,18 @@ def fetch_prod(url=PROD_URL, attempts=3, waits=(5, 20), meta=None):
     return None, err
 
 
-def load_versions(api, repo, path, ref="main", since=None, limit=HISTORY_PAGE, stop_blob=None, until=None):
-    """ファイルの版(新しい順)。各版の blob sha は trees API で求める。stop_blob が見つかったらそこで止める。"""
-    q = f"repos/{repo}/commits?path={path}&sha={ref}&per_page={limit}"
+def load_versions(api, repo, path, ref="main", since=None, limit=HISTORY_PAGE, stop_blob=None, until=None, paged=False):
+    """ファイルの版(新しい順)。各版の blob sha は trees API で求める。stop_blob が見つかったらそこで止める。
+    paged=True なら limit 件ずつページ送りで全部読む(週次の集計。上限を超えたら Truncated)。"""
+    q = f"repos/{repo}/commits?path={path}&sha={ref}"
     if since:
         q += f"&since={dn.iso(since)}"
     if until:
         q += f"&until={dn.iso(until)}"
     out = []
     d, name = (path.rsplit("/", 1) + [""])[:2] if "/" in path else ("", path)
-    for c in api.get(q):
+    commits = get_paged(api, q, per_page=limit) if paged else api.get(f"{q}&per_page={limit}")
+    for c in commits:
         tree = api.get(f"repos/{repo}/git/trees/{c['sha']}:{d}" if d else f"repos/{repo}/git/trees/{c['sha']}")
         blob = next((t["sha"] for t in tree.get("tree", []) if t.get("path") == name), None)
         out.append({"sha": c["sha"], "at": parse_iso(c["commit"]["committer"]["date"]), "blob": blob})
@@ -274,8 +321,31 @@ def load_versions(api, repo, path, ref="main", since=None, limit=HISTORY_PAGE, s
     return out
 
 
+class Truncated(dn.GitHubError):
+    """一覧が読み取りの上限(MAX_PAGES ページ)を超えた。数字を小さく見せないよう「取得できず(上限)」として扱う。"""
+
+
+def get_paged(api, path, key=None, per_page=PER_PAGE, max_pages=MAX_PAGES):
+    """一覧の API をページ送りで全部読む。key: 一覧が入っている項目名(workflow_runs 等。None なら応答そのものが一覧)。
+    max_pages を読んでもまだ続くときは Truncated(途中までの件数で数えない)。"""
+    sep = "&" if "?" in path else "?"
+    out = []
+    for page in range(1, max_pages + 1):
+        r = api.get(f"{path}{sep}per_page={per_page}&page={page}")
+        items = r if key is None else r[key]
+        out.extend(items)
+        if len(items) < per_page:
+            return out
+    raise Truncated(f"GET {path.split('?')[0]}: {per_page * max_pages}件の上限を超えました")
+
+
 def scheduled_runs(api, repo, wf, per_page=50):
     return api.get(f"repos/{repo}/actions/workflows/{wf}/runs?event=schedule&per_page={per_page}")["workflow_runs"]
+
+
+def recent_runs(api, repo, wf, per_page=20):
+    """起動のきっかけを問わない最近の実行(失敗の後の手動・push の成功で解消するため)。"""
+    return api.get(f"repos/{repo}/actions/workflows/{wf}/runs?per_page={per_page}")["workflow_runs"]
 
 
 def failed_step_of(api, repo):
@@ -331,7 +401,20 @@ def apply(gh, results, run_url, now, notify=None):
                 done.append((label, "resolve", None))
         except dn.GitHubError as e:
             print(f"::warning::{label} のIssueを更新できませんでした({e})")
+            done.append((label, "error", str(e)))
     return done
+
+
+PAGES = "_pages"   # Pages の判定。ラベルは持たない(組み立てのラベルに含める)。判定できなかったことの記録だけに使う
+
+
+def undetermined(results):
+    """判定できなかった項目(ジョブを失敗にして、監視が黙っていないことを見せる)。
+    judged=False の項目と、「監視できない」が出ている状態(本番・履歴を取得できない / 版が分からない)。"""
+    out = [lb for lb, (_, _, judged) in results.items() if not judged]
+    if results.get(WATCH, (None,))[0]:
+        out.append(WATCH)
+    return out
 
 
 # ---------- check ----------
@@ -376,7 +459,8 @@ def run_check(api, now, prod=None, run_url=""):
     for label, repo, wf, nsh, what in ((FETCH, HOJO, FETCH_WF, FETCH_NOT_STARTED_H, "収集(fukugiiro-fetch)"),
                                        (BUILD, MORADOU, BUILD_WF, BUILD_NOT_STARTED_H, "組み立て(moradou build)")):
         try:
-            j = judge_runs(now, scheduled_runs(api, repo, wf), nsh, failed_step_of(api, repo))
+            j = judge_runs(now, scheduled_runs(api, repo, wf), nsh, failed_step_of(api, repo),
+                           all_runs=recent_runs(api, repo, wf))
         except dn.GitHubError as e:
             results[label] = (None, "", False)
             lines.append(f"- {what}: **判定できず**(GitHub API: {e})")
@@ -396,7 +480,8 @@ def run_check(api, now, prod=None, run_url=""):
         else:
             lines.append(f"- 公開(Pages): ✅ 最新の完了した回は {last.get('conclusion') if last else '記録なし'}")
     except dn.GitHubError as e:
-        lines.append(f"- 公開(Pages): 判定できず(GitHub API: {e})")
+        results[PAGES] = (None, f"Pages の実行記録を読めません({e})", False)
+        lines.append(f"- 公開(Pages): **判定できず**(GitHub API: {e})")
     # 制度データの鮮度(H-4)
     try:
         data = json.loads(api.raw_file(HOJO, SEIDO_PATH, "main").decode("utf-8"))
@@ -407,7 +492,7 @@ def run_check(api, now, prod=None, run_url=""):
         lines.append(f"- 制度データの鮮度: {'✅' if sig is None else '⚠️ ' + f['state']} {f['reason']}{note}")
     except (dn.GitHubError, ValueError, KeyError) as e:
         results[FRESH] = (None, "", False)
-        lines.append(f"- 制度データの鮮度: 判定できず({type(e).__name__})")
+        lines.append(f"- 制度データの鮮度: **判定できず**({type(e).__name__})")
     return results, lines
 
 
@@ -480,7 +565,9 @@ def weekly_stats(api, now, days=7):
     out = {"start": start, "end": now}
 
     def runs_in(repo, wf, event="schedule"):
-        rs = api.get(f"repos/{repo}/actions/workflows/{wf}/runs?event={event}&per_page=100&created=%3E%3D{dn.iso(start)}")["workflow_runs"]
+        # 毎時の起動は7日で168回になり、1ページ(100件)では足りない。ページ送りで全部読む(上限超えは Truncated)
+        rs = get_paged(api, f"repos/{repo}/actions/workflows/{wf}/runs?event={event}&created=%3E%3D{dn.iso(start)}",
+                       "workflow_runs")
         return [r for r in rs if parse_iso(r["created_at"]) >= start]
 
     def plan(repo, path):
@@ -492,8 +579,8 @@ def weekly_stats(api, now, days=7):
     # 公開までの時間: main の seido.json の各版が、moradou のコミット(=組み立て。Pages の公開は通常その約1分後)に
     # 届くまでの時間。後から来た版で置き換わった場合も「その版以降の内容が届いた時刻」で数える。
     try:
-        hv = list(reversed(load_versions(api, HOJO, SEIDO_PATH, since=start, limit=100)))   # 古い順
-        mv = list(reversed(load_versions(api, MORADOU, MORADOU_SEIDO, since=start, limit=100)))
+        hv = list(reversed(load_versions(api, HOJO, SEIDO_PATH, since=start, limit=PER_PAGE, paged=True)))   # 古い順
+        mv = list(reversed(load_versions(api, MORADOU, MORADOU_SEIDO, since=start, limit=PER_PAGE, paged=True)))
         before = load_versions(api, MORADOU, MORADOU_SEIDO, until=start, limit=1)  # 集計の始まりに公開していた版
         lat, pending = [], []
         for i, v in enumerate(hv):
@@ -507,20 +594,24 @@ def weekly_stats(api, now, days=7):
                           "over24": sum(1 for x in lat + pending if x >= INCIDENT_H)}
         commits_moradou = mv
         commits_hojo = hv
+    except Truncated:
+        out["latency"] = {"error": "上限"}
+        commits_moradou = commits_hojo = None
     except dn.GitHubError:
         out["latency"] = None
         commits_moradou = commits_hojo = None
 
     def tally(rs, commits, slack_min):
         ok = [r for r in rs if r.get("conclusion") == "success"]
-        fail = [r for r in rs if r.get("status") == "completed" and r.get("conclusion") not in ("success", "skipped")]
+        fail = [r for r in rs if r.get("status") == "completed" and r.get("conclusion") not in ("success", "skipped", "cancelled")]
+        cancelled = [r for r in rs if r.get("status") == "completed" and r.get("conclusion") == "cancelled"]
         nodiff = None
         if commits is not None:
             def committed(r):
                 a, b = parse_iso(r["created_at"]), parse_iso(r["updated_at"]) + timedelta(minutes=slack_min)
                 return any(a <= c["at"] <= b for c in commits)
             nodiff = sum(1 for r in ok if not committed(r))
-        return {"actual": len(rs), "success": len(ok), "failure": len(fail), "nodiff": nodiff,
+        return {"actual": len(rs), "success": len(ok), "failure": len(fail), "cancelled": len(cancelled), "nodiff": nodiff,
                 "max_gap_h": max_gap_h(rs, start, now)}
 
     for key, repo, wf, path, commits in (("fetch", HOJO, FETCH_WF, f".github/workflows/{FETCH_WF}", commits_hojo),
@@ -529,6 +620,8 @@ def weekly_stats(api, now, days=7):
         try:
             rs = runs_in(repo, wf)
             out[key] = dict(tally(rs, commits, 3), planned=plan(repo, path))
+        except Truncated:
+            out[key] = {"error": "上限"}
         except dn.GitHubError:
             out[key] = None
     try:
@@ -551,14 +644,19 @@ def weekly_markdown(stats):
         s = stats.get(key)
         if s is None:
             rows.append(f"| {name} | 取得できず | | | | | |")
+        elif "error" in s:
+            rows.append(f"| {name} | 取得できず(上限: {PER_PAGE * MAX_PAGES}件を超えた) | | | | | |")
         else:
             rate = f"({s['actual'] / s['planned']:.0%})" if s.get("planned") else ""
             gap = f"約{s['max_gap_h']:.1f}時間" if s.get("max_gap_h") is not None else "取得できず"
-            rows.append(f"| {name} | {_n(s['planned'])} | {s['actual']}回{rate} | {s['success']}回 | {s['failure']}回 | "
+            canc = f"(ほか取り消し{s['cancelled']}回)" if s.get("cancelled") else ""
+            rows.append(f"| {name} | {_n(s['planned'])} | {s['actual']}回{rate} | {s['success']}回 | {s['failure']}回{canc} | "
                         f"{'—' if key == 'watch' else _n(s['nodiff'])} | {gap} |")
     lat = stats.get("latency")
     if lat is None:
         lat_line = "- 公開までの時間: 取得できず"
+    elif "error" in lat:
+        lat_line = f"- 公開までの時間: 取得できず(上限: {PER_PAGE * MAX_PAGES}件を超えた)"
     else:
         v = lat["values"]
         med = f"{v[len(v) // 2]:.1f}" if v else "—"
@@ -606,8 +704,15 @@ def main(argv=None, api=None, now=None, prod=None):
     text = head + "\n" + "\n".join(lines)
     print(text)
     dn.write_summary(text)
-    apply(api, results, args.run_url, now)
-    return 0
+    done = apply(api, results, args.run_url, now)
+    # 判定できなかった項目・Issue を更新できなかったときはジョブを失敗にする(黙って緑にしない。2026-12-30 独立レビュー)
+    und = undetermined(results)
+    errs = [lb for lb, act, _ in done if act == "error"]
+    if und:
+        print(f"::error::判定できなかった項目があります: {', '.join(und)}(この間の状態は不明です)")
+    if errs:
+        print(f"::error::Issue を更新できませんでした: {', '.join(errs)}")
+    return 1 if (und or errs) else 0
 
 
 if __name__ == "__main__":
