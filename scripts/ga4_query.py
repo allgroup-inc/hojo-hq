@@ -13,11 +13,13 @@ fetch_ga4_traffic.py が週次で7日分をファイルに記録するのに対�
 """
 import json
 import os
+import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 JST = timezone(timedelta(hours=9))
-MORADOU_PREFIX = os.environ.get("MORADOU_PATH_PREFIX", "/hojo-hq/fukugiiro")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fg_ga4_scope  # noqa: E402  もらいわすれ堂ページの範囲(fetch_ga4_traffic.py と共有)
 API = "https://analyticsdata.googleapis.com/v1beta/properties/{prop}:{method}"
 
 
@@ -45,9 +47,7 @@ def report(token: str, prop: str, start: str, end: str, moradou_only: bool):
         "metrics": [{"name": "activeUsers"}, {"name": "screenPageViews"}],
     }
     if moradou_only:
-        body["dimensionFilter"] = {"filter": {
-            "fieldName": "pagePath",
-            "stringFilter": {"matchType": "BEGINS_WITH", "value": MORADOU_PREFIX}}}
+        body["dimensionFilter"] = fg_ga4_scope.moradou_filter()
     rows = call(token, prop, "runReport", body).get("rows") or []
     if not rows:
         return (0, 0)

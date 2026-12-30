@@ -13,6 +13,16 @@ site/staff/haruka/index.html を生成する。遥さんはこのページを開
 - 投稿するかどうかの最終判断は遥さん/小柳さん(絶対ルール5。ここは提案まで)
 - 各案の caution(断定禁止・要再照合)を必ずカード内に表示する
 
+2026-12-21 遥さん編集型に切り替え(議事: docs/議事_20261221_IG運用を遥さん編集型に切り替え.md):
+  遥さんはテーマ選び・公式ページでの確認・画像づくりを自分でしている。このページは
+  「今週の投稿案」ではなく「テーマの候補」として見せる。週2本の目安・LINEでの連絡のお願いは外した
+  (LINEは送信専用で返信を受け取れず、連絡はメールだけにする)。報告は「テーマ・投稿日・形式」。
+
+2026-12-22 遥さんの答えに合わせて直す:
+  候補は毎週入れ替える。市町村だけの制度は、対象の市町村と申請先を書いて載せる。
+  新しく載った・内容が変わった制度に印を付ける。「投稿済みの制度の確認」欄を足す
+  (遥さんから「ボードで投稿済みの制度を把握できますか」と聞かれた。それまでは無かった)。
+
 2026-09-24 追加「確認ずみの事実」:
   遥さんから「ネタ出しより**投稿前の情報確認**に時間がかかる。制度によって自治体ごとに
   内容や条件が異なるので、出典を読んで誤解のない表現に整えてから画像を作っている」との
@@ -23,6 +33,7 @@ site/staff/haruka/index.html を生成する。遥さんはこのページを開
   ただし照合できていないものを「確認ずみ」と見せるのは絶対ルール1違反なので、
   ①照合済み ②制度DBにあるが未照合 ③制度DBに無い の3つを必ず区別して出す。
 """
+import datetime as dt
 import json
 import os
 
@@ -30,6 +41,22 @@ BASE = os.path.join(os.path.dirname(__file__), "..")
 DATA = os.path.join(BASE, "data", "fukugiiro", "ig_neta.json")
 SEIDO = os.path.join(BASE, "data", "fukugiiro", "seido.json")
 OUT = os.path.join(BASE, "site", "staff", "haruka", "index.html")
+
+# こちらの照合がこれより古ければ「読み直さずに使って大丈夫」とは言わない(check_ig_neta.py と同じ30日)。
+# 2026-12-21: 146日前の照合に「改めて読み直さずに使っていただいて大丈夫です」と出していた
+VERIFY_FRESH_DAYS = 30
+
+
+def today_jst():
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
+
+
+def verify_age(s, today):
+    try:
+        return (today - dt.date.fromisoformat(s.get("verified_at") or "")).days
+    except ValueError:
+        return None
+
 
 # カードに出す事実。(制度DBのキー, 見出し)
 FACT_FIELDS = [
@@ -75,7 +102,7 @@ def check_state(it, seido_idx):
     return "ok" if s.get("verified") else "warn"
 
 
-def fact_block(it, seido_idx):
+def fact_block(it, seido_idx, today=None):
     """照合の状態を3つに分けて出す。未照合を「確認ずみ」に見せない(絶対ルール1)。"""
     s = seido_idx.get(it.get("seido_id")) or seido_idx.get(norm_url(it.get("source_url")))
     if not s:
@@ -93,7 +120,15 @@ def fact_block(it, seido_idx):
         rows.append(f"<dt>いつまで</dt><dd>{esc(dl)}</dd>")
     dl_html = "<dl>" + "".join(rows) + "</dl>" if rows else ""
 
-    if s.get("verified"):
+    age = verify_age(s, today or today_jst())
+    if s.get("verified") and (age is None or age > VERIFY_FRESH_DAYS):
+        when = s.get("verified_at") or "(日付不明)"
+        ago = f"・{age}日前" if age is not None else ""
+        head = (f'<b>🕰 こちらの照合は{esc(when)}時点です{esc(ago)}</b>'
+                '<p>時間がたっているため、制度の内容が変わっているかもしれません。'
+                '下の内容は参考にとどめ、<strong>投稿前に公式ページで確認</strong>してください。</p>')
+        cls = "warn"
+    elif s.get("verified"):
         when = s.get("verified_at") or "(日付不明)"
         note = ("ここに書いてある範囲は、こちらで公式ページと突き合わせています。"
                 "改めて読み直さずに使っていただいて大丈夫です。")
@@ -129,25 +164,53 @@ def main():
     cards = []
     for it in items:
         cap_full = it["caption"] + "\n\n" + it["hashtags"]
+        badge = (f'<p class="chg">🆕 {esc(it["change"])}(こちらの制度データで、前の週と比べて)</p>'
+                 if it.get("change") else "")
+        where = ""
+        if it.get("area") and it["area"] not in ("全国", "沖縄県"):
+            where = (f'<p class="where">📍 対象: <b>{esc(it["area"])}</b> の制度です'
+                     f'<br>申請先: {esc(it.get("apply_to") or "(公式ページでご確認ください)")}</p>')
         cards.append(f"""
 <div class="card">
-  <div class="no">案{it['no']}</div>
+  <div class="no">候補{it['no']}</div>
+  {badge}
   <h2>{esc(it['title'])}</h2>
+  {where}
   <img class="igimg" src="img/ig{it['no']}.png" alt="投稿画像 案{it['no']}">
-  <p class="hint">🖼 画像はこのまま使えます: 長押し(PCは右クリック)→保存→Instagramへ</p>
+  <p class="hint">🖼 画像を使うときは: 長押し(PCは右クリック)→保存</p>
   {fact_block(it, seido_idx)}
   <div class="cap" id="cap{it['no']}">{esc(cap_full)}</div>
   <button class="copy" data-t="cap{it['no']}">キャプションをコピー</button>
   <p class="caution">⚠️ 投稿前の注意: {esc(it.get('caution',''))}<br>
   出典: <a href="{esc(it.get('source_url',''))}" rel="noopener" target="_blank">公式ページを開く</a></p>
 </div>""")
+    watch = d.get("posted_watch") or []
+    rows = []
+    for w in watch:
+        notes = w.get("notes") or []
+        info = w.get("info") or []
+        mark = "🔔" if w.get("changed") else ("・" if (notes or info) else "✓")
+        lines = list(notes)
+        if not notes and w.get("seido_id"):
+            lines.append("こちらの記録では、変化は見つかっていません")
+        body = "<br>".join(esc(n) for n in lines + info)
+        link = (f' <a href="{esc(w["source_url"])}" rel="noopener" target="_blank">公式ページ</a>'
+                if w.get("source_url") else "")
+        when = f'(こちらの照合日: {esc(w["verified_at"])})' if w.get("verified_at") else ""
+        rows.append(f'<li><b>{mark} {esc(w.get("date_note") or w.get("date") or "")} {esc(w.get("title") or "")}</b>{link}'
+                    f'<br><span>{body}{when}</span></li>')
+    known = "" if d.get("changes_known") else (
+        "<p>※ 前の週との比べ合わせは、次の週から始まります(今週は記録をとり始めたところです)。</p>")
+    watch_html = (f"""<div class="watch"><h2>投稿済みの制度の確認</h2>
+<p>遥さんからいただいたご報告をもとにした一覧です。こちらの制度データの上で、期限・内容・受付の終了・公式ページが開けるか、を毎週見ています。<b>遥さんが投稿で使ったページと同じとは限りません</b>。直しが要りそうな情報は、メールでもお知らせします。</p>
+{known}<ul>{''.join(rows)}</ul></div>""" if watch else "")
     html = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>今週のIG投稿案 | もらいわすれ堂(遥さん専用)</title>
+<title>テーマの候補 | もらいわすれ堂(遥さん専用)</title>
 <style>
 :root{{--p:#B9502F;--a:#F2C14E;--bg:#FFFBF4;--ink:#3B322B;--line:#EEE1D0;--muted:#6B5D4F}}
 *{{margin:0;padding:0;box-sizing:border-box}}
@@ -170,23 +233,36 @@ h2{{font-size:1.02rem;margin-bottom:10px;line-height:1.5}}
 .facts dd{{margin:0}}
 .copy{{display:block;width:100%;padding:12px;border-radius:999px;border:none;background:var(--p);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}}
 .copy.done{{background:#0F5138}}
+.igimg{{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}}
 .hint{{font-size:.85rem;color:var(--muted);margin-top:10px}}
 .caution{{font-size:.85rem;background:#FFF8E6;border:1px solid #EAD59A;border-radius:8px;padding:10px 12px;margin-top:8px}}
 .caution a{{color:var(--p)}}
+.chg{{display:inline-block;margin-left:6px;font-size:.82rem;color:#7A4A00;background:#FFF1D6;border-radius:999px;padding:2px 10px}}
+.where{{font-size:.88rem;background:#EEF3FA;border:1px solid #C9D6EA;border-radius:8px;padding:8px 12px;margin-bottom:10px}}
+.watch{{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}}
+.watch h2{{font-size:1.02rem;margin-bottom:8px}}
+.watch p{{font-size:.88rem;color:var(--muted);margin-bottom:8px}}
+.watch ul{{list-style:none;font-size:.9rem}}
+.watch li{{border-top:1px solid var(--line);padding:8px 0}}
+.watch li span{{color:var(--muted);font-size:.85rem}}
+.watch a{{color:var(--p);font-size:.85rem}}
 .howto{{background:#EAF5F0;border:1px solid #B7E0CF;border-radius:12px;padding:14px;font-size:.9rem;margin-bottom:20px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>🌈 今週のIG投稿案({esc(d.get('week',''))})</h1>
-<p class="sub">更新: {esc(d.get('updated_at',''))} / 毎週月曜に自動更新 / このページは検索に載らない内部ページです</p>
-<div class="howto"><strong>遥さんの3分ルーティン(投稿画像も完成品です)</strong><br>
-① 画像を長押しで保存 → ② 「キャプションをコピー」→ ③ Instagramに投稿(画像+キャプション貼り付け)<br>
-④ 投稿したら、<b>投稿案メールに返信</b>で「案1 投稿した」と一言(使わない案は「案4 なし」)<br><span style="color:#B9502F">※LINEはこちらから送る専用で、返信を受け取れません</span><br>
-⭐ 目安は<strong>週2本(火・金の20時ごろ)</strong>。⚠️の注意だけ守れば、どの案を選ぶかは遥さんにお任せです<br>
-🎨 画像やキャプションを直したいときは、そのままLINEで一言ください(次週から反映します)</div>
+<h1>🌈 今週のテーマの候補({esc(d.get('week',''))})</h1>
+<p class="sub">更新: {esc(d.get('updated_at',''))} / 毎週入れ替えます(投稿された制度は外れます) / このページは検索に載らない内部ページです</p>
+<div class="howto"><strong>このページについて</strong><br>
+テーマと投稿の時期は、遥さんに決めていただきます。ここに並ぶのは、<b>まだ投稿していない制度</b>の候補です。<br>
+・国と沖縄県全体の制度を中心にしています。<b>市町村だけの制度</b>は、対象の市町村と申請先を書いて載せています<br>
+・🆕 の印は、こちらの制度データで<b>新しく載った・内容が変わった</b>制度です<br>
+・こちらの照合は日付が古いものがあります。<b>金額・期限・条件は、投稿前に公式ページで確認</b>してください<br>
+・投稿したら、メールの返信で<b>テーマ・投稿日・形式</b>(1枚・カルーセル・リールなど)を教えてください。下の「投稿済みの制度の確認」に加えます<br>
+・この制度を調べてほしい、というご依頼もメールでどうぞ</div>
 {''.join(cards)}
-<p class="sub">投稿の最終判断は遥さん・小柳さんにお任せします(ここは提案まで)。文面の相談はチャットへいつでもどうぞ。</p>
+{watch_html}
+<p class="sub">投稿の最終判断は遥さん・小柳さんにお任せします(ここは提案まで)。ご相談はメールでどうぞ。</p>
 </div>
 <script>
 document.querySelectorAll('.copy').forEach(function(b){{

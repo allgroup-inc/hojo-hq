@@ -71,7 +71,8 @@ class Pipeline(unittest.TestCase):
     """収集処理(main)をそのまま、複製した作業場所で動かす。"""
 
     def run_fetch(self, prev_extra=(), unreachable=(), all_down=False, end_id=None, drop_id=None, retire_id=None,
-                  prev_exclude=(), unreachable_ids=(), gone_ids=(), batch_ids=None, prev_status=None):
+                  prev_exclude=(), unreachable_ids=(), gone_ids=(), batch_ids=None, prev_status=None,
+                  suspend_id=None, no_suspended=False):
         w = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, w)
         shutil.copytree(os.path.join(ROOT, "scripts"), os.path.join(w, "scripts"))
@@ -111,6 +112,10 @@ batch_urls = {batch_urls!r}
 if batch_urls is not None:
     f.rotation_batch = lambda urls, now, per_run=15: [u for u in urls if u in batch_urls]
 ids = {{'end': {end_id!r}, 'drop': {drop_id!r}, 'retire': {retire_id!r}}}
+if {no_suspended!r}:
+    f.SUSPENDED.clear()
+if {suspend_id!r}:
+    f.SUSPENDED[{suspend_id!r}] = {{'since': '2026-12-14', 'decided': '2026-12-24', 'reason': '出典が開けない', 'decision': '議事_x.md'}}
 if ids['end']:
     for s in f.SEEDS:
         if s['id'] == ids['end']: s['deadline'] = '2026-01-01'; s['deadline_type'] = '期限あり'
@@ -206,6 +211,53 @@ f.main()
         self.assertKept(prev, pub)
         self.assertIn("猶予を超えた", r.stdout)
 
+    def test_held_since_is_kept_so_grace_does_not_restart(self):
+        # 2026-12-22〜24 本番: 猶予切れで保留にした回に起算日を忘れ、次の回で「今日から」数え直して掲載に戻っていた
+        target = "fk-kuni-jidofuyoteate"
+        r, prev, pub, status, _ = self.run_fetch(
+            unreachable_ids=[target],
+            prev_status={"transient_carried": {target: {"since": "2026-01-01 00:00", "reason": "HTTP 503"}}})
+        self.assertFalse(status["publish"])
+        self.assertEqual(status["transient_held"][target]["since"], "2026-01-01 00:00")
+        self.assertEqual(status["transient_carried"], {})
+        # 次の回も同じ起算日で数え、猶予に戻らない(保留のまま)
+        r, prev, pub, status, _ = self.run_fetch(unreachable_ids=[target], prev_status=status)
+        self.assertFalse(status["publish"], "猶予切れの制度が、次の回で数え直されて掲載に戻った")
+        self.assertKept(prev, pub)
+        self.assertEqual(status["transient_held"][target]["since"], "2026-01-01 00:00")
+        self.assertIn("猶予を超えた", r.stdout)
+
+    def test_held_item_that_recovers_drops_out(self):
+        target = "fk-kuni-jidofuyoteate"
+        r, prev, pub, status, _ = self.run_fetch(
+            prev_status={"transient_held": {target: {"since": "2026-01-01 00:00", "reason": "HTTP 503", "why": "x"}}})
+        self.assertTrue(status["publish"], status["reasons"])
+        self.assertEqual(status["transient_held"], {})
+
+    def test_suspended_item_is_removed_with_evidence_and_publishes(self):
+        # 人が決めて一時的に外した制度(fg_suspended.py)は、理由のある削除として公開を止めない。出典は1度だけ開いて記録する
+        target = "fk-kuni-jidofuyoteate"
+        r, prev, pub, status, _ = self.run_fetch(unreachable_ids=[target], suspend_id=target)
+        self.assertTrue(status["publish"], status["reasons"])
+        self.assertNotIn(target, {i["id"] for i in pub["items"]})
+        self.assertIn(target, [x["id"] for x in status["legit_removed"]])
+        self.assertTrue(next(x for x in status["legit_removed"] if x["id"] == target)["evidence"].startswith("一時削除("))
+        self.assertNotIn(target, status["required_missing"])
+        self.assertEqual(status["transient_carried"], {})
+        self.assertFalse(status["suspended"][target]["source_ok_now"])
+        self.assertEqual(status["suspended"][target]["detail"], "HTTP 503")
+        # 出典が戻ったら、記録で分かる(戻すのは人)
+        r, prev, pub, status, _ = self.run_fetch(suspend_id=target)
+        self.assertTrue(status["suspended"][target]["source_ok_now"])
+        self.assertNotIn(target, {i["id"] for i in pub["items"]})
+
+    def test_without_suspension_the_same_failure_is_carried(self):
+        # 負例: 一時削除の記録が無ければ、従来どおり猶予で持ち越す(一時削除の扱いが他へ漏れていない)
+        target = "fk-kuni-jidofuyoteate"
+        r, prev, pub, status, _ = self.run_fetch(unreachable_ids=[target], no_suspended=True)
+        self.assertIn(target, {i["id"] for i in pub["items"]})
+        self.assertEqual(status["suspended"], {})
+
     def test_gone_404_still_holds(self):
         target = next(s["id"] for s in ff.SEEDS if s["id"].startswith("fk-kuni-") and not s.get("assume_reachable")
                       and s.get("area") not in ff.HIDDEN_AREAS and not s.get("deadline"))
@@ -218,6 +270,52 @@ f.main()
             prev_status={"transient_carried": {"fk-kuni-jidofuyoteate": {"since": "2026-12-10 00:00", "reason": "HTTP 503"}}})
         self.assertTrue(status["publish"])
         self.assertEqual(status["transient_carried"], {})
+
+
+class SuspendedRecord(unittest.TestCase):
+    """fg_suspended.py の記録(理由・日付・議事の実在)を CI で毎回確かめる。"""
+
+    def test_self_test(self):
+        import fg_suspended
+        fg_suspended.self_test()
+        self.assertIs(ff.SUSPENDED, fg_suspended.SUSPENDED)  # 収集と記録が同じものを見ている
+
+    def test_broken_record_is_detected(self):
+        import fg_suspended
+        with mock.patch.dict(fg_suspended.SUSPENDED, {"fk-x": {"since": "2026-12-14", "decided": "", "reason": "r", "decision": "d.md"}}):
+            with self.assertRaises(AssertionError):
+                fg_suspended.self_test()
+
+
+class WeeklyGuardLine(unittest.TestCase):
+    """週次レポートの「公開の安全装置」の行に、猶予を超えた制度と一時的に外している制度が出る(戻し忘れの防止)。"""
+
+    def guard(self, st):
+        import datetime as _dt
+        import weekly_report_fukugiiro as wr
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "publish_status.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(st, fh)
+        with mock.patch.object(wr, "PUBLISH_STATUS", path):
+            return wr.publish_guard(now=_dt.datetime(2026, 12, 28, 10, 0))
+
+    def test_held_and_suspended_are_shown(self):
+        val, judge = self.guard({"checked_at": "2026-12-28 09:00", "publish": False, "reasons": ["取得に失敗"],
+                                 "transient_held": {"a": {"since": "2026-12-20 10:00", "reason": "HTTP 503"}},
+                                 "suspended": {"b": {"since": "2026-12-14", "source_ok_now": False, "detail": "HTTP 503"}}})
+        self.assertIn("保留中", val)
+        self.assertIn("猶予を超えた制度: a(HTTP 503・8日目)", judge)
+        self.assertIn("一時的に外している制度: b(2026-12-14から14日・出典は今回も開けず(HTTP 503))", judge)
+
+    def test_suspended_source_back_asks_human(self):
+        val, judge = self.guard({"publish": True, "suspended": {"b": {"since": "2026-12-14", "source_ok_now": True}}})
+        self.assertTrue(judge.startswith("✅"))
+        self.assertIn("出典が開けました→人が確かめて戻す", judge)
+
+    def test_plain_ok(self):
+        self.assertEqual(self.guard({"publish": True})[1], "✅")
 
 
 class TransientGrace(unittest.TestCase):

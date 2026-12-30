@@ -94,16 +94,28 @@ def carousel_today():
 
 
 def pick_post():
-    """日付でローテーション選定。md と png が揃っている素材のみ対象。"""
+    """日付でローテーション選定。md と png が揃い、制度情報の確認が済んでいる素材のみ対象。
+
+    確認が取れていない制度を紹介する素材は候補から外す(投稿の段階で止めるのではなく、
+    投稿できるものを選ぶ)。確認が必要な制度紹介は、照合が済むまで自然に候補へ戻らない。
+    """
     mds = sorted(glob.glob(os.path.join(BASE, "posts", "launch", "*.md")))
     pairs = []
+    skipped = []
     for md in mds:
         stem = os.path.splitext(os.path.basename(md))[0]
         png = os.path.join(BASE, "posts", "images", stem + ".png")
-        if os.path.exists(png):
-            pairs.append((md, stem))
+        if not os.path.exists(png):
+            continue
+        if seido_problems(md):
+            skipped.append(stem)
+            continue
+        pairs.append((md, stem))
+    if skipped:
+        # 標準出力はプレビューの GITHUB_OUTPUT に渡るため、説明は標準エラーへ出す
+        print(f"[info] 制度情報の確認が済んでいないため候補から外しました: {', '.join(skipped)}", file=sys.stderr)
     if not pairs:
-        raise SystemExit("[ng] 投稿素材が見つかりません(posts/launch + posts/images)")
+        raise SystemExit("[ng] 確認が済んでいる投稿素材がありません(posts/launch + posts/images)")
     idx = date.today().toordinal() % len(pairs)
     return pairs[idx]
 

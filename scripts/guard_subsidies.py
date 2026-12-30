@@ -39,7 +39,7 @@ import shutil
 import sys
 
 # ── 閾値(判断事項 D 決裁 2026-10-11。見直し 2027-01-11)。他で数値を直書きしない ──
-MIN_TOTAL = 100          # G2: 合計の絶対下限(履歴 23 日分の最小 137)
+MIN_TOTAL = 95           # G2: 合計の絶対下限(履歴 23 日分の最小 137。2026-12-26 議事で 100 → 95: docs/議事_20261226_ガードの最低件数を100から95へ.md)
 MIN_JGRANTS = 80         # G3: jGrants の絶対下限(履歴の最小 120)
 MAX_DROP_PCT = 15        # G4: 合計の急減率。15% ちょうどは PASS、超えたら FAIL
 SOURCE_MIN = 5           # G5: この件数以上あった自治体ソースだけ半減判定の対象
@@ -431,8 +431,8 @@ SELFTEST_CASES = [
     ("G0: prev の items に dict でない要素", {"items": [1, 2, 3]}, _mk(128), _st(), ["G0"]),
     ("G1+G5: 県の一覧が失敗(8→0)", _mk(128), _mk(128, pref=0), _st(pref_ok=False), ["G1", "G5"]),
     ("G1+G5: 県の一覧が robots 不許可(8→0)", _mk(128), _mk(128, pref=0), _st(pref_skip=True), ["G1", "G5"]),
-    ("G2: 合計 99(全 ok)", _mk(82), _mk(82), _st(), ["G2"]),
-    ("G2 境界: 合計 100 は PASS", _mk(83), _mk(83), _st(), []),
+    ("G2: 合計 94(全 ok)", _mk(94, pref=0, ric=0), _mk(94, pref=0, ric=0), _st(), ["G2"]),
+    ("G2 境界: 合計 95 は PASS", _mk(95, pref=0, ric=0), _mk(95, pref=0, ric=0), _st(), []),
     ("G3: jGrants 79", _mk(100, pref=30, ric=30), _mk(79, pref=30, ric=30), _st(), ["G3"]),
     ("G3 境界: jGrants 80 は PASS", _mk(100, pref=30, ric=30), _mk(80, pref=30, ric=30), _st(), []),
     # 100→85 は合計が MIN_TOTAL を割るので式の単体テスト(下の drop_exceeds)で見る。ここでは 200 件で等号を確認

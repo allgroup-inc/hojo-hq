@@ -575,6 +575,14 @@ def summarize(records):
     return c
 
 
+
+def auth_failed_everywhere(records, c):
+    """全件がAPIの認証エラーで終わり、1件も判定できなかったか(キー無効の判定)。"""
+    if not records or c.get("ok") or c.get("ng") or c.get("conflict"):
+        return False
+    return all("AuthenticationError" in json.dumps(r, ensure_ascii=False) for r in records)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--data", default=DATA_PATH)
@@ -620,6 +628,12 @@ def main(argv=None):
 
     records = run(targets, claude_client, gemini_client, args.timeout)
     c = summarize(records)
+    if auth_failed_everywhere(records, c):
+        # APIキーが無効(401)なのに「判定不能」を書き込むと、成功扱いの空の照合になる(2026-12-25)。
+        # 書き換えず、失敗として止めて人に気づかせる。
+        print("[error] Claude APIキーが無効です(401 invalid x-api-key)。全件が照合できなかったため、"
+              "subsidies.json は書き換えていません。GitHub の Secret ANTHROPIC_API_KEY を更新してください。")
+        return 3
     print(f"結果: 照合{c['total']}件 / OK {c['ok']} / NG {c['ng']} / 矛盾(要人確認) {c['conflict']}"
           f" / 取得不可 {c['unreachable']} / 判定不能 {c['unknown']} / ダブルチェック {c['dual_checked']}")
 

@@ -1,7 +1,7 @@
 {
-  "note": "サイトのアクセス総量(Plausible集計・Cookieなし)。KGI❶=もらいわすれ堂 月1万人。domain=ドメイン全体(企業のミカタ+もらいわすれ堂)、moradou=もらいわすれ堂ページのみ。",
+  "note": "サイトのアクセス総量。KGI❶=もらいわすれ堂 月1万人。domain=GA4プロパティ全体(もらいわすれ堂のプロパティ。企業のミカタは含まない)、moradou=もらいわすれ堂ページ(moradou.jp の全ページ+旧URL /hojo-hq/fukugiiro)。scope の無い記録は旧方式(moradou.jp を含まない・2026-12-28 まで)。",
   "kgi_target_monthly_users": 10000,
-  "last_checked": "2026-12-18 17:46",
+  "last_checked": "2026-12-30 16:32",
   "last_status": "ok(ga4)",
   "history": [
     {
@@ -653,6 +653,90 @@
         "bounce_rate": 71,
         "visit_duration": 68
       }
+    },
+    {
+      "date": "2026-12-21",
+      "period": "7d",
+      "source": "ga4",
+      "domain": {
+        "visitors": 30,
+        "pageviews": 60,
+        "bounce_rate": 66,
+        "visit_duration": 36
+      },
+      "moradou": {
+        "visitors": 15,
+        "pageviews": 17,
+        "bounce_rate": 87,
+        "visit_duration": 33
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "period": "7d",
+      "source": "ga4",
+      "domain": {
+        "visitors": 27,
+        "pageviews": 49,
+        "bounce_rate": 42,
+        "visit_duration": 143
+      },
+      "moradou": {
+        "visitors": 6,
+        "pageviews": 5,
+        "bounce_rate": 67,
+        "visit_duration": 16
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "period": "7d",
+      "range": "2026-12-22..2026-12-28",
+      "source": "ga4",
+      "def_version": 3,
+      "scope": "moradou.jp+旧URL",
+      "fetched_at": "2026-12-29 21:48",
+      "status": {
+        "domain": "ok",
+        "moradou": "ok"
+      },
+      "domain": {
+        "visitors": 29,
+        "pageviews": 53,
+        "bounce_rate": 48,
+        "visit_duration": 138
+      },
+      "moradou": {
+        "visitors": 29,
+        "pageviews": 53,
+        "bounce_rate": 48,
+        "visit_duration": 138
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "period": "7d",
+      "range": "2026-12-23..2026-12-29",
+      "source": "ga4",
+      "def_version": 3,
+      "scope": "moradou.jp+旧URL",
+      "fetched_at": "2026-12-30 16:32",
+      "status": {
+        "domain": "ok",
+        "moradou": "ok"
+      },
+      "domain": {
+        "visitors": 26,
+        "pageviews": 50,
+        "bounce_rate": 50,
+        "visit_duration": 149
+      },
+      "moradou": {
+        "visitors": 26,
+        "pageviews": 50,
+        "bounce_rate": 50,
+        "visit_duration": 149
+      }
     }
   ],
   "all_time": {
@@ -664,10 +748,16 @@
   },
   "all_time_ga4": {
     "since_measured": "GA4計測開始日以降のみ",
-    "as_of": "2026-12-18",
-    "domain_visitors": 663,
-    "moradou_visitors": 512,
-    "moradou_pageviews": 714
+    "as_of": "2026-12-30",
+    "def_version": 3,
+    "scope": "moradou.jp+旧URL",
+    "status": {
+      "domain": "ok",
+      "moradou": "ok"
+    },
+    "domain_visitors": 713,
+    "moradou_visitors": 651,
+    "moradou_pageviews": 983
   },
   "monthly": {
     "2026-09": {
@@ -743,22 +833,57 @@
       "quality_note": "直帰率が高い(直帰86% / 滞在29秒)。実訪問は表示より少ない可能性"
     },
     "2026-12": {
-      "period": "2026-12-01..2026-12-18",
+      "period": "2026-12-01..2026-12-30",
       "confirmed": false,
-      "as_of": "2026-12-18",
+      "as_of": "2026-12-30",
+      "def_version": 3,
+      "scope": "moradou.jp+旧URL",
+      "status": {
+        "domain": "ok",
+        "moradou": "ok"
+      },
       "domain": {
-        "visitors": 53,
-        "pageviews": 97,
-        "bounce_rate": 65,
-        "visit_duration": 106
+        "visitors": 103,
+        "pageviews": 178,
+        "bounce_rate": 62,
+        "visit_duration": 97
       },
       "moradou": {
-        "visitors": 29,
-        "pageviews": 45,
-        "bounce_rate": 69,
-        "visit_duration": 172
+        "visitors": 101,
+        "pageviews": 176,
+        "bounce_rate": 61,
+        "visit_duration": 98
       },
       "quality_note": null
     }
-  }
+  },
+  "monthly_final": {},
+  "monthly_pending": {
+    "2026-09": "途中集計のまま。過去分の取り直しは別承認",
+    "2026-10": "途中集計のまま。過去分の取り直しは別承認",
+    "2026-11": "途中集計のまま。過去分の取り直しは別承認"
+  },
+  "definitions": {
+    "1": {
+      "range_7d": "7日前〜今日(8日分。今日は途中)",
+      "used_until": "2026-12-20",
+      "moradou": "pagePath が /hojo-hq/fukugiiro で始まる(旧URLのページだけ)"
+    },
+    "2": {
+      "applied_from": "2026-12-21",
+      "used_until": "2026-12-29",
+      "range_7d": "完了した7日間(7日前〜昨日。日付は GA4 プロパティの時間帯)",
+      "moradou": "pagePath が /hojo-hq/fukugiiro で始まる(旧URLのページだけ。moradou.jp は含まない)"
+    },
+    "3": {
+      "applied_from": "2026-12-29",
+      "business": "もらいわすれ堂(GA4 プロパティ「もらいわすれ堂」)",
+      "range_7d": "完了した7日間(7日前〜昨日。日付は GA4 プロパティの時間帯)",
+      "domain": "プロパティ全体。moradou.jp と旧URLのもらいわすれ堂のページに、同じプロパティの転送ページ(ミカタ・GLOW の /go/ を含む)が入る。事業別の数字ではない",
+      "moradou": "ホスト名が moradou.jp・www.moradou.jp のページか、pagePath が /hojo-hq/fukugiiro で始まるページ(scripts/fg_ga4_scope.py)。計測するページ自体は analytics-config.js の一覧で絞っている(2026-12-29〜 moradou.jp のトップだけ)",
+      "monthly": "monthly は途中集計(上書きしない)。確定値は月末から2日以上たってから monthly_final に別に足す",
+      "all_time_ga4": "GA4 計測開始日〜今日。取るたびにその時の定義で計算し直す"
+    }
+  },
+  "last_errors": []
 }

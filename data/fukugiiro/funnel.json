@@ -1,57 +1,59 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-30",
   "period": "7d",
   "source": "ga4-data-api",
+  "def_version": 2,
+  "range_rule": "完了した7日間(7daysAgo〜yesterday。日付は GA4 プロパティの時間帯)",
   "stages": [
     {
       "key": "shindan_start",
       "label": "診断開始",
-      "count": 9,
+      "count": 0,
       "cvr_from_prev": null,
       "drop_rate": null
     },
     {
       "key": "shindan_step_q2",
       "label": "Q2到達",
-      "count": 7,
-      "cvr_from_prev": 0.7777777777777778,
-      "drop_rate": 0.2222222222222222
+      "count": 0,
+      "cvr_from_prev": null,
+      "drop_rate": null
     },
     {
       "key": "shindan_step_q3",
       "label": "Q3到達",
-      "count": 5,
-      "cvr_from_prev": 0.7142857142857143,
-      "drop_rate": 0.2857142857142857
+      "count": 0,
+      "cvr_from_prev": null,
+      "drop_rate": null
     },
     {
       "key": "shindan_step_q4",
       "label": "Q4到達",
-      "count": 7,
-      "cvr_from_prev": 1.4,
-      "drop_rate": -0.3999999999999999
+      "count": 0,
+      "cvr_from_prev": null,
+      "drop_rate": null
     },
     {
       "key": "shindan_step_q5",
       "label": "Q5到達",
-      "count": 7,
-      "cvr_from_prev": 1.0,
-      "drop_rate": 0.0
+      "count": 0,
+      "cvr_from_prev": null,
+      "drop_rate": null
     },
     {
       "key": "shindan_complete",
       "label": "診断完了(1件以上)",
-      "count": 7,
-      "cvr_from_prev": 1.0,
-      "drop_rate": 0.0
+      "count": 0,
+      "cvr_from_prev": null,
+      "drop_rate": null
     },
     {
       "key": "line_add_click",
       "label": "LINE誘導クリック",
       "count": 0,
-      "cvr_from_prev": 0.0,
-      "drop_rate": 1.0
+      "cvr_from_prev": null,
+      "drop_rate": null
     }
   ],
   "engagement": {
@@ -66,16 +68,36 @@
     "jukyu_report_link_life": 0,
     "shindan_cta_click": 0,
     "shindan_redirect": 0,
-    "manabi_entry_click": 0
+    "manabi_entry_click": 1
   },
   "key_rates": {
-    "finish_rate": 0.7777777777777778,
-    "line_cvr": 0.0,
-    "zero_rate": 0.0
+    "finish_rate": null,
+    "line_cvr": null,
+    "zero_rate": null
   },
-  "worst_drop": {
-    "stage": "line_add_click",
-    "label": "診断完了(1件以上)→LINE誘導クリック",
-    "drop_rate": 1.0
+  "worst_drop": null,
+  "measurement": {
+    "ended": [
+      "shindan_start",
+      "shindan_step_q2",
+      "shindan_step_q3",
+      "shindan_step_q4",
+      "shindan_step_q5",
+      "shindan_complete",
+      "shindan_zero",
+      "kit_click",
+      "seido_done_mark",
+      "jukyu_report_click",
+      "jukyu_report_link_top",
+      "jukyu_report_link_shindan",
+      "jukyu_report_link_kit",
+      "jukyu_report_link_area",
+      "jukyu_report_link_life",
+      "manabi_entry_click"
+    ],
+    "residual_before_end": {
+      "manabi_entry_click": 1
+    },
+    "note": "2026-12-21 の方針で、診断・準備シート・受給報告・市町村・場面別ページの計測を終了。line_add_click はトップのボタンだけを数える。"
   }
 }

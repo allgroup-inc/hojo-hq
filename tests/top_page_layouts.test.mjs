@@ -120,6 +120,10 @@ for (const L of LAYOUTS) {
     assert.ok(!titles.includes("制度情報を準備中です"), "初期表示のままになっていない");
     const shown = items.slice().sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0)).slice(0, 4).map((it) => it.name);
     assert.deepEqual(titles, shown, "検証済みを先にした上位4件");
+    // 照合済みのカードに「要確認」を並べない(金額が未記入なら案内文にする。2026-12-27)
+    for (const t of await page.locator("#seido-cards .card:has(.status.ok) .note").allTextContents()) {
+      assert.ok(!t.includes("要確認(公式"), `照合済みのカードに「要確認」が出ていない: ${t}`);
+    }
 
     assert.ok(json.some(([p, s]) => p === L.seido && s === 200), `制度データ(${L.seido})を読めた: ${JSON.stringify(json)}`);
     const failed = json.filter(([p, s]) => s !== 200 && !(L.key === "moradou" && p in KNOWN_MISSING_ON_MORADOU));
