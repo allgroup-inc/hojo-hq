@@ -85,6 +85,10 @@ jobs:
               "組み立ての実行": "deploy_moradou.py --out",
               "自己テスト": "deploy_moradou.py --self-test",
               "コミット": "git commit",
+              # 古い・壊れた制度データで上書きしない検査(moradou PR #1)。写し直しで黙って消えないよう必須にする
+              # (2026-12-30 独立レビュー: hojo-hq 側の写しが古い版のままだった)
+              "制度データの検査の自己テスト": "seido_guard.py --self-test",
+              "制度データの検査": "seido_guard.py --new seido.json --base HEAD",
           }
           missing = [name for name, needle in required.items() if needle not in runs]
           if not any("actions/checkout" in u for u in uses):
