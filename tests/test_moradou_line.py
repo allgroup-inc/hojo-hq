@@ -311,3 +311,96 @@ class MeasurementEnded(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WeeklyReportPush(unittest.TestCase):
+    """週次レポートの push が、並んで待っていた回でも失敗しないこと(2026-12-29: PR 2件を続けてマージし、
+    後の回が古い commit から作って取り込みでぶつかり、push に3回失敗した)。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import yaml
+        with open(os.path.join(ROOT, ".github", "workflows", "fukugiiro-weekly-report.yml"), encoding="utf-8") as f:
+            cls.wf = yaml.safe_load(f)
+        cls.steps = cls.wf["jobs"]["report"]["steps"]
+        cls.commit = next(s for s in cls.steps if "git commit" in (s.get("run") or ""))["run"]
+
+    def test_report_builds_from_latest_main(self):
+        checkout = next(s for s in self.steps if str(s.get("uses", "")).startswith("actions/checkout"))
+        self.assertEqual((checkout.get("with") or {}).get("ref"), "main")
+
+    def test_runs_are_serialized(self):
+        conc = self.wf.get("concurrency") or {}
+        self.assertEqual(conc.get("group"), "fukugiiro-weekly-report")
+        self.assertFalse(conc.get("cancel-in-progress"))
+
+    def _loop(self):
+        """commit の手順から push のやり直しの部分だけを取り出す(git config・add・commit は試験側で行う)。"""
+        start = self.commit.index("pushed=0")
+        return self.commit[start:]
+
+    def _git(self, cwd, *args):
+        import subprocess
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+
+    def _repos(self, tmp):
+        """main を持つ裸のリポジトリと、そこから古い commit で作業を始めた複製を作る。"""
+        origin = os.path.join(tmp, "origin.git")
+        seed = os.path.join(tmp, "seed")
+        work = os.path.join(tmp, "work")
+        self._git(tmp, "init", "-q", "--bare", "-b", "main", origin)
+        self._git(tmp, "clone", "-q", origin, seed)
+        for d in (seed,):
+            self._git(d, "config", "user.email", "t@example.com")
+            self._git(d, "config", "user.name", "t")
+        with open(os.path.join(seed, "latest.md"), "w", encoding="utf-8") as f:
+            f.write("先週\n")
+        self._git(seed, "add", ".")
+        self._git(seed, "commit", "-q", "-m", "base")
+        self._git(seed, "push", "-q", "origin", "HEAD:main")
+        self._git(tmp, "clone", "-q", origin, work)
+        self._git(work, "config", "user.email", "t@example.com")
+        self._git(work, "config", "user.name", "t")
+        return origin, seed, work
+
+    def _run_loop(self, work):
+        import subprocess
+        script = self._loop().replace("sleep 5", "true")
+        return subprocess.run(["bash", "-c", script], cwd=work, capture_output=True, text=True)
+
+    def test_conflict_does_not_leave_rebase_in_progress(self):
+        """ぶつかっても取り込みの途中で止まらず、3回とも同じ理由で失敗を報告する(成功に見せない)。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            origin, seed, work = self._repos(tmp)
+            # 先の回が今週のレポートを push する
+            with open(os.path.join(seed, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(先の回)\n")
+            self._git(seed, "commit", "-qam", "first run")
+            self._git(seed, "push", "-q", "origin", "HEAD:main")
+            # 後の回は古い commit から同じファイルを作っている
+            with open(os.path.join(work, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(後の回)\n")
+            self._git(work, "commit", "-qam", "second run")
+            r = self._run_loop(work)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("ぶつかりました", r.stdout)
+            self.assertIn("latest.md", r.stdout)
+            self.assertNotIn("unmerged files", r.stderr)   # 前の回の途中の状態で落ちていない
+            self.assertFalse(os.path.isdir(os.path.join(work, ".git", "rebase-merge")))
+
+    def test_building_from_latest_main_pushes(self):
+        """いまの main(先の回の push を含む)から作れば、ぶつからずに push できる。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            origin, seed, work = self._repos(tmp)
+            with open(os.path.join(seed, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(先の回)\n")
+            self._git(seed, "commit", "-qam", "first run")
+            self._git(seed, "push", "-q", "origin", "HEAD:main")
+            self._git(work, "pull", "-q", "origin", "main")   # checkout の ref: main に当たる
+            with open(os.path.join(work, "latest.md"), "w", encoding="utf-8") as f:
+                f.write("今週(後の回)\n")
+            self._git(work, "commit", "-qam", "second run")
+            r = self._run_loop(work)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            log = self._git(seed, "ls-remote", origin, "refs/heads/main").stdout.split()[0]
+            self.assertEqual(log, self._git(work, "rev-parse", "HEAD").stdout.strip())
