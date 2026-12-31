@@ -1,7 +1,7 @@
 {
   "note": "サイトのアクセス総量。KGI❶=もらいわすれ堂 月1万人。domain=GA4プロパティ全体(もらいわすれ堂のプロパティ。企業のミカタは含まない)、moradou=もらいわすれ堂ページ(moradou.jp の全ページ+旧URL /hojo-hq/fukugiiro)。scope の無い記録は旧方式(moradou.jp を含まない・2026-12-28 まで)。",
   "kgi_target_monthly_users": 10000,
-  "last_checked": "2026-12-30 16:32",
+  "last_checked": "2026-12-31 09:47",
   "last_status": "ok(ga4)",
   "history": [
     {
@@ -737,6 +737,31 @@
         "bounce_rate": 50,
         "visit_duration": 149
       }
+    },
+    {
+      "date": "2026-12-31",
+      "period": "7d",
+      "range": "2026-12-24..2026-12-30",
+      "source": "ga4",
+      "def_version": 3,
+      "scope": "moradou.jp+旧URL",
+      "fetched_at": "2026-12-31 09:47",
+      "status": {
+        "domain": "ok",
+        "moradou": "ok"
+      },
+      "domain": {
+        "visitors": 21,
+        "pageviews": 35,
+        "bounce_rate": 52,
+        "visit_duration": 168
+      },
+      "moradou": {
+        "visitors": 19,
+        "pageviews": 33,
+        "bounce_rate": 48,
+        "visit_duration": 184
+      }
     }
   ],
   "all_time": {
@@ -748,7 +773,7 @@
   },
   "all_time_ga4": {
     "since_measured": "GA4計測開始日以降のみ",
-    "as_of": "2026-12-30",
+    "as_of": "2026-12-31",
     "def_version": 3,
     "scope": "moradou.jp+旧URL",
     "status": {
@@ -833,9 +858,9 @@
       "quality_note": "直帰率が高い(直帰86% / 滞在29秒)。実訪問は表示より少ない可能性"
     },
     "2026-12": {
-      "period": "2026-12-01..2026-12-30",
+      "period": "2026-12-01..2026-12-31",
       "confirmed": false,
-      "as_of": "2026-12-30",
+      "as_of": "2026-12-31",
       "def_version": 3,
       "scope": "moradou.jp+旧URL",
       "status": {
