@@ -6,10 +6,9 @@
    "since": "2026-12-02",
    "url": "https://okinawa-ric.jp/service/post-58-1.html",
    "status": "mismatch",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
-    "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)",
-    "Gemini: 出典ページは専門サポーターによる伴走支援窓口（支援サービス）の案内であり、補助金・助成金に関する記載がありません。"
+    "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
    ]
   },
   {
@@ -18,7 +17,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYucMAH",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -29,7 +28,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MkbNUAS",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -40,7 +39,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY96MAH",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -51,7 +50,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdtMMAT",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -62,7 +61,7 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYCrMAP",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -73,7 +72,7 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY88MAH",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -84,7 +83,7 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdPBMA1",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -95,7 +94,51 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd5XMAT",
    "status": "fetch_error",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WfQ000004MnxRUAS",
+   "name": "令和8年度「GX戦略地域制度におけるコンビナート等再生に向けた 事業化促進事業」に係る間接補助事業者の公募（二次公募 コンビナート等再生Pre-FEED補助金）",
+   "since": "2026-12-31",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MnxRUAS",
+   "status": "fetch_error",
+   "last": "2026-12-31",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDYvnMAH",
+   "name": "休廃止鉱山の鉱害防止に係るエネルギー使用合理化事業費補助金（令和８年度）【中国監督部】",
+   "since": "2026-12-31",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYvnMAH",
+   "status": "fetch_error",
+   "last": "2026-12-31",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WfQ000004OExBUAW",
+   "name": "2027年度「研究開発型スタートアップの起業・経営人材確保等支援事業/ ディープテック分野での人材発掘・起業家育成事業（NEP）/ 躍進コース GX」の公募",
+   "since": "2026-12-31",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004OExBUAW",
+   "status": "fetch_error",
+   "last": "2026-12-31",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WJ200000CDY89MAH",
+   "name": "休廃止鉱山鉱害防止等工事費補助金（令和７年度補正）【近畿支部】",
+   "since": "2026-12-31",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY89MAH",
+   "status": "fetch_error",
+   "last": "2026-12-31",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -115,5 +158,5 @@
    "since": "2026-11-27"
   }
  },
- "updated": "2026-12-30"
+ "updated": "2026-12-31"
 }
