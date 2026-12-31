@@ -29,6 +29,9 @@ on:
       - "docs/失敗台帳.md"
       - "docs/もらいわすれ堂_公開の確認手順.md"
       - "tests/test_publish_check_procedure.py"
+      - "scripts/fg_usability_check.py"
+      - "scripts/fg_kaizen_daicho.py"
+      - "tests/test_fg_kaizen.py"
       - "scripts/moradou_cutover.py"
       - "scripts/check_ig_neta.py"
       - "scripts/generate_ig_neta.py"
@@ -87,6 +90,9 @@ on:
       - "docs/失敗台帳.md"
       - "docs/もらいわすれ堂_公開の確認手順.md"
       - "tests/test_publish_check_procedure.py"
+      - "scripts/fg_usability_check.py"
+      - "scripts/fg_kaizen_daicho.py"
+      - "tests/test_fg_kaizen.py"
       - "scripts/moradou_cutover.py"
       - "scripts/check_ig_neta.py"
       - "scripts/generate_ig_neta.py"
@@ -215,6 +221,16 @@ jobs:
       # 失敗台帳 FK-014〜016 と公開の確認手順(7つの状態・Last-Modified を根拠にしない)の整合(2026-12-30)
       - name: 失敗台帳と公開の確認手順の整合
         run: python -m unittest tests/test_publish_check_procedure.py
+
+      # 使いやすさの自動点検は数字を出すだけで、悪くなっても落とさない(週次で人が見る)。
+      # 落とすのは、点検そのものが壊れたとき・改善台帳の決まり(施策は1か月に1つ等)を破ったときだけ
+      - name: 使いやすさの自動点検と改善台帳
+        run: |
+          python scripts/fg_usability_check.py --self-test
+          python scripts/fg_kaizen_daicho.py --self-test
+          python scripts/fg_kaizen_daicho.py
+          python scripts/fg_usability_check.py
+          python -m unittest tests/test_fg_kaizen.py
 
       - uses: actions/setup-node@v6
         with:

@@ -12,6 +12,8 @@ on:
     branches: [main]  # 作業ブランチへのbot混入防止(resilient-agent-design監査 2026-08-07)
     paths:
       - "scripts/weekly_report_fukugiiro.py"
+      - "scripts/fg_usability_check.py"
+      - "scripts/fg_kaizen_daicho.py"
       - "scripts/generate_ig_neta.py"
       - ".github/workflows/fukugiiro-weekly-report.yml"
   workflow_dispatch: {}
@@ -91,6 +93,11 @@ jobs:
         run: python scripts/record_moradou_line.py
 
       # §3 の「収集・組み立て・公開の稼働」は GitHub API を読むだけ(書き込みはしない)。読めなければ「取得できず」と書く
+      # §7 改善の欄の比べる基準。公開ページと制度データだけを読む(人の閲覧・回答は使わない)。
+      # 生成ステップとaddリストは必ず対で更新する(下の Commit report に usability_history.json)
+      - name: 使いやすさの自動点検の履歴を残す
+        run: python scripts/fg_usability_check.py --write-history
+
       - name: 週次レポート生成(統括ユイさん)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -144,6 +151,7 @@ jobs:
           [ -f data/fukugiiro/funnel.json ] && git add data/fukugiiro/funnel.json || true
           [ -f data/kpi/site_traffic.json ] && git add data/kpi/site_traffic.json || true
           [ -f data/kpi/moradou_line_followers.json ] && git add data/kpi/moradou_line_followers.json || true
+          [ -f data/fukugiiro/usability_history.json ] && git add data/fukugiiro/usability_history.json || true
           [ -f site/staff/haruka/index.html ] && git add site/staff/haruka || true
           # 生成ステップとaddリストは必ず対で更新する(CLAUDE.md 再発防止メモ)
           [ -f data/fukugiiro/ig_neta.json ] && git add data/fukugiiro/ig_neta.json || true
