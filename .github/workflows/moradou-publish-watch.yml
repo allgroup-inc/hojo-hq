@@ -13,7 +13,7 @@ name: moradou-publish-watch
 
 on:
   schedule:
-    - cron: "47 * * * *"   # 毎時47分。moradou の組み立ては現在は1日4回(30分)。moradou PR #1 統合後は毎時37分で、その後に見る
+    - cron: "47 * * * *"   # 毎時47分。moradou の組み立ては毎時37分(2026-12-31 に moradou PR #1 を統合。それまでは1日4回・30分)で、その後に見る
   workflow_dispatch: {}
   pull_request:
     paths:
