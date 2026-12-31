@@ -481,6 +481,33 @@ def ops_section():
         return f"### 収集・組み立て・公開の稼働(自動集計)\n\n- 集計できませんでした({type(e).__name__})。数字は 0 ではなく不明です。\n"
 
 
+def kaizen_section(now):
+    """§7 改善の欄: 使いやすさの自動点検(人の閲覧は使わない)と改善台帳。読めなければそう書く(レポートは止めない)。"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import fg_usability_check as ux
+        r = ux.collect(today=now.date())
+        h = ux.load_history()
+        ux_md = ux.markdown(r, ux.previous_week(h, r["week"]))
+    except Exception as e:  # noqa: BLE001 点検の失敗でレポート全体を止めない
+        ux_md = f"点検できず({type(e).__name__})。`python scripts/fg_usability_check.py` で確かめる"
+    try:
+        import fg_kaizen_daicho as kz
+        kz_md = kz.markdown(kz.load(), now.date())
+    except Exception as e:  # noqa: BLE001
+        kz_md = f"- 改善台帳を読めず({type(e).__name__})。`python scripts/fg_kaizen_daicho.py` で確かめる"
+    return f"""## 7. 改善の欄(見る → 確かめる → 決める → 試して結果を見る)
+
+### 改善台帳(data/fukugiiro/kaizen_daicho.json)
+
+{kz_md}
+
+### 使いやすさの自動点検(scripts/fg_usability_check.py)
+
+{ux_md}
+"""
+
+
 def main():
     now = datetime.now(JST)
     week_tag = now.strftime("%G-W%V")  # ISO週(例: 2026-W30)
@@ -595,6 +622,7 @@ def main():
 >
 > *増えていたら「自動化の設計ミス」として記録する(yui.md)。数字を追うより仕組みで減らす。*
 
+{kaizen_section(now)}
 ---
 
 ## 人間の次アクション(この週の依頼)
@@ -602,6 +630,7 @@ def main():
 1. 上の**セクション0の一手**を進める(いまは最上位の詰まりを1つだけ)
 2. ファネル(§2)を確認 — 自動取得済みなら最大離脱段を1つ見る/未取得なら手動で数値を記入
 3. 週労働時間(§6)を記入
+4. 改善の欄(§7)を見る — 今月の施策が未登録なら1つ決める / 判定待ちがあれば「続ける」か「戻す」を決める / 点検の数字が悪くなった項目を1つ見る
 
 *本レポートは自動生成の初号機です。項目の過不足は月次レビューでユイさん+みがきの会が見直します。*
 """
