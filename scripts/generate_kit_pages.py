@@ -38,6 +38,45 @@ DATA = os.path.join(BASE, "data", "fukugiiro", "seido.json")
 OUT_DIR = os.path.join(BASE, "site", "fukugiiro", "kit")
 
 # ほぼ必ず要るもの(どの制度でも共通で聞かれることが多い)
+# 「申請の最初の一歩」の試作(2027-01 の改善施策 K-2027-01。2026-12-31 代表者が推奨案を採用)。
+# 公式原文と照合済みの5件だけで試し、5人テストで「何を準備・どこへ・いつまで」が説明なしで分かるかを見る
+# (比べる相手は同じ種類の試作外のページ。例: 那覇市と浦添市のこども医療費)。
+# 足すのは「いつまで」「確認日」の2行と、最初の一歩の1行だけ。制度の文は seido.json のまま。
+# 申請の時期は区分(deadline_type)から言い切らない文にし、締切の日付は原文にある場合だけ出す。
+# 照合済みでなくなった制度には出さない(kit_page で verified を確かめる)。
+FIRST_STEP_PILOT = (
+    "fk-naha-kodomo-iryo",        # 那覇市・医療(オンライン申請あり)
+    "fk-naha-shugaku-enjo",       # 那覇市・教育(年度内)
+    "fk-ken-fuiku-kensa",         # 沖縄県・子育て(保健所へ申請)
+    "fk-kuni-kokunen-menjo",      # 全国・生活支援(電子申請あり)
+    "fk-taketomi-kodomo-iryo",    # 竹富町・医療(離島)
+)
+FIRST_STEP_WHEN = {
+    "常時": "決まった締切は載せていません。出生・転入などから何日以内という期限がある場合があります",
+    "年度内": "年度ごとの受付です。受付の期間は公式ページで確かめてください",
+    "期限あり": "締切があります",
+    "要確認": "要確認(公式ページで確かめてください)",
+}
+
+
+def first_step_rows(it):
+    """試作の5件だけ、要点の表に足す2行と、表の下の1行を返す(それ以外は空)。"""
+    if it.get("id") not in FIRST_STEP_PILOT or it.get("verified") is not True:
+        return "", ""
+    when = FIRST_STEP_WHEN.get(it.get("deadline_type"), FIRST_STEP_WHEN["要確認"])
+    if it.get("deadline_type") == "期限あり" and it.get("deadline"):
+        when = f"締切 {esc(it['deadline'])}(公式ページの記載)"
+    else:
+        when = esc(when)
+    checked = esc(str(it.get("verified_at") or "")[:10])
+    rows = (f'  <div><dt>いつまで</dt><dd>{when}</dd></div>\n'
+            f'  <div><dt>確認日</dt><dd>{checked}(公式ページと照合)</dd></div>\n')
+    step = ('<p class="first-step" style="margin:4px 0 12px;padding:10px 14px;border-left:4px solid var(--fg-primary);'
+            'background:var(--fg-card);border-radius:8px"><strong>最初の一歩</strong>: 下の「1 電話で3つ聞く」で、窓口・持ち物・締切を確かめます。'
+            '受け取れるかどうかは申請先が決めます。</p>\n')
+    return rows, step
+
+
 CORE_ITEMS = [
     "本人確認書類(運転免許証・マイナンバーカードなど)",
     "マイナンバーがわかるもの",
@@ -397,6 +436,7 @@ def kit_page(it, updated):
         area_link = f'<a href="../../area/{MUNI_SLUG[area]}/">{esc(area)}のほかの給付金・手当</a> ・ '
     else:
         area_link = '<a href="../../area/">お住まいの市町村の給付金・手当</a> ・ '
+    fs_rows, fs_step = first_step_rows(it)
     body = f"""
 <p class="note no-print"><a href="../../index.html">もらいわすれ堂</a> › 申請準備シート</p>
 {kicker}<h1>{name}</h1>
@@ -405,8 +445,8 @@ def kit_page(it, updated):
   <div><dt>対象</dt><dd>{esc(it['target_household'])}</dd></div>
   <div><dt>金額</dt><dd>{esc(it['amount_note'])}</dd></div>
   <div><dt>窓口</dt><dd>{esc(it['how_to_apply'])}</dd></div>
-</dl>
-{madoguchi_html}
+{fs_rows}</dl>
+{fs_step}{madoguchi_html}
 {combine_html}
 <div class="btns">{official_btn}</div>
 

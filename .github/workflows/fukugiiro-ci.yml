@@ -55,6 +55,7 @@ on:
       - "scripts/generate_area_pages.py"
       - "tests/test_source_status.py"
       - "tests/test_kit_readability.py"
+      - "tests/test_kit_first_step.py"
       - "tests/test_site_refine.py"
       - "tests/test_online_apply.py"
       - "scripts/fg_online_apply.py"
@@ -116,6 +117,7 @@ on:
       - "scripts/generate_area_pages.py"
       - "tests/test_source_status.py"
       - "tests/test_kit_readability.py"
+      - "tests/test_kit_first_step.py"
       - "tests/test_site_refine.py"
       - "tests/test_online_apply.py"
       - "scripts/fg_online_apply.py"
@@ -256,6 +258,9 @@ jobs:
       # 申請準備シートの見やすさ(2026-11-21 組み直し)。制度の文・保存の順番・計測・印刷を変えていないか
       - name: 申請準備シートの組み直し(制度の文は変えない・チェックとメモの保存先はずらさない)
         run: python -m unittest tests/test_kit_readability.py
+
+      - name: 申請の最初の一歩の試作(5件だけ・制度の文は変えない・時期を言い切らない)
+        run: python -m unittest tests/test_kit_first_step.py
       # サイトデザイン洗練(第1弾・2026-11-21)。上の帯のリンクと計測・カードのリンク先・41市町村・絞り込みの端末内動作
       - name: サイトデザインの仕上げ(リンクと計測は変えない・新しい色は足さない)
         run: python -m unittest tests/test_site_refine.py
