@@ -6,7 +6,7 @@
    "since": "2026-12-02",
    "url": "https://okinawa-ric.jp/service/post-58-1.html",
    "status": "mismatch",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "Gemini: 出典ページに制度の言及が見つからない(移設・削除の可能性)"
    ]
@@ -17,7 +17,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYucMAH",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -28,7 +28,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MkbNUAS",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -39,7 +39,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY96MAH",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -50,7 +50,7 @@
    "since": "2026-12-29",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdtMMAT",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -61,7 +61,7 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYCrMAP",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -72,7 +72,7 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY88MAH",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -83,7 +83,7 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDdPBMA1",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -94,7 +94,7 @@
    "since": "2026-12-30",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDd5XMAT",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -105,7 +105,7 @@
    "since": "2026-12-31",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004MnxRUAS",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -116,7 +116,7 @@
    "since": "2026-12-31",
    "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDYvnMAH",
    "status": "fetch_error",
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
@@ -142,6 +142,28 @@
    "issues": [
     "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
    ]
+  },
+  {
+   "key": "a0WJ200000CDJWIMA5",
+   "name": "申請練習用補助金【補助金の支払いはありません】",
+   "since": "2027-01-01",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDJWIMA5",
+   "status": "fetch_error",
+   "last": "2027-01-01",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
+  },
+  {
+   "key": "a0WfQ000004LT4jUAG",
+   "name": "「ポスト5G情報通信システム基盤強化研究開発事業（社会課題解決に向けた量子コンピュータ次世代機開発・実証の加速）」（g12-4：ユースケース創出に向けた大型実証）の追加公募",
+   "since": "2027-01-01",
+   "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000004LT4jUAG",
+   "status": "fetch_error",
+   "last": "2027-01-01",
+   "issues": [
+    "jGrants APIの再取得に失敗: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+   ]
   }
  ],
  "judges": {
@@ -158,5 +180,5 @@
    "since": "2026-11-27"
   }
  },
- "updated": "2026-12-31"
+ "updated": "2027-01-01"
 }
