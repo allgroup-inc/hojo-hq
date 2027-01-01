@@ -1,0 +1,11 @@
+# 社内の書き方の決まり(## Step n: / ## 検証失敗時 / ## 本番前テスト)を必ず守るスキルの一覧。
+# ここに載ったスキルは、決まりを外すと CI(Skill Format Validation)が赤になる。
+# 載っていないスキル(外から入れたスキル・まだ書き換えていない社内スキル)は、
+# scripts/validate_skill_format.sh が「注意」として表示するだけで、赤にはしない。
+# 社内スキルを決まりどおりに書き換えたら、ここに1行足す(減らすときは議事を書く)。
+# 決定: docs/議事_20270101_スキル書式の確認の対象範囲.md
+data-insights-extraction
+hojo-accuracy-check
+hojo-deadline-alert
+resilient-agent-design
+transcription-analysis-hojo
