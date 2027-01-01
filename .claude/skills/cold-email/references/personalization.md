@@ -12,6 +12,8 @@ First name, company name, job title. Table stakes, no longer differentiating. ~5
 
 Industry-specific pain points, trends, regulatory challenges. Scalable via micro-segmentation.
 
+At this level the segment is the personalization, so the whole email is written for it: the problem it opens on, the proof it uses, and the ask. Changing only the industry name in a shared body is Level 1 with a longer merge tag. See "Writing for a List" in the skill.
+
 > Most {{industry}} teams struggle with {{lead gen problem}}, which often leads to wasted effort.
 
 ### Level 3 — Role-level
@@ -25,6 +27,29 @@ Challenges specific to their role and seniority.
 Specific, timely observations about that person connected to the problem you solve.
 
 > Noticed you're hiring 3 SDRs. Sounds like you're scaling outbound fast. Most teams hit follow-up fatigue during onboarding.
+
+## The Three-Word Verbatim Rule
+
+Line 1 quotes **at least 3 words verbatim** from a real public signal, and the source URL stays in your notes (the prospecting skill's lead sheet carries `signal_quote`, `signal_url`, and `signal_date` for this). A quote proves you looked; a paraphrase can be invented.
+
+| Signal | Verbatim quote in Line 1 |
+|--------|--------------------------|
+| Job post | Your ops lead posting asks for someone to "own vendor reconciliation end to end." |
+| Podcast | On the episode last month you said onboarding "takes three full weeks." |
+| Post | Your post said the team is "drowning in manual QA" since the launch. |
+| Site observation | Your pricing page says "custom quote within 48 hours." |
+| Tech stack | Your careers page lists "two CRMs and a shared spreadsheet" in the stack. |
+
+**Two tests before it ships:**
+
+- **The removal test.** Delete Line 1. If the email still works, the personalization was decorative. The quote should set up the problem the rest of the email is about.
+- **The source test.** Open the URL and find the exact words. If they aren't there, cut the line.
+
+**No signal, no compliment.** When research finds nothing specific, don't invent flattery ("love what you're building," "impressive growth"). Open with a direct, problem-first question the segment would recognize:
+
+> How are you handling invoice matching now that volume has doubled?
+
+This rule draws on open-source cold email agents and coaches that require a quoted signal and ban invented praise (for example `cmj-hub/claude-cold-email` and `MADEVAL/cold-email-coach` on GitHub).
 
 ## Research Signal Stack
 
@@ -48,7 +73,7 @@ From "30 Minutes to President's Club":
 
 **Step 3:** Create 5 "trigger templates" — pre-written personalization paragraphs for each trigger, with a smooth segue into the problem.
 
-The personalization must logically connect to the problem. This creates 5 reusable triggers with the rest of the email constant. A top SDR writes a personalized email in **under 3 minutes**.
+The personalization must logically connect to the problem. This creates 5 reusable triggers with the rest of the email constant within one segment. Across segments, the problem and proof change too. A top SDR writes a personalized email in **under 3 minutes**.
 
 ## The Four -Graphic Principles (Becc Holland)
 
@@ -77,3 +102,14 @@ Tapping into what prospects are passionate about drives significantly higher res
 ## The "So What?" Test
 
 After writing any opening line, read from prospect's perspective: "So what? Why would I care?" If the answer is nothing, rewrite.
+
+## Personalizing With AI
+
+Agents make Level 4 research affordable at scale, and they make invented personalization just as cheap. Buyers in 2026 spot it fast: praise for the company mission, congratulations on a year-old funding round, "I noticed you're in SaaS."
+
+- **Relevance beats personalization.** A specific trigger, the pain it implies, and a concrete offer outperform a clever personal line attached to a generic pitch.
+- **Facts first, then the angle,** in two separate steps, with a source URL for every fact.
+- **Allow "no hook found."** When research turns up nothing specific, use the segment-level message instead of a manufactured one.
+- **Review before sending** for Tier 1 and a sample of Tier 2.
+
+The full research rules and the account brief template are in the prospecting skill's account research reference.

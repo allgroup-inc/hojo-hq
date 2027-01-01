@@ -1,8 +1,8 @@
 ---
 name: churn-prevention
-description: "When the user wants to reduce churn, build cancellation flows, set up save offers, recover failed payments, or implement retention strategies. Also use when the user mentions 'churn,' 'cancel flow,' 'offboarding,' 'save offer,' 'dunning,' 'failed payment recovery,' 'win-back,' 'retention,' 'exit survey,' 'pause subscription,' 'involuntary churn,' 'people keep canceling,' 'churn rate is too high,' 'how do I keep users,' or 'customers are leaving.' Use this whenever someone is losing subscribers or wants to build systems to prevent it. For post-cancel win-back email sequences, see emails. For in-app upgrade paywalls, see paywalls."
+description: "When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. For win-back emails, see emails. For in-app upgrade screens, see paywalls."
 metadata:
-  version: 2.0.1
+  version: 2.1.0
 ---
 
 # Churn Prevention
@@ -82,6 +82,10 @@ Present a targeted offer based on their reason (discount, pause, downgrade, etc.
 **Step 4: Confirmation**
 If they still want to cancel, confirm clearly with end-of-billing-period messaging.
 
+For a customer who has already asked to cancel, address that request first.
+Confirm cancellation only if it is complete. Otherwise, give the verified steps
+to cancel. Any approved offer is optional and must leave those steps available.
+
 **Step 5: Post-Cancel**
 Set expectations, offer easy reactivation path, trigger win-back sequence.
 
@@ -112,6 +116,9 @@ The exit survey is the foundation. Good reason categories:
 The key insight: **match the offer to the reason.** A discount won't save someone who isn't using the product. A feature roadmap won't save someone who can't afford it.
 
 **Offer-to-reason mapping:**
+
+Use these examples to design a flow. In a customer-facing draft, offer discounts,
+pauses, credits, or downgrades only if the business has approved them.
 
 | Cancel Reason | Primary Offer | Fallback Offer |
 |---------------|---------------|----------------|
@@ -222,11 +229,19 @@ Track these leading indicators of churn:
 | Billing page visits increase | High | Days before cancel |
 | Team seats removed | High | 1-2 weeks before cancel |
 | Data export initiated | Critical | Days before cancel |
-| NPS score drops below 6 | Medium | 1-3 months before cancel |
+| Individual recommendation rating is 0–6 (detractor) | Medium | 1-3 months before cancel |
 
 ### Health Score Model
 
-Build a simple health score (0-100) from weighted signals:
+Build a simple health score (0-100) from weighted signals. Define every component on the **same 0–100 scale**, where higher means healthier, before applying weights. Use documented product-specific mappings for raw usage, sentiment, and billing values; do not add login counts, a 1–5 sentiment rating, and a percentage directly. The weights below are an illustrative starting point, not validated churn predictions.
+
+Treat missing or stale signals as unavailable, rather than automatically healthy or zero. Set freshness windows and a minimum coverage policy before using the score. If the policy permits a partial score, compute `sum(weight × observed score) / sum(observed weights)` and report coverage (the sum of observed weights) alongside it; otherwise return “insufficient data.” All unavailable means no score. For example, only login (80) and feature usage (60) produce `(0.30×80 + 0.25×60)/0.55 = 70.91`, with 55% coverage. Do not promote that partial score into a healthy-account action without meeting the coverage policy.
+
+An individual rating of 0–6 is a detractor; aggregate NPS (−100 to 100) is a different measure.
+
+[Gainsight's measure-weight documentation](https://support.gainsight.com/gainsight_nxt/05Scorecards/02Admin_Guides/Measure_Weights_in_Scorecards) explains redistribution for unavailable measures.
+
+Illustrative complete-data model:
 
 ```
 Health Score = (
@@ -237,6 +252,8 @@ Health Score = (
   Engagement score      × 0.15
 )
 ```
+
+Validate score mappings and intervention thresholds against later observed renewal/churn outcomes before operational use; the following tiers are illustrative.
 
 | Score | Status | Action |
 |-------|--------|--------|
@@ -307,7 +324,7 @@ Not all failures are the same. Retry strategy by decline type:
 
 **Dunning email best practices:**
 - Direct link to payment update page (no login required if possible)
-- Show what they'll lose (their data, their team's access)
+- Use the billing policy and verified account facts for any retry timing, deadlines, changes to access, or data retention. The sequence above is illustrative. Leave out consequences you cannot verify and flag missing details separately from the draft.
 - Don't blame ("your payment failed" not "you failed to pay")
 - Include support contact for help
 - Plain text performs better than designed emails for dunning
@@ -331,13 +348,17 @@ For the complete dunning playbook with provider-specific setup, see [references/
 
 | Metric | Formula | Target |
 |--------|---------|--------|
-| Monthly churn rate | Churned customers / Start-of-month customers | <5% B2C, <2% B2B |
-| Revenue churn (net) | (Lost MRR - Expansion MRR) / Start MRR | Negative (net expansion) |
+| Monthly churn rate | Start-of-month customers who left / Start-of-month customers | <5% B2C, <2% B2B |
+| Revenue churn (net) | (Churned MRR + Contraction MRR - Expansion MRR) / Start MRR | Negative (net expansion) |
+| Gross revenue retention (GRR) | (Start MRR - Churned MRR - Contraction MRR) / Start MRR | Your own trend, by segment |
+| Net revenue retention (NRR) | 1 - Revenue churn (net) | Over 100% (net expansion) |
 | Cancel flow save rate | Saved / Total cancel sessions | 25-35% |
 | Offer acceptance rate | Accepted offers / Shown offers | 15-25% |
 | Pause reactivation rate | Reactivated / Total paused | 60-80% |
 | Dunning recovery rate | Recovered / Total failed payments | 50-60% |
 | Time to cancel | Days from first churn signal to cancel | Track trend |
+
+Leave customers who joined during the period out of every churn and retention rate, and don't multiply monthly churn by 12 to get an annual figure. A save rate counts accepted offers, not customers kept because of them. For worked examples, annual contracts, why billing tools disagree, and measuring a save flow against a control group, see [references/retention-math.md](references/retention-math.md).
 
 ### Cohort Analysis
 
@@ -367,7 +388,7 @@ Test one variable at a time:
 ## Common Mistakes
 
 - **No cancel flow at all** — Instant cancel leaves money on the table. Even a simple survey + one offer saves 10-15%
-- **Making cancellation hard to find** — Hidden cancel buttons breed resentment and bad reviews. Many jurisdictions require easy cancellation (FTC Click-to-Cancel rule)
+- **Making cancellation hard to find** — Hidden cancel buttons breed resentment and bad reviews. Many jurisdictions require simple cancellation — in the U.S., under ROSCA (`15 U.S.C. § 8403`) and state automatic-renewal laws (note: the FTC's 2024 Click-to-Cancel amendments were vacated by the Eighth Circuit in *Custom Communications, Inc. v. FTC*, No. 24-3137 (July 8, 2025) and formally withdrawn in FR Doc. 2026-02866, 91 FR 6507 (Feb. 12, 2026))
 - **Same offer for every reason** — A blanket discount doesn't address "missing feature" or "not using it"
 - **Discounts too deep** — 50%+ discounts train customers to cancel-and-return for deals
 - **Ignoring involuntary churn** — Often 30-50% of total churn and the easiest to fix
@@ -385,9 +406,9 @@ For implementation, see the [tools registry](https://github.com/coreyhaines31/ma
 
 ### Retention Platforms
 
-| Tool | Best For | Key Feature |
+| Tool | Fits | Key Feature |
 |------|----------|-------------|
-| **Churnkey** | Full cancel flow + dunning | AI-powered adaptive offers, 34% avg save rate |
+| **Churnkey** | Full cancel flow + dunning | AI-powered adaptive offers |
 | **ProsperStack** | Cancel flows with analytics | Advanced rules engine, Stripe/Chargebee integration |
 | **Raaft** | Simple cancel flow builder | Easy setup, good for early-stage |
 | **Chargebee Retention** | Chargebee customers | Native integration, was Brightback |
