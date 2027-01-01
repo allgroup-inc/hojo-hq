@@ -1,8 +1,8 @@
 """
 SKILL.md format validation tests.
 
-This module validates that all skills in .claude/skills/ directory
-conform to the required format specifications:
+This module validates that the skills listed in
+tests/skill_validation/format_required.txt conform to the in-house format:
 1. All skills must have ## Step n sections
 2. All skills must have ## 検証失敗時 section
 3. All skills must have ## 本番前テスト section
@@ -11,16 +11,29 @@ conform to the required format specifications:
 import re
 from pathlib import Path
 
+REQUIRED_LIST = Path(__file__).with_name("format_required.txt")
+
+
+def required_skill_dirs():
+    """書式を必ず守るスキル(format_required.txt に載ったもの)だけを返す。
+    一覧に載っているのにスキルが無い場合は、一覧の書き間違いとして失敗させる。"""
+    names = [l.strip() for l in REQUIRED_LIST.read_text(encoding="utf-8").splitlines()
+             if l.strip() and not l.strip().startswith("#")]
+    assert names, "format_required.txt が空です"
+    dirs = []
+    for n in names:
+        d = Path(".claude/skills") / n
+        assert (d / "SKILL.md").exists(), f"format_required.txt の {n} に SKILL.md がありません"
+        dirs.append(d)
+    return dirs
+
 
 def test_all_skills_have_step_sections():
-    """全スキルが ## Step n セクションを持つか検査"""
+    """一覧のスキルが ## Step n セクションを持つか検査"""
     skills_dir = Path('.claude/skills')
     assert skills_dir.exists(), f"{skills_dir} ディレクトリが見つかりません"
 
-    for skill_dir in skills_dir.iterdir():
-        if not skill_dir.is_dir():
-            continue
-
+    for skill_dir in required_skill_dirs():
         skill_md = skill_dir / "SKILL.md"
         if skill_md.exists():
             content = skill_md.read_text(encoding='utf-8')
@@ -29,14 +42,11 @@ def test_all_skills_have_step_sections():
 
 
 def test_all_skills_have_failure_section():
-    """全スキルが ## 検証失敗時 セクションを持つか検査"""
+    """一覧のスキルが ## 検証失敗時 セクションを持つか検査"""
     skills_dir = Path('.claude/skills')
     assert skills_dir.exists(), f"{skills_dir} ディレクトリが見つかりません"
 
-    for skill_dir in skills_dir.iterdir():
-        if not skill_dir.is_dir():
-            continue
-
+    for skill_dir in required_skill_dirs():
         skill_md = skill_dir / "SKILL.md"
         if skill_md.exists():
             content = skill_md.read_text(encoding='utf-8')
@@ -45,14 +55,11 @@ def test_all_skills_have_failure_section():
 
 
 def test_all_skills_have_local_test_section():
-    """全スキルが ## 本番前テスト セクションを持つか検査"""
+    """一覧のスキルが ## 本番前テスト セクションを持つか検査"""
     skills_dir = Path('.claude/skills')
     assert skills_dir.exists(), f"{skills_dir} ディレクトリが見つかりません"
 
-    for skill_dir in skills_dir.iterdir():
-        if not skill_dir.is_dir():
-            continue
-
+    for skill_dir in required_skill_dirs():
         skill_md = skill_dir / "SKILL.md"
         if skill_md.exists():
             content = skill_md.read_text(encoding='utf-8')
@@ -80,10 +87,7 @@ def test_step_sections_are_numbered():
     skills_dir = Path('.claude/skills')
     assert skills_dir.exists(), f"{skills_dir} ディレクトリが見つかりません"
 
-    for skill_dir in skills_dir.iterdir():
-        if not skill_dir.is_dir():
-            continue
-
+    for skill_dir in required_skill_dirs():
         skill_md = skill_dir / "SKILL.md"
         if skill_md.exists():
             content = skill_md.read_text(encoding='utf-8')

@@ -6,6 +6,7 @@ on:
       - '.claude/skills/**'
       - 'tests/skill_validation/**'
       - 'scripts/validate_skill_format.sh'
+      - '.github/workflows/skill-validation.yml'
 
 jobs:
   validate:
@@ -17,6 +18,9 @@ jobs:
         uses: actions/setup-python@v4
         with:
           python-version: '3.11'
+
+      - name: Install test tool
+        run: python -m pip install pytest
 
       - name: Run skill format validation
         run: bash scripts/validate_skill_format.sh
