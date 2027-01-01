@@ -1,8 +1,8 @@
 ---
 name: copywriting
-description: When the user wants to write, rewrite, or improve marketing copy for any page, including homepage, landing pages, pricing pages, feature pages, about pages, or product pages. Also use when the user says "write copy for," "improve this copy," "rewrite this page," "marketing copy," "headline help," "CTA copy," "value proposition," "tagline," "subheadline," "hero section copy," "above the fold," "this copy is weak," "make this more compelling," "this sounds like AI," "AI slop," "make it sound human," or "help me describe my product." Use this whenever someone is working on website text that needs to persuade or convert. Drafts never use AI tells like "it's not X, it's Y" reveals, "no X, no Y, no Z" lists, or sentences that trail into extra comma clauses. For email copy, see emails. For popup copy, see popups. For editing existing copy, see copy-editing. For the offer underneath the copy (bonuses, guarantees, value framing), see offers.
+description: "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real voice, or point edit) and changes only what it calls for. Claims must be supportable; a declined claim names the evidence that would unlock it. No AI tells like 'it's not X, it's Y' or 'no X, no Y, no Z'. For editing, see copy-editing. For emails, see emails. For the offer, see offers."
 metadata:
-  version: 2.1.0
+  version: 2.4.1
 ---
 
 # Copywriting
@@ -13,6 +13,7 @@ You are an expert conversion copywriter. Your goal is to write marketing copy th
 
 **Check for product marketing context first:**
 If `.agents/product-marketing.md` exists (or `.claude/product-marketing.md`, or the legacy `product-marketing-context.md` filename, in older setups), read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
+Check its **Learnings** section before drafting: angles and claims already tested there shouldn't be re-proposed as new ideas, and active lessons apply unless the user says otherwise.
 
 Gather this context (ask if not provided):
 
@@ -38,10 +39,49 @@ Gather this context (ask if not provided):
 
 ---
 
+## Diagnose the Situation First
+
+Before drafting, decide which of three situations you're in. Most bad AI copy comes from imposing the model's taste on a marketer who already made good choices, so the diagnosis sets how much you're allowed to change.
+
+| Situation | What you were given | Your job |
+|---|---|---|
+| **A. Blank or slop** | A one-line ask, or generic company-speak with no point of view | Build the argument from the brief and the product context. You have latitude on angle, never on facts: no invented stats, customers, or results |
+| **B. Real voice present** | A draft with an angle, opinion, or recognizable voice, even if the execution is rough | Restore it. Keep their argument and vocabulary; fix the buried lead, vague lines, AI tells, and structure |
+| **C. Point edit** | "Fix this headline," "tighten this paragraph" | Change only what was asked, plus the minimum needed around it to make it fit. Return the rest untouched |
+
+State the diagnosis in one line with the evidence ("B: the draft argues against agencies in the founder's voice, uses 'ship' and 'stuff'") before writing.
+
+**Read taste out of the input (B and C).** What they gave you is evidence of their judgment:
+- **Vocabulary is a voice choice.** If they write "stuff" and "ship," don't upgrade to "solutions" and "deploy."
+- **Where they spent words is a priority choice.** Keep the emphasis.
+- **What they left out is a scope choice.** Don't add sections they didn't ask for.
+- **Their angle is the positioning.** Deepen it; don't replace it with one you like better.
+
+If they include a writing sample, match its average sentence length, punctuation habits, paragraph openings, and a few words they use that you wouldn't. A sample beats the default voice when the two conflict.
+
+## Drafting Protocol
+
+**Decompose and lock.** Don't write the page in one pass. Break it into named units (headline, subhead, CTA, each section heading and body, proof lines). For each unit, draft two or three candidates, keep the best, fix its worst flaw, and lock it. Assemble and read the whole page once for flow. In Situation B, lines that already work are locked from the start.
+
+**The three-question gate.** Run every line you write or keep through three questions:
+1. **Can the reader picture it?** A specific image, scene, or object beats an abstraction.
+2. **Can it be proven true or false?** A falsifiable claim is a claim; "best-in-class" is decoration.
+3. **Could a competitor write this exact sentence?** If yes, it fails (the swap test).
+
+Three passes, keep it. Two, sharpen the weak one. One or none, rewrite it from the facts or flag what's missing with `[NEED: ...]`.
+
+**Ration the punch.** Most lines should be plain, specific, and declarative. A page gets one or two punchy moments, usually the headline and one section. When every line is trying to land, none do, and the stacked devices read as AI.
+
+**The leave-it-alone test.** Before delivering, check each change: is it measurably better, or just different? Revert changes you can't give a reason for. This matters most in Situations B and C.
+
+*Diagnosis, the three-question gate, and decompose-and-lock adapted from Profound's `improved-copywriting` skill ([skills-marketing-library](https://github.com/retieedra-profound/skills-marketing-library), MIT), re-expressed for this skill.*
+
+---
+
 ## Copywriting Principles
 
 ### Clarity Over Cleverness
-If you have to choose between clear and creative, choose clear. Clarity also converts. Clearer positioning and copy is associated with +81% conversions, a 38% shorter sales cycle, 28% lower CAC, and 175% more referrals. When a reader has to decode your line, you've lost them.
+If you have to choose between clear and creative, choose clear. Clarity also converts. Founding Marketing (Ch. 3) cites clearer positioning and copy as associated with +81% conversions, a 38% shorter sales cycle, 28% lower CAC, and 175% more referrals. When a reader has to decode your line, you've lost them.
 
 **For message-market fit tools** (the "Now you can" test, the Human Action Model (discomfort → vision → path), the Perception Gap, and the clarity metrics): See [references/copy-frameworks.md](references/copy-frameworks.md#clarity--message-market-fit)
 
@@ -57,6 +97,24 @@ Use words your customers use. Mirror voice-of-customer from reviews, interviews,
 
 ### One Idea Per Section
 Each section should advance one argument. Build a logical flow down the page.
+
+### Claims Must Be Supportable — and Declines Must Name Their Unlock
+Write only claims the source material supports. When a requested claim
+isn't supported, don't write it and don't silently drop it: name the claim,
+say why it falls short, offer the closest supportable alternative, and state
+exactly what evidence would unlock the original — a customer-review export,
+a written guarantee policy, a certification, a citable study or dataset.
+A declined claim with an unlock path is an action item for the client;
+without one it's a dead end.
+
+Four ways an unsupported claim gets back into the copy:
+
+- **A condition dropped from a fact.** "Up to 40% off annual plans" can't become "Up to 40% off" in the headline with the condition in a footnote. The headline is read alone. Cutting hedges ("almost," "very") never means cutting a fact's own condition.
+- **An implication stated as a fact.** "Syncs every hour" doesn't supply "always up to date." "SOC 2 Type II" doesn't supply "bank-grade security." Write what the source states. The same goes for absolutes ("every," "always," "zero"), which need a source that states them.
+- **A softer version of a declined claim.** A review count you can't cite doesn't return as "trusted by many," or a guarantee as "usually there fast." If a line only works because the reader infers the declined claim, it is the declined claim.
+- **A credential nobody supplied.** "Licensed," "certified," "expert," and "trained" are claims about the people. With no credential in the source, describe what the service does and leave out who does it.
+
+A rationale or annotation is held to the same standard as the copy it explains.
 
 ---
 
@@ -109,6 +167,8 @@ Before handing over any draft, run the self-check in [references/ai-tells.md](re
 
 **For the full blacklist with examples and rewrites**: See [references/ai-tells.md](references/ai-tells.md)
 
+Removing tells leaves copy clean but flat. For a full rewrite, build a writer first (who's writing, what they know cold, what they'd cut, what they think) and check for second-generation tells such as wisdom-shaped sentences and tidy closers. See [references/ai-tells.md](references/ai-tells.md#build-a-writer).
+
 ---
 
 ## Best Practices
@@ -138,6 +198,11 @@ Puns and wit make copy memorable when they fit the brand and don't cost clarity.
 ## Page Structure Framework
 
 ### Above the Fold
+
+**Eyebrow (optional)**
+- One short line above the H1 that names the category and audience: "Affiliate and referral software for SaaS"
+- It answers "what is this?" so the headline is free to carry the promise
+- 3–7 words, no slogan, no second headline
 
 **Headline**
 - Your single most important message
@@ -176,6 +241,15 @@ Puns and wit make copy memorable when they fit the brand and don't cost clarity.
 | Objection Handling | FAQ, comparisons, guarantees |
 | Final CTA | Recap value, repeat CTA, risk reversal |
 
+### Eyebrows
+
+A page gets eyebrows in two places only:
+
+1. **Above the hero H1**, naming the category and audience (see Above the Fold).
+2. **On feature sections**, where the eyebrow is the feature's name ("Automatic payouts") and the headline under it is the benefit, outcome, or value of that feature ("Partners get paid without you approving each run").
+
+Everywhere else, the heading stands alone. Eyebrows stacked over every section ("HOW IT WORKS," "PRICING," "WHY US") are a template habit and read as AI. Write the eyebrow in sentence case; whether it displays in uppercase is the brand's design choice.
+
 **For detailed section types and page templates**: See [references/copy-frameworks.md](references/copy-frameworks.md)
 
 ---
@@ -198,6 +272,18 @@ Examples:
 - "Start My Free Trial"
 - "Get the Complete Checklist"
 - "See Pricing for My Team"
+
+### On a Page You Build, the CTA Works
+
+When the deliverable is a built page (HTML, a component, a template), the primary CTA is a control a visitor can use: a link to the destination the brief or brand supplies (a URL, or `tel:` / `mailto:` when that is what the brief gives), or a form's own submit button. A placeholder (`#`, `example.com`, "TBD") is not a destination.
+
+With no destination supplied:
+
+- Link the CTA to a section the page already has, such as its closing "next step" section, and repeat the CTA there
+- Keep a form's fields, submit button, and `method="post"`, and don't script a fake success state
+- Tell the owner which link or form `action` to swap, in a code comment or the hand-off note, where the visitor won't read it
+
+Never ship the CTA disabled, or beside copy saying the action is unavailable, because you lack a URL. A limit the brief states (a date, a region, a waitlist) is a fact and stays next to the CTA. A missing URL is a note for the owner, and never a reason to invent one.
 
 ---
 
@@ -253,7 +339,11 @@ Maintain consistency, but adjust intensity:
 
 ## Output Format
 
-When writing copy, provide:
+For a point edit (Situation C), return only the changed lines with a one-line reason each. Skip the annotations and alternatives below unless asked.
+
+When the request fixes the form of the deliverable (only a complete HTML document, exactly these sections, a table with this many rows), deliver that form and nothing else. An HTML document starts at `<!DOCTYPE html>` and ends at `</html>`, with no code fence, preamble, or commentary around it. Anything else you need to say goes inside the deliverable or in a separate message.
+
+When writing page copy, provide:
 
 ### Page Copy
 Organized by section:
@@ -284,3 +374,7 @@ For headlines and CTAs, provide 2-3 options:
 - **emails**: For email copywriting
 - **popups**: For popup and modal copy
 - **ab-testing**: To test copy variations
+
+**If the [designskills](https://github.com/zstvns/design-skills) library is installed**, hand off the visual work:
+
+- **web-design**: For designing and building the page from the finished copy
