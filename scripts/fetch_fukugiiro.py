@@ -269,6 +269,8 @@ SEEDS = [
     },
     {
         "id": "fk-kuni-miharai-chingin",
+        "verified": True, "verified_at": "2027-01-02",
+        "verified_by": "kensho(公式ページ照合。Claude単独、Gemini照合は未実施)+小柳さん承認 2027-01-02",
         "name": "未払賃金立替払制度",
         "category": "仕事・失業", "life_events": ["失業"],
         "issuer": "厚生労働省", "area": "全国",
