@@ -314,20 +314,33 @@ def check_human_todos(rep, followers=None, today=None):
 
 # ---------------------------------------------------------------- 検査7
 _REVIEW = re.compile(r"見直し期限[^\n]*?(\d{4}-\d{2}-\d{2})")
+# 先頭の情報(front matter)だけに期限を書く議事もある(WikiSkill 形式。例: review_by: 2027-07-01)
+_REVIEW_FM = re.compile(r"^review_by:\s*['\"]?(\d{4}-\d{2}-\d{2})", re.MULTILINE)
+# 議事の置き場は docs/ 直下と docs/議事/ の2か所(月1回の自動フォルダ分けで docs/議事/ へ移る。
+# decision_memory.py の DECISION_GLOBS と同じ範囲。2027-01-01 小柳さん決裁)
+DECISION_DIRS = (DOCS, os.path.join(DOCS, "議事"))
+
+
+def decision_files():
+    out = []
+    for d in DECISION_DIRS:
+        if not os.path.isdir(d):
+            continue
+        out += [os.path.join(d, f) for f in os.listdir(d)
+                if f.startswith("議事_") and f.endswith(".md")]
+    return sorted(out)
 
 
 def check_review_deadlines(rep, files=None, today=None):
     """議事の見直し期限(CLAUDE.md 三名体制ルール7)が切れていないか。"""
     today = today or datetime.now(JST).date()
-    files = files if files is not None else sorted(
-        os.path.join(DOCS, f) for f in os.listdir(DOCS)
-        if f.startswith("議事_") and f.endswith(".md"))
+    files = files if files is not None else decision_files()
     for path in files:
         try:
             txt = open(path, encoding="utf-8").read()
         except OSError:
             continue
-        m = _REVIEW.search(txt)
+        m = _REVIEW.search(txt) or _REVIEW_FM.search(txt)
         if not m:
             continue
         try:
@@ -335,7 +348,7 @@ def check_review_deadlines(rep, files=None, today=None):
         except ValueError:
             continue
         left = (d - today).days
-        name = os.path.basename(path)
+        name = os.path.relpath(path, DOCS) if os.path.dirname(path) != DOCS else os.path.basename(path)
         if left < 0:
             rep.add("todo", "review-due",
                     f"{name} の見直し期限({m.group(1)})が{-left}日過ぎています。再議論してください")
@@ -468,6 +481,13 @@ def self_test():
         r = Report()
         check_review_deadlines(r, [p], date(2026, 9, 21))
         expect(any("過ぎ" in x["msg"] for x in r.todo), "期限切れの議事を検出する")
+        q = os.path.join(d, "議事_y.md")
+        open(q, "w", encoding="utf-8").write("---\nreview_by: 2026-09-25\n---\n# 議事\n")
+        r = Report()
+        check_review_deadlines(r, [q], date(2026, 9, 21))
+        expect(any("あと4日" in x["msg"] for x in r.todo), "先頭の情報(review_by)だけの期限も読む")
+    # 7b) docs/議事/ の下の議事も対象に入る
+    expect(any(os.sep + "議事" + os.sep in f for f in decision_files()), "docs/議事/ の下の議事も見る")
 
     print("self-test:", "OK" if ok else "NG")
     return 0 if ok else 1
